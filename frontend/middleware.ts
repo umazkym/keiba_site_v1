@@ -14,14 +14,14 @@ import {
 } from './lib/redirect-attribution';
 import { isClosedDataPath } from './lib/closed-data-pages';
 
-// 閉じたデータページ（競走馬・調教師）の案内。410 で恒久削除を伝え、人にはトップと馬比較への道を残す。
+// 提供を終了したページ（競走馬・調教師・馬の比較・マイデータ・成績）の案内。410 で恒久削除を伝え、人にはトップと記事への道を残す。
 const CLOSED_DATA_PAGE_HTML = `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>このページは提供を終了しました | UMA-FREE</title></head>
 <body style="margin:0;font-family:system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;background:#f8fafc;color:#0f172a">
 <main style="max-width:560px;margin:0 auto;padding:48px 16px">
 <h1 style="font-size:20px;margin:0 0 12px">このページは提供を終了しました</h1>
-<p style="font-size:15px;line-height:1.7;margin:0 0 20px">競走馬・調教師ごとのデータページは、2026年9月に提供を終了しました。</p>
-<p style="font-size:15px;margin:0;display:flex;gap:8px;flex-wrap:wrap"><a href="/" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:#1d4ed8;font-weight:700">トップへ戻る</a><a href="/compare" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:#1d4ed8;font-weight:700">馬を比べる</a></p>
+<p style="font-size:15px;line-height:1.7;margin:0 0 20px">今日のレース分析と記事は、下のリンクからご覧いただけます。</p>
+<p style="font-size:15px;margin:0;display:flex;gap:8px;flex-wrap:wrap"><a href="/" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:#1d4ed8;font-weight:700">トップへ戻る</a><a href="/races/today" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:#1d4ed8;font-weight:700">今日のレース分析</a><a href="/articles" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:#1d4ed8;font-weight:700">データ分析記事</a></p>
 </main></body></html>`;
 
 
@@ -74,7 +74,7 @@ function isDataDetailPath(pathname: string): boolean {
 export function middleware(request: NextRequest) {
     const { pathname, searchParams } = request.nextUrl;
 
-    // 0. 提供を終了したデータページ（競走馬・調教師、2026-09-26）。
+    // 0. 提供を終了したページ（競走馬・調教師は 2026-09-26、馬の比較・マイデータ・成績は 2026-12-20）。
     // 404ではなく410で恒久削除を伝え、検索エンジンのインデックスから外す。
     if (isClosedDataPath(pathname)) {
         return new NextResponse(CLOSED_DATA_PAGE_HTML, {
@@ -284,8 +284,6 @@ export function middleware(request: NextRequest) {
         '/course': '/courses',
         '/course/nakayama/dirt-1200m': '/courses/nakayama/dirt-1200m',
         '/course/tokyo/turf-2400m': '/courses/tokyo/turf-2400m',
-        '/accuracy': '/results/accuracy',
-        '/results': '/results/accuracy',
         '/grade-races/2026-nihon-derby': '/grade-races/nihon-derby',
         '/grade-races/2026-yasuda-kinen': '/grade-races/yasuda-kinen',
         '/grade-races/2026-takarazuka-kinen': '/grade-races/takarazuka-kinen',
@@ -300,6 +298,8 @@ export function middleware(request: NextRequest) {
         '/grade-races/sprinters-s': '/grade-races/sprinters-stakes',
         '/grade-races/tenno-sho': '/grade-races/tenno-sho-autumn',
         '/grade-races/mile-cs': '/grade-races/mile-championship',
+        '/articles/grade-races/kikka-sho': '/articles/grade-races/kikuka-sho',
+        '/articles/grade-races/elizabeth-queen-cup': '/articles/grade-races/queen-elizabeth-cup',
         '/articles/courses/hakodate/turf-1200m': '/courses/hakodate/turf-1200m',
         '/articles/jockeys/yuji-tannai': '/jockeys/yuji-tannai',
         '/courses/nakayama': '/courses',
@@ -425,7 +425,7 @@ export const config = {
         '/rac:path*',
         '/guides/:path*',
         '/data/:path*',
-        // 提供を終了した競走馬・調教師のページ（410を返す）。一覧の /horses・/trainers も含める。
+        // 提供を終了したページ（410を返す。lib/closed-data-pages.ts と同じ顔ぶれ）。一覧の /horses・/trainers も含める。
         '/horses',
         '/horses/:path*',
         '/jockey/:path*',
@@ -436,6 +436,9 @@ export const config = {
         '/courses/:path*',
         '/accuracy',
         '/results',
+        '/results/:path*',
+        '/compare',
+        '/my-data',
         '/grade-races/:path*',
     ],
 };

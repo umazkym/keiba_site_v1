@@ -1,8 +1,7 @@
-// ロゴと配色を差し替えたため v2 に上げ、古いロゴ画像のキャッシュを捨てる
-const CACHE_NAME = 'uma-free-data-v2';
+// v3（2026-12-20）：通信できないときに返すページを、データベースの入口からホームに変えた。閉じたページの写しも捨てる
+const CACHE_NAME = 'uma-free-data-v3';
 const OFFLINE_URLS = [
   '/',
-  '/keiba-data',
   '/manifest.json',
   '/brand/icon-192.png',
 ];
@@ -41,7 +40,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(async () => (
           (await caches.match(request))
-          || (await caches.match('/keiba-data'))
+          || (await caches.match('/'))
           || Response.error()
         )),
     );

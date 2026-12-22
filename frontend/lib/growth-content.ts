@@ -30,29 +30,6 @@ export type CourseProfile = {
   relatedArticles: LinkItem[];
 };
 
-export const dataHubLinks: Array<LinkItem & { description: string }> = [
-  {
-    label: "馬場を読む",
-    href: "/keiba-data/track-condition",
-    description: "良・稍重・重・不良による時計の変化と脚質の有利不利を、レース前に整理するためのページです。",
-  },
-  {
-    label: "馬体重を見る",
-    href: "/keiba-data/horse-weight",
-    description: "パドック発表直後に慌てないための判断基準。成長分・疲労・ベスト体重への回帰を切り分けます。",
-  },
-  {
-    label: "予想サイトを選ぶ基準",
-    href: "/keiba-data/site-selection",
-    description: "的中率だけでは分からない、無料範囲・指数の根拠・成績公開の透明度を比較するための視点です。",
-  },
-  {
-    label: "AI予想の成績",
-    href: "/results/accuracy",
-    description: "AI偏差値の勝率・3着以内率を期間別・条件別に集計。得意条件と苦手条件の両方を掲載しています。",
-  },
-];
-
 export const jockeyProfiles: JockeyProfile[] = [
   {
     slug: "ryo-nobata",

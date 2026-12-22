@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { DataEntityTracker } from '@/components/DataEntityTracker';
-import { DataFavoriteButton } from '@/components/DataFavoriteButton';
 import { DataSegmentTabs, type DataSegmentTab } from '@/components/DataSegmentTabs';
 import { CourseGlyph } from '@/components/CourseGlyph';
 import { LineIcon } from '@/components/LineIcon';
@@ -214,14 +213,10 @@ export function CourseDataDetailView({ detail, relatedArticleHref }: { detail: C
             <DataEntityTracker
                 entityType="course"
                 entityId={entity.id}
-                name={entity.name}
-                subtitle={entity.subtitle}
-                url={entity.url}
                 sampleSize={entity.sample_size}
                 indexable={entity.indexable}
             />
-            {/* 保存はスマホでは右上に小さく置き、行を増やさない */}
-            <header className="relative flex items-center gap-4 sm:items-end sm:justify-between sm:gap-5">
+            <header className="flex items-center gap-4 sm:items-end sm:justify-between sm:gap-5">
                 <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-5">
                     <CourseGlyph
                         venue={detail.venue_name}
@@ -231,7 +226,7 @@ export function CourseDataDetailView({ detail, relatedArticleHref }: { detail: C
                         title={`${detail.venue_name}競馬場のコース図`}
                     />
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <p className="pr-24 text-[13px] font-bold text-slate-500 sm:pr-0">{detail.venue_name}競馬場 コースデータ</p>
+                        <p className="text-[13px] font-bold text-slate-500">{detail.venue_name}競馬場</p>
                         {/* 見本どおり「中山 芝2200m」を大きく、検索の語句（枠順・脚質・騎手）は h1 の2行目に小さく残す */}
                         <h1 className="font-display font-bold leading-tight text-slate-900 [overflow-wrap:anywhere]">
                             <span className="block text-[26px] sm:text-[32px]">{displayName}</span>
@@ -242,16 +237,6 @@ export function CourseDataDetailView({ detail, relatedArticleHref }: { detail: C
                             <span className="whitespace-nowrap">対象 <span className="font-num font-semibold">{entity.sample_size.toLocaleString('ja-JP')}</span>頭</span>
                         </p>
                     </div>
-                </div>
-                <div className="absolute -top-1 right-0 sm:static sm:shrink-0">
-                    <DataFavoriteButton
-                        entityType="course"
-                        entityId={entity.id}
-                        name={entity.name}
-                        subtitle={entity.subtitle}
-                        url={entity.url}
-                        headPlacement
-                    />
                 </div>
             </header>
             {/* ページの導入文（検索・審査のため1文だけ残す） */}

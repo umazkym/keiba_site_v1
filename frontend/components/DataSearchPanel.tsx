@@ -75,14 +75,11 @@ export function DataSearchPanel({
     const [isLoading, setIsLoading] = useState(false);
     const [hasSearched, setHasSearched] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    // 検索で見つかったが、ページの提供を終了したため出さない競走馬の数（馬比較へ案内する）
-    const [hiddenHorseCount, setHiddenHorseCount] = useState(0);
 
     useEffect(() => {
         const normalized = `${entityType === 'trainer' ? affiliation : ''}${query.trim()}`.trim();
         if (normalized.length < 2) {
             setResults([]);
-            setHiddenHorseCount(0);
             setHasSearched(false);
             setIsLoading(false);
             setErrorMessage(null);
@@ -106,7 +103,6 @@ export function DataSearchPanel({
                 const openItems = data.items.filter(
                     (item) => !CLOSED_DATA_ENTITY_TYPES.has(item.entity_type) && !isClosedDataPath(item.url),
                 );
-                setHiddenHorseCount(entityType ? 0 : data.items.filter((item) => item.entity_type === 'horse').length);
                 const nextResults = openItems
                     .filter((item) => !entityType || item.entity_type === entityType)
                     .filter((item) => !affiliation || item.affiliation === affiliation)
@@ -121,7 +117,6 @@ export function DataSearchPanel({
             } catch (error) {
                 if (controller.signal.aborted) return;
                 setResults([]);
-                setHiddenHorseCount(0);
                 setHasSearched(true);
                 setErrorMessage(error instanceof Error ? error.message : '検索データを取得できませんでした。');
             } finally {
@@ -256,15 +251,6 @@ export function DataSearchPanel({
                             );
                         })}
                     </div>
-                )}
-                {!isLoading && !errorMessage && hiddenHorseCount > 0 && (
-                    <p className="border-t border-slate-100 px-4 py-2.5 text-xs leading-5 text-slate-600">
-                        競走馬は
-                        <Link prefetch={false} href="/compare" className="mx-0.5 font-bold text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-600">
-                            馬を比べる
-                        </Link>
-                        で名前から探せます。
-                    </p>
                 )}
             </div>
         </section>

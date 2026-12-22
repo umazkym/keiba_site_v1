@@ -253,7 +253,7 @@ export function SoftwareApplicationSchema() {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "UMA-FREE AI 競馬データ分析システム",
-        "description": "機械学習を用いた競馬データ分析。中央・地方競馬の全レースの偏差値・対戦成績・枠順傾向を無料で提供。",
+        "description": "過去の走破タイムなどを使った競馬データ分析。中央・地方競馬の全レースの偏差値・対戦成績・枠順傾向を無料で提供。",
         "applicationCategory": "Sports",
         "operatingSystem": "Web",
         "offers": {

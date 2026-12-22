@@ -32,28 +32,24 @@ function getMobileRaceDateLabel(href: string): string | null {
 }
 
 const STATIC_LABEL_MAP: Record<string, string> = {
-  // メイン機能・データベース
-  'keiba-data': '競馬データベース',
+  // メイン機能・データ
+  'keiba-data': 'データの見方',
   'courses': 'コース別データ',
   'jockeys': '騎手別データ',
-  'compare': '競走馬比較',
-  'my-data': 'マイデータ',
   'search': 'サイト内検索',
-  'results': 'AI予想成績',
-  'accuracy': '成績・検証',
   'races': 'レース分析',
   'today': '本日のレース',
   'articles': '記事',
 
   // 記事カテゴリ・特集
-  'grade-races': '重賞データ',
+  'grade-races': '重賞',
   'horse-weight': '馬体重増減',
   'site-selection': 'サイトの選び方',
   'track-condition': '馬場状態',
 
   // サイト情報・ポリシー
   'about': '運営者情報',
-  'about-ai': 'AI予想の仕組み',
+  'about-ai': 'AI偏差値について',
   'faq': 'よくある質問',
   'contact': 'お問い合わせ',
   'privacy': 'プライバシーポリシー',

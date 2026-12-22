@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { DataPageHead } from '@/components/DataPageHead';
 import { ChevronRight } from 'lucide-react';
-import { DataDirectoryNav } from '@/components/DataDirectoryNav';
 import {
     getVenueSortIndex,
     isCentralVenue,
@@ -193,11 +192,9 @@ export function CourseDirectoryView({ directory }: { directory: DataEntityDirect
 
     return (
         <main id="top" className="mx-auto max-w-6xl px-3.5 pb-14 pt-3 sm:px-5">
-            <DataDirectoryNav current="course" />
-
             <DataPageHead
                 icon="pin"
-                title="競馬場・コース別データ一覧"
+                title="コースの成績"
                 description="中央・地方の全競馬場と各コース・距離ごとに、枠番・位置取り・馬場の傾向や騎手・調教師の成績を確認できます。"
             />
 

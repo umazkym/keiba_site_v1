@@ -37,16 +37,17 @@ DBは外部公開していません。Cloud Runからは内部VPC、GitHub Actio
 | --- | --- | --- |
 | 日付・開催場・レース切替 | `app/races/`、予測API、`race_crud.py` | 保存済みの出走馬と予測を表示。現在付近のデータは短TTL |
 | AI偏差値・印・序盤位置・対戦成績 | `scripts/predictor.py`、対戦計算、Prediction/Result | 欠損・対象外を明示。人気や実際の勝率そのものではない |
-| 高配当実績・精度 | `hits/top-payouts`、`stats/accuracy`、`results/accuracy` | 確定結果に依存。新しい結果が未収集なら追いつかない |
+| 高配当実績 | `hits/top-payouts`（ホームの的中ランキング） | 確定結果に依存。新しい結果が未収集なら追いつかない。精度の画面（`/results/accuracy`）は2026-12に閉じ、APIの`stats/accuracy`だけ残る |
+| 出走表の行を開く成績 | `RunnerDetailPanel.tsx`、`/api/data/races/{id}` | 最初に開いたときに1回だけ読む。レース前日までの成績 |
 | 重賞一覧・解説記事・カテゴリ・関連導線 | Markdown、重賞レジストリ、記事リンクAPI | 年度と代表URLを維持。記事の公開とレースデータ更新は別処理 |
 | 馬・騎手・調教師・コース統計 | `growth_crud.py`と`api/v1/data` | DBの過去成績を集計。検索掲載には別の品質・容量台帳を使う |
-| データ検索・馬比較 | `/search`、`/compare`、Next.jsのAPI中継 | DB読取。検索の重いクエリは別途計測対象 |
-| お気に入り・閲覧履歴・比較対象 | `/my-data`、`lib/my-data.ts` | localStorage。お気に入り100、履歴30、比較5頭。ログイン同期・他端末共有はない |
+| 検索 | `/search`、Next.jsのAPI中継 | DB読取。検索の重いクエリは別途計測対象 |
+| 閉じた画面 | `/compare`、`/my-data`、`/results/accuracy` | 2026-12に終了。`middleware.ts`が410を返す |
 | PWA | `PwaRegistration.tsx`、`public/sw.js` | ブラウザ登録が失敗しても通常閲覧を継続 |
 | 広告・楽天競馬PR・関連グッズ | 広告設定、AffiliateSlot、楽天API解決 | 商品リンク解決はバックエンド。広告の空振りでも必要な高さを保持 |
 | 利用説明・免責・問い合わせ | about、about-ai、faq、privacy、terms、contact | 静的案内と構造化データ |
 
-マイデータや比較の保存キー、記事URL、公開画像のパスは利用者の状態や検索導線に関わるため、整理時に改名しません。
+記事URLと公開画像のパスは検索導線に関わるため、整理時に改名しません。
 
 ## 数値計算と生成AIの分担
 
@@ -79,7 +80,7 @@ DBは外部公開していません。Cloud Runからは内部VPC、GitHub Actio
 
 ## 記事生成と検索監査
 
-企画は重賞カレンダー、DB統計、恒常テーマ、確定済みGSCの補修候補からWriteOrderを作ります。`frontend/scripts/agents/test_pipeline.ts`がWriter・Editor・SEO/数値/Evidenceの検査を制御します。このファイルは運用コードです。
+企画は重賞カレンダー、DB統計、恒常テーマ、確定済みGSCの補修候補からWriteOrderを作ります。2026-12-20からは`KEIBA_ARTICLE_SCOPE: "grade_race"`により、新しい記事は重賞だけです。`frontend/scripts/agents/test_pipeline.ts`がWriter・Editor・SEO/数値/Evidenceの検査を制御します。このファイルは運用コードです。
 
 `data/reference/`の中央・地方の重賞一覧・コース一覧・ジョッキーリーディングTXTも、`news_topic_planner.py`と`editorial_evergreen_planner.py`がローカル補助入力として参照します。ルートから資料用フォルダへ移し、両プランナーの参照先も更新しました。GitHub側にはこれらがない場合の既存経路があり、`docs/content/reference_data_summary.md`等も使用します。
 

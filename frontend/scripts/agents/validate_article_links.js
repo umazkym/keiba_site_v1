@@ -20,7 +20,6 @@ const ALLOWED_INTERNAL_PATHS = new Set([
   '/keiba-data/site-selection',
   '/keiba-data/track-condition',
   '/privacy',
-  '/results/accuracy',
   '/search',
   '/sitemap',
   '/terms',

@@ -56,5 +56,4 @@ description: 重賞レース後に、着順だけでなく展開、馬場、枠�
 ## 関連リンク
 
 - [本日のAI予想・出馬表](/races/today)
-- [AI偏差値の検証](/results/accuracy)
 - [重賞データ分析](/grade-races)

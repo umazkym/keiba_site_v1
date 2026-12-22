@@ -1,5 +1,5 @@
-// データベースの各画面の見出し（2026-09-25 段階5）。紺の面に15pxの見出しを置いていた形をやめ、
-// 白い紙面に「競馬データベース」の小さなラベル・丸い書体の見出し・説明1文を置く。
+// 騎手・コースの一覧、データの見方の見出し（2026-09-25 段階5）。見出しと説明1文だけを置く。
+// 上にあった「競馬データベース」の小さなラベルは 2026-12-20 に外した（データベースという入口をなくしたため）。
 // 2026-09-26：アイコンの丸い面をやめ、紺のアイコンだけを大きく置く。
 import type { ReactNode } from 'react';
 import { LineIcon, type LineIconName } from '@/components/LineIcon';
@@ -8,13 +8,11 @@ export function DataPageHead({
     title,
     description,
     icon,
-    label = '競馬データベース',
     className = 'mt-4',
 }: {
     title: ReactNode;
     description?: ReactNode;
     icon?: LineIconName;
-    label?: string;
     className?: string;
 }) {
     return (
@@ -23,8 +21,7 @@ export function DataPageHead({
                 <LineIcon name={icon} size={40} className="block h-10 w-10 shrink-0 text-navy sm:h-12 sm:w-12" />
             )}
             <div className="min-w-0">
-                <p className="text-[13px] font-bold text-slate-500">{label}</p>
-                <h1 className="mt-0.5 font-display text-[24px] font-bold leading-snug text-slate-900 [overflow-wrap:anywhere] sm:text-[32px]">
+                <h1 className="font-display text-[24px] font-bold leading-snug text-slate-900 [overflow-wrap:anywhere] sm:text-[32px]">
                     {title}
                 </h1>
                 {description && (

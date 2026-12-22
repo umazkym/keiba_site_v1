@@ -235,7 +235,6 @@ export default function PrivacyPolicyPage() {
             />
             <Breadcrumb />
             <InfoPageShell
-                eyebrow="PRIVACY POLICY"
                 title={privacyPolicyContent.title}
                 updated={privacyPolicyContent.lastUpdated}
                 description={privacyPolicyContent.introduction}

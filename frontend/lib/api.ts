@@ -8,10 +8,7 @@ import {
     DataSitemapEntry,
     DataSitemapManifestEntry,
     GrowthDataSummary,
-    HorseComparisonRequest,
-    HorseComparisonResponse,
     MatchupData,
-    PredictionAccuracySummary,
     RaceDataFeatures,
     RaceDayPrediction,
     RaceDetailPrediction,
@@ -313,24 +310,6 @@ export async function getWeeklyGradeRaces(): Promise<WeeklyGradeRace[]> {
     }
 }
 
-export async function getPredictionAccuracySummary(days: number = 30): Promise<PredictionAccuracySummary | null> {
-    try {
-        const safeDays = Math.max(7, Math.min(days, 180));
-        const res = await fetchWithRetry(`${API_BASE_URL}/api/v1/predictions/stats/accuracy?days=${safeDays}`, { next: { revalidate: 3600 } });
-        if (!res.ok) {
-            if (res.status === 404) {
-                return null;
-            }
-            console.warn(`Could not fetch prediction accuracy summary. Status: ${res.status}`);
-            return null;
-        }
-        return res.json();
-    } catch (error: any) {
-        console.error("An error occurred in getPredictionAccuracySummary:", error.message);
-        return null;
-    }
-}
-
 async function getDataApiJson<T>(
     path: string,
     options: { revalidate?: number; cache?: RequestCache } = {},
@@ -504,31 +483,6 @@ export async function getRaceDataFeatures(raceId: string): Promise<RaceDataFeatu
     );
 }
 
-export async function compareHorseData(
-    payload: HorseComparisonRequest,
-): Promise<HorseComparisonResponse | null> {
-    try {
-        const response = await fetchWithRetry(
-            `${API_BASE_URL}/api/v1/data/compare/horses`,
-            {
-                method: 'POST',
-                cache: 'no-store',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-            },
-        );
-        if (!response.ok) {
-            if (response.status !== 404) {
-                console.warn(`[compareHorseData] returned ${response.status}`);
-            }
-            return null;
-        }
-        return response.json() as Promise<HorseComparisonResponse>;
-    } catch (error) {
-        console.error('[compareHorseData] failed:', error);
-        return null;
-    }
-}
 
 export async function getDataSitemapEntries(): Promise<DataSitemapEntry[]> {
     return (

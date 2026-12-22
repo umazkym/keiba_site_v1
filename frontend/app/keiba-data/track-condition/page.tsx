@@ -58,75 +58,70 @@ export default function TrackConditionPage() {
         ]}
       />
       <Breadcrumb />
-      <article className="mx-auto max-w-5xl px-4 pb-14 pt-4">
-        <header className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-soft sm:p-8">
-          <div className="absolute inset-x-0 top-0 h-1 bg-accent" />
-          <p className="inline-flex rounded-full border border-amber-100 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">馬場の読み方</p>
-          <h1 className="mt-4 text-2xl font-bold leading-tight text-slate-950 sm:text-4xl">
+      <article className="mx-auto w-full max-w-[840px] px-1 pb-10 pt-2 sm:px-4 sm:pb-14">
+        <header>
+          <h1 className="font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[32px]">
             馬場状態とは？良・稍重・重・不良の違い
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-[1.8] text-slate-700 sm:leading-8 sm:text-base">
+          <p className="mt-1.5 text-[14px] leading-[1.8] text-slate-700 sm:text-[15px]">
             馬場状態が変われば、当然ながら「走れる馬」も変わります。良馬場の能力序列をそのまま信じるのか、それとも道悪適性を重く見るのか。馬場の特性を理解することで、人気馬の信頼度や人気薄の見直し材料を整理しやすくなります。
           </p>
         </header>
 
-        <section className="mt-8">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-950">4つの馬場状態の見方</h2>
-          <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft">
+        <section className="mt-5 sm:mt-7">
+          <h2 className="text-[18px] font-bold text-slate-900 sm:text-[21px]">4つの馬場状態の見方</h2>
+          <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white sm:mt-3">
             {conditionRows.map((row) => (
-              <div key={row.name} className="grid gap-2 border-b border-slate-100 p-4 last:border-b-0 sm:grid-cols-[80px_1fr_1.6fr]">
-                <div className="text-xl font-bold text-accent-dark">{row.name}</div>
+              <div key={row.name} className="grid gap-0.5 border-b border-slate-200 px-4 py-3 sm:gap-2 last:border-b-0 sm:grid-cols-[80px_1fr_1.6fr]">
+                <div className="text-[17px] font-bold text-navy">{row.name}</div>
                 <div className="text-sm font-bold text-slate-700">{row.point}</div>
-                <div className="text-sm leading-7 text-slate-600">{row.read}</div>
+                <div className="text-[14px] leading-[1.75] text-slate-700">{row.read}</div>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mt-10 grid gap-5 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-            <div className="mb-3 h-1.5 w-12 rounded-full bg-accent" />
-            <h3 className="text-lg font-bold text-slate-950">時計を見る</h3>
-            <p className="mt-2 text-sm leading-7 text-slate-600">
+        <section className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-4 sm:mt-4 md:grid md:grid-cols-3 md:divide-x md:divide-y-0 md:px-0">
+          <div className="py-3.5 md:p-5">
+            <h3 className="text-[16px] font-bold text-slate-900">時計を見る</h3>
+            <p className="mt-1 text-[14px] leading-[1.75] text-slate-700">
               高速決着で好走した馬が、時計のかかる馬場でも同じ力を出せるとは限りません。道悪で大きく着順を落とした経験がないかは必ず見ておきたいポイントです。
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-            <div className="mb-3 h-1.5 w-12 rounded-full bg-brand-600" />
-            <h3 className="text-lg font-bold text-slate-950">脚質を見る</h3>
-            <p className="mt-2 text-sm leading-7 text-slate-600">
+          <div className="py-3.5 md:p-5">
+            <h3 className="text-[16px] font-bold text-slate-900">脚質を見る</h3>
+            <p className="mt-1 text-[14px] leading-[1.75] text-slate-700">
               道悪で前が粘るか差しが届くかは、含水率やコース形態で変わります。同日の他レースで前後どちらが有利かを掴んでから対象レースに臨むのが定石です。
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-            <div className="mb-3 h-1.5 w-12 rounded-full bg-emerald-600" />
-            <h3 className="text-lg font-bold text-slate-950">実績を見る</h3>
-            <p className="mt-2 text-sm leading-7 text-slate-600">
+          <div className="py-3.5 md:p-5">
+            <h3 className="text-[16px] font-bold text-slate-900">実績を見る</h3>
+            <p className="mt-1 text-[14px] leading-[1.75] text-slate-700">
               過去に重・不良で馬券圏内に入った実績は、道悪適性の裏付けとして強い材料です。逆に初めての道悪で人気を集めている馬は、過信を避けたいところです。
             </p>
           </div>
         </section>
 
-        <section className="mt-10">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-950">予想に使う順番</h2>
-          <ol className="mt-4 space-y-3 text-sm leading-[1.8] text-slate-700 sm:leading-8">
-            <li className="rounded-xl border border-slate-200 bg-white p-4">
-              <strong className="text-slate-950">1. 能力順を土台にする。</strong>
+        <section className="mt-5 sm:mt-7">
+          <h2 className="text-[18px] font-bold text-slate-900 sm:text-[21px]">予想に使う順番</h2>
+          <ol className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-4 text-[14px] leading-[1.75] text-slate-700 sm:mt-3 sm:px-5 sm:text-[15px]">
+            <li className="py-3">
+              <strong className="block text-slate-900">1. 能力順を土台にする。</strong>
               AI偏差値と近走の着差・上がりから基本の序列を作ります。
             </li>
-            <li className="rounded-xl border border-slate-200 bg-white p-4">
-              <strong className="text-slate-950">2. 馬場で序列を動かす。</strong>
+            <li className="py-3">
+              <strong className="block text-slate-900">2. 馬場で序列を動かす。</strong>
               道悪経験がない人気馬を1段下げ、重馬場巧者を相手候補に加える、といった補正を入れます。
             </li>
-            <li className="rounded-xl border border-slate-200 bg-white p-4">
-              <strong className="text-slate-950">3. 当日のレース傾向で裏を取る。</strong>
+            <li className="py-3">
+              <strong className="block text-slate-900">3. 当日のレース傾向で裏を取る。</strong>
               同じ競馬場のここまでの結果で、内前残りか外差し有利かを確かめてから最終判断に入ります。
             </li>
           </ol>
         </section>
 
         {/* 構造化データ（FAQPage）と同じ質問を、画面にも閉じた一覧で出す。ホームのよくある質問と同じ形（2026-09-26） */}
-        <section aria-labelledby="page-faq-heading" className="mt-10 rounded-xl border border-slate-200 bg-white px-4 py-3.5 md:p-6">
+        <section aria-labelledby="page-faq-heading" className="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 sm:mt-7 md:p-6">
           <h2 id="page-faq-heading" className="text-[18px] font-bold text-slate-900">よくある質問</h2>
           <div className="mt-1 flex flex-col">
             {FAQ_ITEMS.map((item) => (
@@ -135,17 +130,16 @@ export default function TrackConditionPage() {
           </div>
         </section>
 
-        <section className="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
-          <h2 className="text-xl font-bold text-slate-950">関連して確認したいページ</h2>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link prefetch={false} href="/keiba-data/horse-weight" className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:text-primary">
-              馬体重を見る
+        <section className="mt-5 sm:mt-7" aria-label="関連するページ">
+          <div className="flex flex-wrap gap-2">
+            <Link prefetch={false} href="/keiba-data/horse-weight" className="ui-btn ui-btn--secondary">
+              馬体重の増減
             </Link>
-            <Link prefetch={false} href="/courses" className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:text-primary">
-              コース別データ
+            <Link prefetch={false} href="/courses" className="ui-btn ui-btn--secondary">
+              コースの成績
             </Link>
-            <Link prefetch={false} href="/races/today" className="rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white hover:bg-primary-light">
-              本日の分析を見る
+            <Link prefetch={false} href="/races/today" className="ui-btn ui-btn--primary">
+              今日のレースを見る
             </Link>
           </div>
         </section>

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { DataDirectoryNav } from '@/components/DataDirectoryNav';
 import { DataSearchPanel } from '@/components/DataSearchPanel';
 import { DataPageHead } from '@/components/DataPageHead';
 import { LineIcon } from '@/components/LineIcon';
@@ -15,35 +14,30 @@ const labels: Record<Exclude<DataEntityType, 'grade'>, {
     description: string;
     itemLabel: string;
     recentTitle: string;
-    categoryLabel: string;
 }> = {
     course: {
         title: '競馬場・コースデータ',
         description: '競馬場、芝・ダート、距離からコース成績を探せます。',
         itemLabel: 'コース',
         recentTitle: 'コース一覧',
-        categoryLabel: '競馬データベース',
     },
     horse: {
         title: '競走馬データ',
         description: '馬名から近走の条件別成績、AI偏差値を閲覧出来ます。',
         itemLabel: '競走馬',
         recentTitle: '最近出走した競走馬',
-        categoryLabel: '競馬データベース',
     },
     jockey: {
-        title: '騎手データ',
-        description: '騎手名から近走の条件別成績を閲覧出来ます。',
+        title: '騎手の成績',
+        description: '騎手ごとのコース・距離・馬場・人気別の成績です。',
         itemLabel: '騎手',
         recentTitle: '最近出走した騎手',
-        categoryLabel: '競馬データベース',
     },
     trainer: {
         title: '調教師データ',
         description: '調教師名から近走の条件別成績を閲覧出来ます。',
         itemLabel: '調教師',
         recentTitle: '最近出走した調教師',
-        categoryLabel: '競馬データベース',
     },
 };
 
@@ -74,8 +68,6 @@ export function DataDirectoryView({
 
     return (
         <main className="mx-auto max-w-6xl px-3.5 pb-14 pt-3 sm:px-5">
-            <DataDirectoryNav current={entityType} />
-
             <DataPageHead
                 icon={entityType === 'course' ? 'pin' : entityType === 'horse' ? 'race' : 'user'}
                 title={content.title}

@@ -441,6 +441,24 @@ export const sendPredictionTableViewEvent = (params: {
     });
 };
 
+/** 出走表の行を押して、その馬の成績を開いたときに送信するイベント。閉じたときは送らない。 */
+export const sendRunnerDetailOpenEvent = (params: {
+    pagePath: string;
+    raceId: string;
+    raceNumber: number;
+    horseNumber: number;
+}) => {
+    sendAnalyticsEvent('runner_detail_open', {
+        page_path: params.pagePath,
+        race_id: params.raceId,
+        race_number: params.raceNumber,
+        horse_number: params.horseNumber,
+    });
+    sendClarityEvent('runner_detail_open', {
+        race_number: params.raceNumber,
+    });
+};
+
 /**
  * AdSenseが広告を配信した時点で送信する互換イベント。
  * 実視認の判定には sendAdViewableEvent を使用する。
@@ -831,7 +849,7 @@ export const sendDataEntityViewEvent = (params: {
 export const sendDataSearchEvent = (params: {
     query_length: number;
     result_count: number;
-    search_surface: 'site_search' | 'data_hub' | 'directory' | 'compare';
+    search_surface: 'site_search' | 'data_hub' | 'directory';
 }) => {
     sendAnalyticsEvent('data_search', params);
     sendClarityEvent('data_search', {
@@ -840,39 +858,11 @@ export const sendDataSearchEvent = (params: {
     });
 };
 
-export const sendDataFavoriteEvent = (params: {
-    action: 'add' | 'remove';
-    entity_type: DataEntityEventType;
-    entity_id: string;
-}) => {
-    sendAnalyticsEvent('data_favorite', params);
-    sendClarityEvent('data_favorite', {
-        action: params.action,
-        entity_type: params.entity_type,
-    });
-};
-
-export const sendHorseCompareEvent = (params: {
-    action: 'add' | 'remove' | 'view' | 'clear';
-    horse_count: number;
-}) => {
-    sendAnalyticsEvent('horse_compare', params);
-    sendClarityEvent('horse_compare', params);
-};
-
-export const sendDataHubActionClickEvent = (params: {
-    action: 'today_compare' | 'name_search' | 'course_lookup';
-    destination_type: 'race' | 'search' | 'course';
-}) => {
-    sendAnalyticsEvent('data_hub_action_click', params);
-    sendClarityEvent('data_hub_action_click', params);
-};
-
 export const sendDataSearchResultClickEvent = (params: {
     entity_type: DataEntityEventType;
     result_position: number;
     result_count: number;
-    search_surface: 'site_search' | 'data_hub' | 'directory' | 'compare';
+    search_surface: 'site_search' | 'data_hub' | 'directory';
     sample_size_bucket: '0_4' | '5_9' | '10_49' | '50_plus';
 }) => {
     sendAnalyticsEvent('data_search_result_click', params);
@@ -881,33 +871,6 @@ export const sendDataSearchResultClickEvent = (params: {
         result_position: params.result_position,
         search_surface: params.search_surface,
     });
-};
-
-export const sendCompareResultViewEvent = (params: {
-    horse_count: number;
-    condition_scope: 'venue_surface_distance' | 'venue_surface_distance_ground';
-    comparable_count: number;
-}) => {
-    sendAnalyticsEvent('compare_result_view', params);
-    sendClarityEvent('compare_result_view', params);
-};
-
-export const sendCompareConditionChangeEvent = (params: {
-    changed_field: 'venue' | 'course_type' | 'distance' | 'ground_condition' | 'apply';
-    horse_count: number;
-    has_ground_condition: boolean;
-}) => {
-    sendAnalyticsEvent('compare_condition_change', params);
-    sendClarityEvent('compare_condition_change', params);
-};
-
-export const sendCompareRaceClickEvent = (params: {
-    horse_position: number;
-    run_position: number;
-    destination_type: 'past_race' | 'horse_detail';
-}) => {
-    sendAnalyticsEvent('compare_race_click', params);
-    sendClarityEvent('compare_race_click', params);
 };
 
 export const sendUpcomingRaceClickEvent = (params: {
@@ -926,16 +889,6 @@ export const sendUpcomingRaceClickEvent = (params: {
     sendClarityEvent('upcoming_race_click', eventParams);
 };
 
-export const sendSavedUserReturnEvent = (params: {
-    saved_type_count: number;
-    favorite_count_bucket: '0' | '1' | '2_5' | '6_plus';
-    comparison_count: number;
-    days_since_last_visit_bucket: '1_2' | '3_6' | '7_13' | '14_plus';
-}) => {
-    sendAnalyticsEvent('saved_user_return', params);
-    sendClarityEvent('saved_user_return', params);
-};
-
 export const sendRecentRaceReturnClickEvent = (params: {
     destination_path: string;
     race_date: string;
@@ -949,22 +902,6 @@ export const sendRecentRaceReturnClickEvent = (params: {
         race_number: params.race_number,
         age_hours_bucket: params.age_hours < 6 ? '0_5' : params.age_hours < 24 ? '6_23' : '24_plus',
     });
-};
-
-export const sendPwaInstallPromptViewEvent = (params: {
-    surface: 'my_data';
-    prompt_type: 'native' | 'ios_instruction';
-}) => {
-    sendAnalyticsEvent('pwa_install_prompt_view', params);
-    sendClarityEvent('pwa_install_prompt_view', params);
-};
-
-export const sendPwaInstallResultEvent = (params: {
-    surface: 'my_data';
-    result: 'accepted' | 'dismissed' | 'installed' | 'ios_instruction';
-}) => {
-    sendAnalyticsEvent('pwa_install_result', params);
-    sendClarityEvent('pwa_install_result', params);
 };
 
 export const sendArticleBridgeExperimentExposureEvent = (params: {
@@ -998,21 +935,6 @@ export const sendArticleAdPlacementExposureEvent = (params: {
     };
     sendAnalyticsEvent('article_ad_placement_exposure', eventParams);
     sendClarityEvent('article_ad_placement_exposure', eventParams);
-};
-
-export const sendPricingSurveyResponseEvent = (params: {
-    response: 'use_at_390' | 'consider_by_features' | 'free_only' | 'not_needed';
-    surface: 'my_data' | 'compare';
-}) => {
-    sendAnalyticsEvent('pricing_survey_response', params);
-    sendClarityEvent('pricing_survey_response', params);
-};
-
-export const sendPricingSurveyViewEvent = (params: {
-    surface: 'my_data' | 'compare';
-}) => {
-    sendAnalyticsEvent('pricing_survey_view', params);
-    sendClarityEvent('pricing_survey_view', params);
 };
 
 // エラーの名前と文から、送らない物を落として長さを切る。

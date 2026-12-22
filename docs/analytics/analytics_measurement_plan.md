@@ -27,6 +27,7 @@ GA4の実ページ表示、レース画面内の操作、記事読了、収益�
 | `race_view` | レースデータを表示 | `race_id`, `race_date`, `race_type`, `venue_name`, `race_number`。記事流入時は`entry_source=article`、動画流入時は対応する流入属性、出走予定リンク流入時は`entry_source=data_upcoming`, `data_entry_method=upcoming_race` | 1セッション当たりの閲覧レース数と記事・動画・データ送客後の到達 |
 | `race_navigation` | 前後レースやレース番号から移動 | `from_race_number`, `to_race_number`, `navigation_method` | 次レース導線の比較 |
 | `prediction_table_view` | AI偏差値表が画面内に入る | `race_id`, `race_number`, `page_path` | 予想表の実閲覧 |
+| `runner_detail_open` | 出走表の行を開く（閉じたときは送らない） | `race_id`, `race_number`, `horse_number`, `page_path` |
 | `article_read_complete` | 記事本文の末尾へ到達 | `article_slug`, `article_category`, `reading_time_min` | 記事読了率 |
 | `article_race_preview_view` | 検証済みレースブリッジの50%以上が初回表示 | `article_slug`, `race_id`, `race_name`, `race_date`, `preview_state`, `link_placement` | 有効な導線表示セッションの母数 |
 | `article_race_click` | 記事からレースページへ移動 | `article_slug`, `link_path`, `link_placement`, `destination_type`, `race_id`, `race_name`, `race_date`, `preview_state` | 記事から正確なレースへの送客 |
@@ -39,23 +40,12 @@ GA4の実ページ表示、レース画面内の操作、記事読了、収益�
 | `adsense_offerwall_view` | AdSense Offerwallが非表示から表示へ変わった時に1回 | `path_group`, `page_path`, `page_type` | Offerwall到達後のレース操作・離脱との比較 |
 | `ad_experiment_exposure` | サイト側で広告配置が確定 | `experiment_id`, `variant`, `slot_id`, `ad_placement`, `page_type`, `release_policy`, `fixed_rollout_id` | 固定運用と過去AB露出の分離 |
 | `data_entity_view` | 馬・騎手・調教師・コース・重賞の詳細データが表示 | `entity_type`, `entity_id`, `sample_size`, `indexable` | データ対象別の閲覧数と十分な母数を持つページの利用状況 |
-| `data_search` | 横断検索または比較画面の検索結果を表示 | `query_length`, `result_count`, `search_surface` | 検索需要、0件率、検索面ごとの回遊 |
-| `data_favorite` | ブラウザ内のマイデータへ対象を追加・解除 | `action`, `entity_type`, `entity_id` | 保存対象と再訪につながる機能の利用状況 |
-| `horse_compare` | 比較対象の追加・解除・表示・全解除 | `action`, `horse_count` | 複数馬比較の利用数と比較頭数 |
-| `data_hub_action_click` | データトップの3主導線を選択 | `action`, `destination_type` | 今日の比較・名前検索・コース確認の入口別利用 |
-| `data_search_result_click` | 検索候補から詳細または比較追加を選択 | `entity_type`, `result_position`, `result_count`, `search_surface`, `sample_size_bucket` | 自由入力を送らず検索結果の有用性を確認 |
-| `compare_result_view` | 2〜5頭の比較API結果を表示 | `horse_count`, `condition_scope`, `comparable_count` | 比較完了数と10走以上の比較可能馬数 |
-| `compare_condition_change` | 同条件比較の条件を確定して再集計 | `changed_field`, `horse_count`, `has_ground_condition` | 条件指定を伴う比較利用 |
-| `compare_race_click` | 比較結果の直近5走からレースへ移動 | `horse_position`, `run_position`, `destination_type` | 比較から実レース確認への遷移 |
-| `upcoming_race_click` | 個別データの出走予定からレースへ移動 | `entity_type`, `relative_date_bucket`, `link_placement` | 保存・個別閲覧から当日レースへの接続 |
-| `saved_user_return` | 保存内容を持つ利用者が24時間以上空けてマイデータへ再訪 | `saved_type_count`, `favorite_count_bucket`, `comparison_count`, `days_since_last_visit_bucket` | 保存利用者の再訪率 |
+| `data_search` | 横断検索の結果を表示 | `query_length`, `result_count`, `search_surface` | 検索需要、0件率、検索面ごとの回遊 |
+| `data_search_result_click` | 検索候補から詳細を選択 | `entity_type`, `result_position`, `result_count`, `search_surface`, `sample_size_bucket` | 自由入力を送らず検索結果の有用性を確認 |
+| `upcoming_race_click` | 個別データの出走予定からレースへ移動 | `entity_type`, `relative_date_bucket`, `link_placement` | 騎手・コースの閲覧から当日レースへの接続 |
 | `recent_race_return_click` | ホームの「前回確認していたレース」から正確なレースへ戻る | `destination_path`, `race_date`, `venue_name`, `race_number`, `age_hours` | ローカル保存による再訪回遊 |
-| `pwa_install_prompt_view` | 保存・比較利用者または別日再訪者にPWA案内を表示 | `surface`, `prompt_type` | PWA案内の適格表示母数 |
-| `pwa_install_result` | PWA案内への結果が確定 | `surface`, `result` | 追加・却下・iOS案内の結果 |
 | `article_bridge_experiment_exposure` | 適格記事の表示状態を確定 | `experiment_id`, `variant`, `article_slug`, `race_id`, `release_policy`, `fixed_rollout_id` | 固定運用と過去AB露出の分離 |
 | `article_ad_placement_exposure` | 記事広告の順序を確定 | `experiment_id`, `variant`, `article_slug`, `ad_placement`, `release_policy`, `fixed_rollout_id` | 固定運用と過去AB露出の分離 |
-| `pricing_survey_response` | 販売前アンケートへ1ブラウザ1回回答 | `response`, `surface` | 月390円の利用意向。申込み・決済ではない |
-| `pricing_survey_view` | 販売前アンケートが対象利用者へ初回表示 | `surface` | 月390円利用意向率の分母 |
 | `app_error_view` | エラー画面（`app/error.tsx`＝`route`、`app/global-error.tsx`＝`global`）を表示。同じ境界・同じパスでは1回だけ（2026-10-02追加） | `error_boundary`, `error_name`（40文字まで）, `error_message`（100文字まで。URLの`?`以降とメールアドレス形式の文字列は送らない）, `error_digest`, `page_path` | エラー画面の発生数と、種類・ページ別の内訳。Clarityへは`error_boundary`と`error_name`だけを渡す。GA4で内訳を見るには、`error_boundary`・`error_name`・`error_message`・`error_digest`のイベントスコープのカスタム定義が要る |
 
 ## GA4初期化順
@@ -123,25 +113,23 @@ GA4の実ページ表示、レース画面内の操作、記事読了、収益�
 6. `race_navigation`
 7. 次レースの`race_view`
 
-### 無料データベースから当日レース
+### 検索・騎手・コースのページから当日レース
 
-1. `/keiba-data`またはディレクトリの実`page_view`
-2. `data_hub_action_click`または`data_search`
+1. `/search`、または騎手・コースのページの実`page_view`
+2. `data_search`
 3. `data_search_result_click`
 4. 詳細ページの実`page_view`と`data_entity_view`
-5. `data_favorite`または`horse_compare`
-6. `compare_result_view`
-7. `compare_condition_change`または`compare_race_click`
-8. `upcoming_race_click`
-9. レースページの実`page_view`
-10. `race_view`
-11. `prediction_table_view`
+5. `upcoming_race_click`
+6. レースページの実`page_view`
+7. `race_view`
+8. `prediction_table_view`
+9. `runner_detail_open`（出走表の行を開いた）
 
-再訪は別コホートとして、保存操作後の`page_view`から7日以内の`saved_user_return`を確認する。販売前アンケートを有効化した期間だけ`pricing_survey_response`を重ね、`use_at_390`の回答数と対象セッション比率を算出する。
+2026-12-20にマイデータ・馬の比較・データベースの入口を閉じたため、次のイベントは新しい版の公開後は送らない：`data_favorite`、`horse_compare`、`data_hub_action_click`、`compare_result_view`、`compare_condition_change`、`compare_race_click`、`saved_user_return`、`pwa_install_prompt_view`、`pwa_install_result`、`pricing_survey_view`、`pricing_survey_response`。過去の数字はGA4に残る。0件になっても故障ではない。
 
-詳細データ内のタブ切り替え、保存、比較操作では仮想`page_view`を送らない。検索文字列、馬名、騎手名、調教師名、保存内容、比較セット内容はGA4へ送らない。新しいデータ価値イベントには対象種別、結果順位、件数、母数帯、条件指定の有無だけを送る。既存`data_entity_view`と`data_favorite`の`entity_id`は従来契約として残すが、新イベントへは引き継がない。
+詳細データ内のタブ切り替えや出走表の行の開閉では仮想`page_view`を送らない。検索文字列、馬名、騎手名、調教師名はGA4へ送らない。対象種別、結果順位、件数、母数帯だけを送る。既存`data_entity_view`の`entity_id`は従来契約として残すが、新イベントへは引き継がない。
 
-GA4のイベントスコープのカスタム定義には、`action`、`destination_type`、`search_surface`、`sample_size_bucket`、`condition_scope`、`comparable_count`、`relative_date_bucket`、`days_since_last_visit_bucket`、`response`、`surface`を登録する。Clarityカスタムイベントは同名で送るが、検索語や固有名詞をタグへ含めない。
+GA4のイベントスコープのカスタム定義には、`action`、`destination_type`、`search_surface`、`sample_size_bucket`、`relative_date_bucket`を登録する。閉じた機能だけが使っていた`condition_scope`、`comparable_count`、`days_since_last_visit_bucket`、`response`、`surface`は、2026-12-20以降は新しく登録しない（登録済みなら、過去の数字を見るために残してよい）。Clarityカスタムイベントは同名で送るが、検索語や固有名詞をタグへ含めない。
 
 ### YouTubeからレース
 

@@ -4,6 +4,7 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { AdUnit } from '@/components/AdUnit';
 import { BreadcrumbSchema, FAQSchema } from '@/components/StructuredData';
 import { faqItems } from '@/lib/faq-content';
+import { splitJaPhrases } from '@/lib/jp-phrase';
 import { shouldSuppressAdsInDevelopment } from '@/lib/ad-config';
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
     },
     openGraph: {
         title: 'よくある質問',
-        description: 'UMA-FREEのAI競馬分析に関するよくある質問。料金、データ更新タイミング、分析精度、モバイル対応など17の質問に回答しています。',
+        description: 'UMA-FREEのAI競馬分析に関するよくある質問。料金、データ更新タイミング、AI偏差値の見方、モバイル対応など16の質問に回答しています。',
     },
     alternates: {
         canonical: '/faq',
@@ -35,14 +36,9 @@ export default function FAQPage() {
                 ]}
             />
             <Breadcrumb />
-            {/* 広告: FAQページ上部（ブレッドクラム直下）。スマホの左右は外枠の16pxだけ、上の余白はパンくずの下の余白で足りる（2026-09-25） */}
-            {shouldRenderAds && (
-                <div className="mx-auto w-full max-w-[840px] sm:px-4 sm:pt-2">
-                    <AdUnit slot="1489598374" placement="banner" />
-                </div>
-            )}
+            {/* 上の広告（1489598374）は、題名より先に出ていたので FAQClient の最初のまとまりの後ろへ移した（2026-12-20。数は同じ） */}
             <div className="w-full">
-                <FAQClient />
+                <FAQClient showTopAd={shouldRenderAds} questionPhrases={faqItems.map((item) => splitJaPhrases(item.question))} />
                 {/* 広告: FAQコンテンツ後。スマホは下の余白をフッターの余白だけにする（2026-09-25） */}
                 {shouldRenderAds && (
                     <div className="mx-auto w-full max-w-[840px] sm:px-4 sm:pb-8">

@@ -46,10 +46,6 @@ export function classifyMonetizationPageType(value: string): MonetizationPageTyp
   if (
     pathname === '/keiba-data'
     || pathname.startsWith('/keiba-data/')
-    || pathname === '/my-data'
-    || pathname.startsWith('/my-data/')
-    || pathname === '/compare'
-    || pathname.startsWith('/compare/')
     || pathname === '/courses'
     || pathname.startsWith('/courses/')
     || pathname === '/horses'

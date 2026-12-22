@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 type InfoPageShellProps = {
-  eyebrow: string;
+  /** 日本語の短い区分だけ。英語の大文字ラベルは置かない（DESIGN.md） */
+  eyebrow?: string;
   title: string;
   description: ReactNode;
   updated?: string;
@@ -42,8 +43,8 @@ export function InfoPageShell({
       <header className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4 sm:p-7">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-bold tracking-[0.12em] text-slate-500">{eyebrow}</p>
-            <h1 className="mt-1.5 text-[22px] font-bold leading-snug text-slate-900 sm:text-3xl">
+            {eyebrow && <p className="mb-1.5 text-xs font-bold text-slate-500">{eyebrow}</p>}
+            <h1 className="text-[22px] font-bold leading-snug text-slate-900 sm:text-3xl">
               {title}
             </h1>
             <div className="mt-2 max-w-3xl text-sm leading-[1.8] text-slate-700 sm:text-[15px] sm:leading-7">

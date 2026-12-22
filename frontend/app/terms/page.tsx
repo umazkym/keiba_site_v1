@@ -277,7 +277,6 @@ export default function TermsOfServicePage() {
             />
             <Breadcrumb />
             <InfoPageShell
-                eyebrow="TERMS"
                 title={termsOfServiceContent.title}
                 updated={termsOfServiceContent.lastUpdated}
                 description={termsOfServiceContent.introduction}

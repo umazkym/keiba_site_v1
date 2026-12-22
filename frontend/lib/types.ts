@@ -18,6 +18,8 @@ export interface HorsePrediction {
     rank: number | null;
     unpredictable_reason?: string | null; // ★★★ 追加 ★★★
     detail_page_indexable?: boolean;
+    // 出馬表の取得時に入る。発表前や旧APIでは undefined / null
+    jockey_name?: string | null;
 }
 
 export interface MatchupRecord {
@@ -144,47 +146,6 @@ export interface ArticleRacePreviewResponse {
     race: ArticleRacePreviewRace | null;
     top_predictions: ArticleRacePreviewPrediction[];
     as_of: string;
-}
-
-export interface AccuracyRate {
-    label: string;
-    races: number;
-    rate: number;
-    hits: number;
-    total: number;
-}
-
-export interface AccuracyCondition {
-    label: string;
-    races: number;
-    top1_place_rate: number;
-    top3_place_rate: number;
-}
-
-export interface AccuracyMissCase {
-    race_date: string;
-    venue_name: string;
-    race_number: number;
-    race_name: string;
-    horse_name: string;
-    deviation_score: number;
-    rank: number | null;
-    course_type: string | null;
-    distance: number | null;
-}
-
-export interface PredictionAccuracySummary {
-    start_date: string;
-    end_date: string;
-    race_count: number;
-    top1_win: AccuracyRate;
-    top1_place: AccuracyRate;
-    top3_place: AccuracyRate;
-    by_course_type: AccuracyCondition[];
-    by_distance: AccuracyCondition[];
-    by_venue: AccuracyCondition[];
-    by_score_band: AccuracyCondition[];
-    recent_misses: AccuracyMissCase[];
 }
 
 export type DataEntityType = 'course' | 'horse' | 'jockey' | 'trainer' | 'grade';
@@ -365,8 +326,10 @@ export interface SeriesRace {
     field_size: number | null;
     winner_name: string | null;
     winner_popularity: number | null;
-    top_prediction_name: string | null;
-    top_prediction_rank: number | null;
+    /** 馬番・枠・騎手は 2026-12 に足した項目。古い返しには無い。 */
+    winner_number?: number | null;
+    winner_waku?: number | null;
+    winner_jockey?: string | null;
     /** RACE_PAGE_MIN_DATE より前のレースはページが存在しないため null。 */
     url: string | null;
 }
@@ -406,43 +369,6 @@ export interface RaceDataFeatures {
     race_name: string;
     course_label: string;
     runners: RunnerFeature[];
-    as_of: string;
-}
-
-export type HorseComparisonSampleQuality = 'insufficient' | 'reference' | 'comparable';
-
-export interface HorseComparisonRequest {
-    horse_ids: string[];
-    venue_name: string;
-    course_type: '芝' | 'ダート' | '障害';
-    distance: number;
-    ground_condition?: string | null;
-}
-
-export interface HorseComparisonCondition {
-    venue_name: string;
-    course_type: '芝' | 'ダート' | '障害';
-    distance: number;
-    ground_condition: string | null;
-}
-
-export interface HorseComparisonItem {
-    horse_id: string;
-    horse_name: string;
-    url: string;
-    overall: RateSummary;
-    matched_condition: RateSummary;
-    recent_runs: DataRecentRun[];
-    sample_quality: HorseComparisonSampleQuality;
-    wilson_lower_bound: number | null;
-}
-
-export interface HorseComparisonResponse {
-    conditions: HorseComparisonCondition;
-    horses: HorseComparisonItem[];
-    analysis_start_date: string | null;
-    analysis_end_date: string | null;
-    data_as_of_date: string | null;
     as_of: string;
 }
 

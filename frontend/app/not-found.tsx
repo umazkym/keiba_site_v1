@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const ENTRIES: Array<{ href: string; icon: LineIconName; title: string; description: string }> = [
     { href: '/races/today', icon: 'race', title: '今日のレース分析', description: '全レースのAI偏差値' },
     { href: '/articles', icon: 'book', title: 'データ分析記事', description: '重賞・騎手・コース' },
-    { href: '/keiba-data', icon: 'database', title: '競馬データベース', description: '競走馬・騎手・コース' },
+    { href: '/grade-races', icon: 'trophy', title: '重賞', description: 'コース・勝ち馬・記事' },
 ];
 
 export default function NotFound() {

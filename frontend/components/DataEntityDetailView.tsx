@@ -1,9 +1,6 @@
-import Link from 'next/link';
 import { DataEntityTracker } from '@/components/DataEntityTracker';
-import { DataFavoriteButton } from '@/components/DataFavoriteButton';
 import { DataSegmentTabs } from '@/components/DataSegmentTabs';
 import { LineIcon, type LineIconName } from '@/components/LineIcon';
-import { HorseCompareButton } from '@/components/HorseCompareButton';
 import {
     normalizeGroundStats,
     RateSummaryStrip,
@@ -11,12 +8,11 @@ import {
     SegmentStatsTable,
     sortByNumberKey,
 } from '@/components/DataStats';
-import { FinishBadge } from '@/components/RaceParts';
 import { DataUpcomingRaces } from '@/components/DataUpcomingRaces';
 import type { DataEntityDetail, SegmentStat } from '@/lib/types';
 
 // 競走馬・騎手・調教師の詳細（2026-09-25 スマホの見直し）
-// - 見本の構成：見出し → 通算のタイル → 予定 → 条件別の成績 → 最近の成績。データの案内（DataHubNav）は見本に無いので置かない
+// - 見本の構成：見出し → 通算のタイル → 予定 → 条件別の成績 → 最近の成績
 // - スマホは左右の余白を足さない（外枠の16pxだけ）。まとまりの間は12px（親の gap）。PC は sm: で今までの間隔
 // - 条件別の表はスマホだけタブで1枚にまとめる（表は全部 HTML に残す）。PC は今までどおり表ごとのカード
 // - 表の下・見出しの下の説明文は置かない（2026-09-26 利用者の指定）
@@ -76,7 +72,6 @@ export function DataEntityDetailView({
     entityType: keyof typeof entityLabels;
 }) {
     const entity = detail.entity;
-    const pageUrl = entity.url;
     const isHorse = entityType === 'horse';
 
     const segmentTabs: SegmentTabSpec[] = [
@@ -86,39 +81,20 @@ export function DataEntityDetailView({
         { key: 'popularities', label: '人気', title: '人気別', firstLabel: '人気', items: sortByNumberKey(detail.segments.popularities ?? []) },
     ].filter((tab) => tab.items.length > 0);
 
-    const favoriteButton = (
-        <DataFavoriteButton
-            entityType={entityType}
-            entityId={entity.id}
-            name={entity.name}
-            subtitle={entity.subtitle}
-            url={pageUrl}
-            headPlacement={!isHorse}
-        />
-    );
-
     return (
         <article className="site-shell-data flex flex-col gap-3 pb-2 pt-1.5 sm:block sm:px-5 sm:pb-14 sm:pt-3">
             <DataEntityTracker
                 entityType={entityType}
                 entityId={entity.id}
-                name={entity.name}
-                subtitle={entity.subtitle}
-                url={pageUrl}
                 sampleSize={entity.sample_size}
                 indexable={entity.indexable}
             />
-            {/* 保存はスマホでは名前の右上に小さく置き、行を増やさない（競走馬は比較のボタンもあるので下に並べる） */}
-            <header
-                className={isHorse
-                    ? 'flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4'
-                    : 'relative flex items-center gap-4 sm:items-end sm:justify-between'}
-            >
+            <header className="flex items-center gap-4 sm:items-end sm:justify-between">
                 <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
                     {/* 丸い面をやめ、アイコンだけ大きく（2026-09-26） */}
                     <LineIcon name={entityIcons[entityType]} size={44} className="block h-11 w-11 shrink-0 text-navy sm:h-14 sm:w-14" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <p className={`text-[13px] font-bold text-slate-500 ${isHorse ? '' : 'pr-20 sm:pr-0'}`}>{entityLabels[entityType]}データ</p>
+                        <p className="text-[13px] font-bold text-slate-500">{entityLabels[entityType]}</p>
                         <h1 className="flex flex-wrap items-center gap-2 font-display text-[26px] font-bold leading-tight text-slate-900 sm:text-[34px]">
                             <span className="[overflow-wrap:anywhere]">{entity.name}</span>
                             {entity.affiliation && (
@@ -133,20 +109,6 @@ export function DataEntityDetailView({
                         </p>
                     </div>
                 </div>
-                {isHorse ? (
-                    <div className="flex shrink-0 flex-wrap gap-2">
-                        {favoriteButton}
-                        <HorseCompareButton
-                            horseId={entity.id}
-                            horseName={entity.name}
-                            url={pageUrl}
-                        />
-                    </div>
-                ) : (
-                    <div className="absolute -top-1 right-0 sm:static sm:shrink-0">
-                        {favoriteButton}
-                    </div>
-                )}
             </header>
             {/* ページの導入文（検索・審査のため1文だけ残す） */}
             <p className="max-w-3xl text-[14px] leading-[1.75] text-slate-700 sm:mt-3 sm:text-[15px]">
@@ -185,60 +147,6 @@ export function DataEntityDetailView({
                 showHorse={!isHorse}
             />
 
-            {isHorse && detail.prediction_history.length > 0 && (
-                <section className="overflow-hidden rounded-[14px] border border-slate-200 bg-white sm:mt-6" aria-labelledby="entity-prediction-history-heading">
-                    <div className="px-4 pb-2 pt-3.5 sm:px-5 sm:pt-4">
-                        {/* 見出しの下の説明文は置かない（2026-09-26） */}
-                        <h2 id="entity-prediction-history-heading" className="font-display text-[18px] font-bold text-slate-900 sm:text-[19px]">AI偏差値の履歴</h2>
-                    </div>
-                    <div className="divide-y divide-slate-200 border-t border-slate-200">
-                        {detail.prediction_history.map((item) => {
-                            const rowClassName =
-                                'grid min-h-12 grid-cols-[1fr_auto_auto] items-center gap-3 px-4 py-2.5 transition-colors duration-150 hover:bg-slate-50 sm:px-5';
-                            const body = (
-                                <>
-                                    <span className="min-w-0">
-                                        <span className="block text-[12.5px] font-semibold text-slate-500">
-                                            {item.race_date} {item.venue_name}{item.race_number}R
-                                        </span>
-                                        <span className="block truncate text-[14.5px] font-bold text-slate-900">{item.race_name}</span>
-                                    </span>
-                                    <span className="whitespace-nowrap text-right text-[12px] font-bold text-slate-500">
-                                        AI偏差値
-                                        <span className="ml-1.5 font-num text-[18px] tabular-nums text-ai-deep">
-                                            {item.deviation_score == null ? '—' : item.deviation_score.toFixed(1)}
-                                        </span>
-                                    </span>
-                                    <span className="flex w-10 justify-end">
-                                        <FinishBadge rank={item.rank} size={28} />
-                                    </span>
-                                </>
-                            );
-
-                            // レースページを提供していない期間はリンクにしない。
-                            if (!item.url) {
-                                return (
-                                    <div key={item.race_id} className={rowClassName}>
-                                        {body}
-                                    </div>
-                                );
-                            }
-
-                            return (
-                                <Link
-                                    key={item.race_id}
-                                    prefetch={false}
-                                    href={item.url}
-                                    rel="nofollow"
-                                    className={rowClassName}
-                                >
-                                    {body}
-                                </Link>
-                            );
-                        })}
-                    </div>
-                </section>
-            )}
         </article>
     );
 }

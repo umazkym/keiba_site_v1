@@ -177,8 +177,8 @@ export function RaceDayBoard({
                                 <LineIcon name="arrowR" size={18} className="block shrink-0" />
                             </Link>
                         )}
-                        <Link href="/keiba-data" prefetch={false} className="ui-btn ui-btn--secondary ui-btn--full">
-                            過去のデータを調べる
+                        <Link href="/articles" prefetch={false} className="ui-btn ui-btn--secondary ui-btn--full">
+                            データ分析記事を読む
                             <LineIcon name="chevR" size={18} className="block shrink-0" />
                         </Link>
                     </div>

@@ -74,7 +74,7 @@ const dataItems = [
   {
     label: "AI偏差値",
     value:
-      "機械学習により算出した能力スコアを偏差値形式で表示しています。過去の着順やタイム、コース適性など複数の要素を統計分析していますが、あくまで推定値です。",
+      "過去1年の走破タイムを同じ競馬場・距離の平均とくらべ、出走馬の中で偏差値に直した推定値です。",
   },
   {
     label: "脚質予測",
@@ -102,11 +102,10 @@ export default function AboutPage() {
       />
       <Breadcrumb />
       <InfoPageShell
-        eyebrow="ABOUT UMA-FREE"
         title="このサイトについて"
         description={
           <>
-            UMA-FREEは、個人開発者が運営する競馬データ分析サイトです。機械学習やデータ分析技術を用いてレース結果を統計分析し、過去のデータパターンに基づいた情報を無料で公開しています。
+            UMA-FREEは、個人開発者が運営する競馬データ分析サイトです。過去のレース結果を統計分析し、その情報を無料で公開しています。
             会員登録やメールアドレスの登録は不要です。
           </>
         }
@@ -135,22 +134,12 @@ export default function AboutPage() {
         </InfoSection>
 
         <InfoSection title="公開データについて">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {dataItems.map((item) => (
-              <div key={item.label} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <h3 className="text-base font-bold text-slate-950">{item.label}</h3>
-                <p className="mt-2 text-sm leading-7 text-slate-600">{item.value}</p>
-              </div>
-            ))}
-          </div>
+          <InfoDefinitionList items={dataItems} />
         </InfoSection>
 
         <InfoSection title="データの信頼性と透明性">
           <p>
-            AI偏差値は、過去の着順・走破タイム・上がりタイム・コース適性・馬場状態への対応力・距離適性など、複数の要素を統計モデルで重み付けして算出しています。
-          </p>
-          <p>
-            分析モデルは継続的に検証を行っており、過去データに基づく検証と実際のレース結果との照合を定期的に実施しています。
+            AI偏差値は、過去1年の走破タイムを、新しいレースほど重く見て算出しています。騎手・斤量・馬体重などは入っていません。
           </p>
           <p>
             ただし、馬のコンディション、騎手の判断、天候、馬場状態の急変など、データに反映しきれない要素も多いため、結果の保証はできません。
@@ -161,7 +150,7 @@ export default function AboutPage() {
           <p>本サイトは趣味・学習の範囲で以下の技術を使って構築しています。</p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {[
-              "AI/機械学習: Python、scikit-learn、pandas",
+              "データ分析: Python、pandas",
               "フロントエンド: Next.js、React、TypeScript、Tailwind CSS",
               "バックエンド: FastAPI、PostgreSQL",
               "インフラ: Google Cloud、Cloudflare、GitHub Actions",

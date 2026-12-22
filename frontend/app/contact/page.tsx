@@ -42,7 +42,6 @@ export default function ContactPage() {
       />
       <Breadcrumb />
       <InfoPageShell
-        eyebrow="CONTACT"
         title="お問い合わせ"
         description="サイトに関するご質問、ご意見、不具合のご報告などがございましたら、フォームよりご連絡ください。"
       >

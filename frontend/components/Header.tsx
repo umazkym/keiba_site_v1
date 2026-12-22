@@ -94,16 +94,14 @@ export const Header = ({ todayString }: HeaderProps) => {
     const navItems: NavItem[] = [
         { href: '/', label: 'ホーム', menuLabel: 'ホーム', icon: 'home', isActive: pathname === '/' },
         { href: `/races/${todayString}`, label: '本日の分析', menuLabel: '本日の分析', icon: 'race', isActive: pathname.startsWith('/races') },
-        { href: '/keiba-data', label: 'データベース', menuLabel: 'データベース', icon: 'database', isActive: pathname.startsWith('/keiba-data') || pathname.startsWith('/jockeys') || pathname.startsWith('/courses') || pathname.startsWith('/compare') || pathname.startsWith('/my-data') },
+        { href: '/grade-races', label: '重賞', menuLabel: '重賞', icon: 'trophy', isActive: pathname.startsWith('/grade-races') },
         { href: '/articles', label: '記事', menuLabel: 'データ分析記事', icon: 'book', isActive: pathname.startsWith('/articles') },
         { href: '/faq', label: 'よくある質問', menuLabel: 'よくある質問', icon: 'help', isActive: pathname === '/faq' },
     ];
-    // モバイルメニューだけに出す項目（PCの横並びは5項目のまま）。見本の順で「よくある質問」の前に入れる。
+    // モバイルメニューもPCの横並びと同じ5項目。「データベース」と「AI予想の成績」は 2026-12-20 に外した（利用者の指定）。
+    // 騎手・コースのページへは、出走表・記事・重賞のまとめ・フッターから行く。
     // サイト内検索はヘッダーの虫めがねと同じ行き先なので、メニューには置かない（2026-09-25）
-    const menuOnlyItems: NavItem[] = [
-        { href: '/results/accuracy', label: 'AI予想の成績', menuLabel: 'AI予想の成績', icon: 'trophy', isActive: pathname.startsWith('/results') },
-    ];
-    const menuItems: NavItem[] = [...navItems.slice(0, -1), ...menuOnlyItems, ...navItems.slice(-1)];
+    const menuItems: NavItem[] = navItems;
 
     const toggleMenu = useCallback(() => {
         setIsMenuOpen(prev => !prev);

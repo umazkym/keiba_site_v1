@@ -31,7 +31,7 @@
 | `docs/analytics/` | GA4・Clarityの計測設計と監査 |
 | `docs/monetization/` | 広告・収益の運用、実験・集計・過去の分析 |
 | `docs/infrastructure/` | コスト監視とCloud Run・Cloudflare移行記録 |
-| `docs/data/` | データ基盤とマイデータ機能 |
+| `docs/data/` | データ基盤（マイデータは2026-12に終了・記録のみ） |
 | `docs/video/` | YouTube・SNS動画配信仕様と監査 |
 | `docs/development/` | 開発支援ツールと過去のUI修正記録 |
 | `docs/revenue-max-ui-samples/` | 資料から参照する広告UI試作 |

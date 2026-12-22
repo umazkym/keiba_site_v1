@@ -13,7 +13,7 @@
 | 広告・計測 | [計測設計](analytics/analytics_measurement_plan.md)、[設定](monetization/monetization_measurement_setup.md)、[固定運用手順](monetization/fixed_rollout_20260807_runbook.md) |
 | 収益分析 | [履歴v2運用](monetization/monetization_history_v2_operation.md)、[実験台帳](monetization/monetization_experiments.md)、[作業カレンダー](monetization/monetization_task_calendar_2026.md) |
 | コスト | [月次の費用確認](infrastructure/cloud_cost_monitoring_operations.md)、[今回の調査・改善](operations/repository-review-2026-09-07.md) |
-| マイデータ | [機能・制御の仕様](data/my_data_plus_gate_spec.md) |
+| マイデータ（2026-12に終了） | [当時の仕様](data/my_data_plus_gate_spec.md) |
 | エージェント | [skills.md](development/skills.md)、[gemini.md](development/gemini.md)、[SOP索引](../agent-sops/INDEX.md) |
 
 ## 当時の検討・調査・実装記録

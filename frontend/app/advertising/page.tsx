@@ -206,7 +206,6 @@ export default function AdvertisingPage() {
             />
             <Breadcrumb />
             <InfoPageShell
-                eyebrow="AD POLICY"
                 title={advertisingContent.title}
                 updated={advertisingContent.lastUpdated}
                 description={advertisingContent.introduction}

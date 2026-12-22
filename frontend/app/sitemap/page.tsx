@@ -73,18 +73,15 @@ export default function SitemapPage() {
       title: "データと記事",
       links: [
         { label: "データ分析記事", href: "/articles", description: "重賞、騎手、コース、馬場などの記事一覧です。" },
-        { label: "馬場状態の見方", href: "/keiba-data/track-condition", description: "馬場状態ごとの違いと確認順を整理しています。" },
-        { label: "AI予想成績", href: "/results/accuracy", description: "AI偏差値の成績を期間別・条件別に確認できます。" },
+        { label: "重賞", href: "/grade-races", description: "重賞ごとのコース・勝ち馬・記事をまとめています。" },
+        { label: "データの見方", href: "/keiba-data", description: "AI偏差値・馬場状態・馬体重の読み方です。" },
       ],
     },
     {
-      title: "データハブ",
+      title: "成績",
       links: [
-        { label: "競馬データベース", href: "/keiba-data", description: "騎手とコースの成績を調べられます。" },
-        { label: "競走馬比較", href: "/compare", description: "複数の馬の成績と得意条件を並べられます。" },
         { label: "コース別データ", href: "/courses", description: "競馬場・距離ごとの傾向を確認できます。" },
         { label: "騎手別データ", href: "/jockeys", description: "主要騎手の条件別傾向を整理しています。" },
-        { label: "重賞データ", href: "/grade-races", description: "G1・G2・G3の個別ハブです。" },
       ],
     },
     {
@@ -118,7 +115,6 @@ export default function SitemapPage() {
       />
       <Breadcrumb />
       <InfoPageShell
-        eyebrow="SITE MAP"
         title="サイトマップ"
         description={
           <>

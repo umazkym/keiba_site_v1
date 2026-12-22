@@ -108,13 +108,13 @@ export function MobileArticleThemeDirectory({ gradeRaceSections, jockeyGroups, c
                                         setIsOpen(true);
                                     }
                                 }}
-                                className={`flex min-h-10 items-center justify-center gap-1.5 px-2 text-[13.5px] font-bold transition-colors duration-150 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 ${isShown
+                                className={`flex min-h-10 items-center justify-center gap-1.5 px-2 text-[13.5px] max-[359px]:gap-1 max-[359px]:px-1 font-bold transition-colors duration-150 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 ${isShown
                                     ? 'bg-brand-50/70 text-navy'
                                     : 'bg-white text-slate-700 hover:bg-slate-50'
                                     }`}
                             >
                                 <LineIcon name={THEME_ICONS[theme.key]} size={17} className={`block ${isShown ? 'text-brand-600' : 'text-slate-500'}`} />
-                                <span>{theme.label}</span>
+                                <span className="whitespace-nowrap">{theme.label}</span>
                                 <svg aria-hidden="true" viewBox="0 0 20 20" className={`h-3 w-3 text-slate-500 transition-transform duration-150 ${isShown ? 'rotate-180' : ''}`} fill="currentColor">
                                     <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clipRule="evenodd" />
                                 </svg>

@@ -16,7 +16,8 @@ import { LineIcon } from '@/components/LineIcon';
 import { buildRaceDaySummary } from '@/lib/race-day-summary';
 import { formatRaceDateLabel } from '@/lib/race-display';
 import { getLatestArticles } from '@/lib/articles';
-import { getArticleCategoryStyle, pickArticleThumbs } from '@/lib/article-visual';
+import { ArticleCategoryTag, ArticleCourseLabel } from '@/components/ArticleParts';
+import { pickArticleThumbs } from '@/lib/article-thumbs';
 import {
     getDaysFromToday,
     getJstTodayString,
@@ -219,7 +220,6 @@ function LatestArticlesPanel() {
             />
             <ul className="flex flex-col md:grid md:grid-cols-3 md:gap-5">
                 {articles.map((article, index) => {
-                    const categoryStyle = getArticleCategoryStyle(article.category);
                     return (
                         <li key={article.slug} className="border-b border-slate-200 last:border-b-0 md:border-b-0">
                             <Link
@@ -230,16 +230,15 @@ function LatestArticlesPanel() {
                                 <ArticleThumb
                                     thumb={thumbs[index]}
                                     sizes="(min-width: 1024px) 260px, (min-width: 768px) 30vw, 104px"
-                                    className="h-[70px] w-[104px] shrink-0 rounded-[10px] md:aspect-[16/9] md:h-auto md:w-full md:rounded-xl"
+                                    className="h-[70px] w-[104px] shrink-0 rounded-[10px] max-[359px]:h-[48px] max-[359px]:w-[72px] md:aspect-[16/9] md:h-auto md:w-full md:rounded-xl"
                                 />
                                 <span className="flex min-w-0 flex-col gap-1.5 md:contents">
                                     <span className="line-clamp-2 text-[14px] font-bold leading-normal text-slate-900 group-hover:text-brand-700 md:order-2 md:text-[15px] md:leading-[1.55]">
                                         {article.title}
                                     </span>
-                                    <span className="flex items-center gap-2 text-[12px] text-slate-500 md:order-1">
-                                        <span className={`inline-flex items-center rounded-[5px] bg-white px-1.5 py-px text-[11px] font-bold ring-1 ring-inset ${categoryStyle.tagClass}`}>
-                                            {article.category}
-                                        </span>
+                                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-500 max-[359px]:gap-x-1.5 md:order-1">
+                                        <ArticleCategoryTag category={article.category} />
+                                        <ArticleCourseLabel thumb={thumbs[index]} />
                                         {formatShortDate(article.date)}
                                     </span>
                                 </span>

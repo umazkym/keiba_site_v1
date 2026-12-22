@@ -5,7 +5,6 @@ import { RaceDayPrediction } from "@/lib/types";
 import { RaceTabs } from "@/components/RaceTabs";
 import { RaceTabsSkeleton } from "@/components/SkeletonLoader";
 import { getPredictionsForDate } from "@/lib/api";
-import { RaceArticleMeta } from "@/lib/articles";
 import { InFeedAd } from "@/components/InFeedAd";
 import { GuideHorse } from "@/components/BrandLogo";
 import { LineIcon } from "@/components/LineIcon";
@@ -47,12 +46,13 @@ const isValidDateFormat = (dateStr: string): boolean => {
 type RacePageClientProps = {
     initialDate: string;
     initialPredictionData: RaceDayPrediction | null;
-    articlesMeta: RaceArticleMeta[];
     initialVenueName?: string | null;
     initialRaceNumber?: number | null;
     initialRaceLinks?: RaceSelectorLink[];
     // サーバーで描いたレースの見出し（RaceHead）。コース図のデータをクライアントに送らないため props で受け取る
     header?: ReactNode;
+    // 関連する分析記事（サーバーで選んで描いた物）
+    relatedArticles?: ReactNode;
 };
 
 const FETCH_ERROR_MESSAGE = "データの取得に失敗しました。時間をおいて再度お試しください。";
@@ -66,11 +66,11 @@ const getShiftedDate = (dateStr: string, days: number) => {
 export default function RacePageClient({
     initialDate,
     initialPredictionData,
-    articlesMeta,
     initialVenueName: routeInitialVenueName = null,
     initialRaceNumber: routeInitialRaceNumber = null,
     initialRaceLinks,
     header,
+    relatedArticles,
 }: RacePageClientProps) {
     const [currentDate, setCurrentDate] = useState(initialDate);
     const [predictionData, setPredictionData] = useState<RaceDayPrediction | null>(initialPredictionData);
@@ -176,8 +176,8 @@ export default function RacePageClient({
                             本日のレース分析へ
                             <LineIcon name="arrowR" size={18} className="block shrink-0" />
                         </Link>
-                        <Link href="/keiba-data" prefetch={false} className="ui-btn ui-btn--secondary ui-btn--full">
-                            過去のデータを調べる
+                        <Link href="/articles" prefetch={false} className="ui-btn ui-btn--secondary ui-btn--full">
+                            データ分析記事を読む
                             <LineIcon name="chevR" size={18} className="block shrink-0" />
                         </Link>
                     </div>
@@ -189,7 +189,7 @@ export default function RacePageClient({
                 <RaceTabs
                     key={`${currentDate}-${initialVenue ?? 'all'}-${initialRaceNumber ?? 'all'}`}
                     data={predictionData}
-                    articlesMeta={articlesMeta}
+                    relatedArticles={relatedArticles}
                     initialVenueName={initialVenue}
                     initialRaceNumber={initialRaceNumber}
                     initialRaceLinks={initialRaceLinks}

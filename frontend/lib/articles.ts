@@ -391,7 +391,7 @@ export function getArticlesByJockeyEntity(slug: string, jockeyNames: string[], c
   });
 }
 
-// レースページへ渡す項目を表示に必要な最小限へ絞り、HTML/RSCサイズを抑える。
+// レースページの関連記事を選ぶための一覧（components/DynamicRelatedArticles がサーバーの中だけで使う）。
 export function getRaceArticleMeta(): RaceArticleMeta[] {
   const allArticles = getAllArticles();
   return allArticles.map((article) => ({

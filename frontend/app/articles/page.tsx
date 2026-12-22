@@ -14,11 +14,12 @@ import {
 } from "@/lib/article-archives";
 import type { Metadata } from "next";
 import { MobileArticleThemeDirectory } from "@/components/MobileArticleThemeDirectory";
-import { ArticleCategoryTag, formatArticleShortDate } from "@/components/ArticleParts";
+import { ArticleCategoryTag, ArticleCourseLabel, formatArticleShortDate } from "@/components/ArticleParts";
 import { ArticleThumb } from "@/components/ArticleThumb";
 import { GuideHorse } from "@/components/BrandLogo";
 import { LineIcon } from "@/components/LineIcon";
-import { pickArticleThumbs, type ArticleThumb as ArticleThumbData } from "@/lib/article-visual";
+import { pickArticleThumbs } from "@/lib/article-thumbs";
+import type { ArticleThumb as ArticleThumbData } from "@/lib/article-visual";
 
 interface ArticlesPageProps {
   searchParams: {
@@ -161,6 +162,15 @@ function normalizeArticleThemeGradeSections(sections: GradeRaceSectionList): Gra
   ];
 }
 
+// スマホの「記事テーマ」はブラウザで動く部品なので、使う項目だけを渡す（記事の全情報を渡すと、ページが約60万字重くなる）
+const toThemeGroup = ({ href, title, articleCount }: ArchiveGroupList[number]) => ({ href, title, articleCount });
+const toThemeSection = ({ id, title, groups, articleCount }: { id: string; title: string; groups: ArchiveGroupList; articleCount: number }) => ({
+  id,
+  title,
+  articleCount,
+  groups: groups.map(toThemeGroup),
+});
+
 function groupCourseArchivesByVenue(groups: ArchiveGroupList): CourseVenueSection[] {
   const sections = new Map<string, CourseVenueSection>();
 
@@ -237,13 +247,16 @@ function formatRaceDate(date?: string) {
   });
 }
 
-// カテゴリ・日付（日付で分かるので「新着」は付けない。2026-09-25）
+// カテゴリ・コース・日付（日付で分かるので「新着」は付けない。2026-09-25）
 // 読了時間は出さない（「約30分」のような表示になっていた。2026-09-26 利用者の指定）
-function ArticleMeta({ article, className = "" }: { article: ArticleLike; className?: string }) {
+function ArticleMeta({ article, thumb, className = "" }: { article: ArticleLike; thumb: ArticleThumbData; className?: string }) {
   return (
-    <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-slate-500 sm:text-[13px] ${className}`}>
+    <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-slate-500 max-[359px]:gap-x-1.5 max-[359px]:text-[11.5px] sm:text-[13px] ${className}`}>
       <ArticleCategoryTag category={article.category} />
-      <time dateTime={new Date(article.date).toISOString()}>{formatArticleShortDate(article.date)}</time>
+      <span className="inline-flex items-center gap-x-2 whitespace-nowrap max-[359px]:gap-x-1">
+        <ArticleCourseLabel thumb={thumb} />
+        <time dateTime={new Date(article.date).toISOString()}>{formatArticleShortDate(article.date)}</time>
+      </span>
     </span>
   );
 }
@@ -293,7 +306,7 @@ function UpcomingGradeRacePickup({
   );
 }
 
-// 1ページ目の先頭の記事（写真を大きく）
+// 1ページ目の先頭の記事（絵を大きく）
 function FeaturedArticle({ article, thumb, className = "" }: { article: ArticleLike; thumb: ArticleThumbData; className?: string }) {
   return (
     <Link
@@ -307,8 +320,8 @@ function FeaturedArticle({ article, thumb, className = "" }: { article: ArticleL
         className="aspect-[16/9] w-full md:aspect-auto md:h-full md:min-h-[280px]"
       />
       <span className="flex flex-col justify-center gap-2.5 p-4 sm:p-6 lg:p-8">
-        <ArticleMeta article={article} />
-        <span className="font-display text-[19px] font-bold leading-[1.5] text-slate-900 transition-colors duration-150 group-hover:text-brand-700 sm:text-[22px] lg:text-[25px]">
+        <ArticleMeta article={article} thumb={thumb} />
+        <span className="font-display text-[19px] font-bold leading-[1.5] text-slate-900 [text-wrap:pretty] transition-colors duration-150 group-hover:text-brand-700 sm:text-[22px] lg:text-[25px]">
           {article.title}
         </span>
         {/* 説明はPCだけ（スマホは見本どおり写真・日付・題名だけ。2026-09-25） */}
@@ -324,7 +337,7 @@ function FeaturedArticle({ article, thumb, className = "" }: { article: ArticleL
   );
 }
 
-// 一覧の1行（写真・カテゴリ・日付・題名）
+// 一覧の1行（絵・カテゴリ・コース・日付・題名）
 function ArticleRow({ article, thumb }: { article: ArticleLike; thumb: ArticleThumbData }) {
   return (
     <Link
@@ -335,12 +348,12 @@ function ArticleRow({ article, thumb }: { article: ArticleLike; thumb: ArticleTh
       <ArticleThumb
         thumb={thumb}
         sizes="(min-width: 640px) 200px, 90px"
-        className="h-[60px] w-[90px] shrink-0 rounded-[10px] sm:h-[112px] sm:w-[200px] sm:rounded-xl"
+        className="h-[60px] w-[90px] shrink-0 rounded-[10px] max-[359px]:h-[48px] max-[359px]:w-[72px] sm:h-[112px] sm:w-[200px] sm:rounded-xl"
       />
       {/* スマホは見本どおり題名→カテゴリ・日付、PCは日付→題名 */}
       <span className="flex min-w-0 flex-col justify-center gap-1.5 sm:gap-2">
-        <ArticleMeta article={article} className="order-2 sm:order-none" />
-        <span className="order-1 line-clamp-2 text-[15px] font-bold leading-[1.55] text-slate-900 transition-colors duration-150 group-hover:text-brand-700 sm:order-none sm:text-[17px]">
+        <ArticleMeta article={article} thumb={thumb} className="order-2 sm:order-none" />
+        <span className="order-1 line-clamp-2 text-[15px] font-bold leading-[1.55] [text-wrap:pretty] text-slate-900 transition-colors duration-150 group-hover:text-brand-700 sm:order-none sm:text-[17px]">
           {article.title}
         </span>
         {article.description && (
@@ -675,9 +688,9 @@ export default function ArticlesPage({ searchParams }: ArticlesPageProps) {
 
             {/* 記事テーマ（重賞・騎手・コース）。追従をやめ、ページ送りの下へ移した（2026-09-25）。PCは右の列の「記事テーマ」 */}
             <MobileArticleThemeDirectory
-              gradeRaceSections={gradeRaceSections}
-              jockeyGroups={archiveTotals.jockeyGroups}
-              courseSections={courseVenueSections}
+              gradeRaceSections={gradeRaceSections.map(toThemeSection)}
+              jockeyGroups={archiveTotals.jockeyGroups.map(toThemeGroup)}
+              courseSections={courseVenueSections.map(toThemeSection)}
               className="sm:order-5"
             />
 

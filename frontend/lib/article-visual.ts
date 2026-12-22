@@ -1,15 +1,14 @@
-// 記事のカテゴリ色とサムネイル。ホームの記事一覧と記事ページで同じ規則を使う。
+// 記事のカテゴリ色と写真。ホームの記事一覧と記事ページで同じ規則を使う。
+// 一覧の絵（コースの形・騎手の名前の札）は lib/article-thumbs.ts が先に決め、札にできない記事だけがここの写真を使う（2026-12-22）。
 // 共通のアイキャッチ（データ分析・入門・騎手・重賞の汎用画像）はカテゴリの写真に置き換える。
 // 同じ一覧では、まだ使っていない写真を優先し、使い切ったら間を空けて使い回す（色の面は、写真の無いときだけの予備）。
-import type { LineIconName } from '@/components/LineIcon';
 import { getSeason } from '@/lib/race-display';
 
 export type ArticleCategoryStyle = {
     // 文字と枠線（白地のタグ）
     tagClass: string;
-    // 写真が無いときの面、カテゴリ一覧の色の目印
+    // カテゴリ一覧の色の目印
     fillClass: string;
-    icon: LineIconName;
     // 同じ色の16進（OG画像など Tailwind の外で描くもの）
     hex: string;
 };
@@ -19,16 +18,16 @@ export type ArticleCategoryStyle = {
 // 「・」を名前の文字として読めない古いブラウザ（iPhone の Safari など）は、そのファイル全体を読めず、
 // レース詳細がエラー画面になっていた（Invalid character '・'）。Map なら文字列のまま残る。
 const CATEGORY_STYLES = new Map<string, ArticleCategoryStyle>([
-    ['重賞攻略', { tagClass: 'text-navy ring-navy', fillClass: 'bg-navy', icon: 'trophy', hex: '#1C2787' }],
-    ['騎手分析', { tagClass: 'text-[#6A4BC4] ring-[#6A4BC4]', fillClass: 'bg-[#6A4BC4]', icon: 'user', hex: '#6A4BC4' }],
-    ['コース分析', { tagClass: 'text-turf-deep ring-turf-deep', fillClass: 'bg-turf-deep', icon: 'pin', hex: '#1D6B40' }],
-    ['入門ガイド', { tagClass: 'text-[#0E7490] ring-[#0E7490]', fillClass: 'bg-[#0E7490]', icon: 'book', hex: '#0E7490' }],
-    ['馬券・統計', { tagClass: 'text-dirt-deep ring-dirt-deep', fillClass: 'bg-dirt-deep', icon: 'chart', hex: '#7D4B1C' }],
-    ['海外競馬', { tagClass: 'text-[#3F4A6B] ring-[#3F4A6B]', fillClass: 'bg-[#3F4A6B]', icon: 'flag', hex: '#3F4A6B' }],
-    ['枠順データ', { tagClass: 'text-[#B4436C] ring-[#B4436C]', fillClass: 'bg-[#B4436C]', icon: 'bars', hex: '#B4436C' }],
+    ['重賞攻略', { tagClass: 'text-navy ring-navy', fillClass: 'bg-navy', hex: '#1C2787' }],
+    ['騎手分析', { tagClass: 'text-[#6A4BC4] ring-[#6A4BC4]', fillClass: 'bg-[#6A4BC4]', hex: '#6A4BC4' }],
+    ['コース分析', { tagClass: 'text-turf-deep ring-turf-deep', fillClass: 'bg-turf-deep', hex: '#1D6B40' }],
+    ['入門ガイド', { tagClass: 'text-[#0E7490] ring-[#0E7490]', fillClass: 'bg-[#0E7490]', hex: '#0E7490' }],
+    ['馬券・統計', { tagClass: 'text-dirt-deep ring-dirt-deep', fillClass: 'bg-dirt-deep', hex: '#7D4B1C' }],
+    ['海外競馬', { tagClass: 'text-[#3F4A6B] ring-[#3F4A6B]', fillClass: 'bg-[#3F4A6B]', hex: '#3F4A6B' }],
+    ['枠順データ', { tagClass: 'text-[#B4436C] ring-[#B4436C]', fillClass: 'bg-[#B4436C]', hex: '#B4436C' }],
 ]);
 
-const DEFAULT_STYLE: ArticleCategoryStyle = { tagClass: 'text-slate-600 ring-slate-300', fillClass: 'bg-slate-600', icon: 'chart', hex: '#474E73' };
+const DEFAULT_STYLE: ArticleCategoryStyle = { tagClass: 'text-slate-600 ring-slate-300', fillClass: 'bg-slate-600', hex: '#474E73' };
 
 export const getArticleCategoryStyle = (category: string): ArticleCategoryStyle =>
     CATEGORY_STYLES.get(category) ?? DEFAULT_STYLE;
@@ -74,12 +73,18 @@ const PHOTO_POSITION: Record<string, string> = {
     'grade-winter-2': '50% 70%',
 };
 
-export type ArticleThumb =
+export type ArticlePhoto =
     | { kind: 'photo'; src: string; srcSet: string; position?: string }
-    | { kind: 'eyecatch'; src: string }
-    | { kind: 'category'; category: string };
+    | { kind: 'eyecatch'; src: string };
 
-const photoThumb = (name: string): ArticleThumb => {
+// 一覧の絵。コースの形の札・騎手の名前の札・写真のいずれか。
+// courseType が null の札は、会場だけが分かる記事（芝もダートも同じ濃さで描く）。
+export type ArticleThumb =
+    | ArticlePhoto
+    | { kind: 'course'; venue: string; courseType: '芝' | 'ダート' | '障害' | null; distance: number | null }
+    | { kind: 'jockey'; name: string };
+
+const photoThumb = (name: string): ArticlePhoto => {
     // 重賞の季節写真（grade-*）は 720/1200、記事・レースの写真（article-*・race-*）は 800/1600
     const [small, large] = name.startsWith('grade-') ? [720, 1200] : [800, 1600];
     return {
@@ -101,9 +106,9 @@ const photoCandidates = (article: { category: string; date: string }): string[] 
     return Array.from(new Set([...own, ...SEASON_PHOTOS, ...RACE_PHOTOS]));
 };
 
-// 一覧に並べる記事のサムネイルを、上から順に決める。
+// 一覧に並べる記事の写真を、上から順に決める。
 // まだ使っていない写真を優先し、全部使ったら、いちばん前に使った写真へ戻る（直前の3件と同じ写真は避ける）。
-export function pickArticleThumbs(articles: { category: string; eyecatch?: string; date: string }[]): ArticleThumb[] {
+export function pickArticlePhotos(articles: { category: string; eyecatch?: string; date: string }[]): ArticlePhoto[] {
     const lastUsed = new Map<string, number>();
     return articles.map((article, index) => {
         if (article.eyecatch && !GENERIC_EYECATCHES.has(article.eyecatch)) {
@@ -122,7 +127,7 @@ export function pickArticleThumbs(articles: { category: string; eyecatch?: strin
 
 // 記事の冒頭の写真。記事ごとのアイキャッチがあればそれを、無ければカテゴリの写真を使う。
 // 重賞は開催日（無ければ記事の日付）の季節の写真にする。写真が無いカテゴリは null（冒頭に写真を出さない）。
-export function pickArticleCover(article: { category: string; eyecatch?: string; date: string; scheduledRaceDate?: string }): ArticleThumb | null {
+export function pickArticleCover(article: { category: string; eyecatch?: string; date: string; scheduledRaceDate?: string }): ArticlePhoto | null {
     if (article.eyecatch && !GENERIC_EYECATCHES.has(article.eyecatch)) {
         return { kind: 'eyecatch', src: article.eyecatch };
     }

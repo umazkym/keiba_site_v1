@@ -1,5 +1,5 @@
 import { getRelatedArticles } from '@/lib/articles';
-import { pickArticleThumbs } from '@/lib/article-visual';
+import { pickArticleThumbs } from '@/lib/article-thumbs';
 import { RelatedArticleList } from '@/components/ArticleParts';
 import { splitJaPhrases } from '@/lib/jp-phrase';
 
@@ -8,7 +8,7 @@ interface RelatedArticlesProps {
   count?: number;
 }
 
-// 記事の本文の後に置く「次に読む分析」。サムネイルは一覧と同じ規則（汎用のアイキャッチはカテゴリの写真）。
+// 記事の本文の後に置く「次に読む分析」。絵は一覧と同じ規則（lib/article-thumbs.ts）。
 export function RelatedArticles({ currentSlug, count = 3 }: RelatedArticlesProps) {
   const relatedArticles = getRelatedArticles(currentSlug, count);
   if (relatedArticles.length === 0) {

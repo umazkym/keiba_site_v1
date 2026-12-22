@@ -9,7 +9,7 @@ import { HomeTodayVenues } from '@/components/HomeTodayVenues';
 import { HomeHero, type HomeHeroPhoto } from '@/components/HomeHero';
 import { CourseGlyph } from '@/components/CourseGlyph';
 import { ArticleThumb } from '@/components/ArticleThumb';
-import { LineIcon, type LineIconName } from '@/components/LineIcon';
+import { LineIcon } from '@/components/LineIcon';
 import { getSpecialPick, getPredictionsForDate, getWeeklyGradeRaces, getTopPayoutHits } from '@/lib/api';
 import { getAllArticlesMeta, getLatestArticles } from '../lib/articles';
 import {
@@ -21,7 +21,9 @@ import {
     type HomeVenueSummary,
 } from '@/lib/home-page-summary';
 import { buildRaceDaySummary } from '@/lib/race-day-summary';
-import { getArticleCategoryStyle, pickArticleThumbs } from '@/lib/article-visual';
+import { ArticleCategoryTag, ArticleCourseLabel } from '@/components/ArticleParts';
+import { pickArticleThumbs } from '@/lib/article-thumbs';
+import { getArticleCategoryStyle } from '@/lib/article-visual';
 import { formatRaceDateLabel } from '@/lib/race-display';
 
 import { AdUnit } from '@/components/AdUnit';
@@ -71,21 +73,9 @@ const homepageFaqItems = [
         answer: 'AIが算出した各馬の評価を、同じレースの出走馬どうしで比べやすいよう偏差値の形にしたものです。結果を保証するものではなく、コースの傾向や馬場とあわせて見る参考の指標です。',
     },
     {
-        question: '分析の精度はどのくらいですか？',
-        answer: '過去レースの統計データをもとに算出しているため、実際の結果とは異なる場合があります。高配当的中ランキングとAI予想の成績のページで、過去の的中実績を公開しています。',
-    },
-    {
         question: 'スマートフォンでも使えますか？',
         answer: 'PC・スマートフォン・タブレットのいずれにも対応しています。',
     },
-];
-
-// short：スマホの横並びの名前（2026-09-26 利用者の指定「競走馬, 騎手, コース, 馬比較」）。
-// 競走馬のページは同日に提供を終了したので、3つにした
-const DATA_LINKS: { href: string; icon: LineIconName; label: string; short: string; note: string }[] = [
-    { href: '/jockeys', icon: 'trophy', label: '騎手データ', short: '騎手', note: 'コース別・条件別の成績' },
-    { href: '/courses', icon: 'pin', label: 'コースデータ', short: 'コース', note: '枠順・脚質の有利不利' },
-    { href: '/compare', icon: 'compare', label: '馬を比べる', short: '馬比較', note: '複数の馬の成績を並べる' },
 ];
 
 const getJstDateParts = () => {
@@ -307,7 +297,6 @@ export default async function HomePage() {
                             />
                             <ul className="flex flex-col md:grid md:grid-cols-3 md:gap-5">
                                 {latestArticles.map((article, index) => {
-                                    const categoryStyle = getArticleCategoryStyle(article.category);
                                     return (
                                         <li key={article.slug} className={`border-b border-slate-200 last:border-b-0 md:border-b-0 ${index >= 3 ? 'md:hidden' : ''}`}>
                                             <Link
@@ -318,17 +307,18 @@ export default async function HomePage() {
                                                 <ArticleThumb
                                                     thumb={articleThumbs[index]}
                                                     sizes="(min-width: 1024px) 260px, (min-width: 768px) 30vw, 90px"
-                                                    className="h-[60px] w-[90px] shrink-0 rounded-[10px] md:aspect-[16/9] md:h-auto md:w-full md:rounded-xl"
+                                                    className="h-[60px] w-[90px] shrink-0 rounded-[10px] max-[359px]:h-[48px] max-[359px]:w-[72px] md:aspect-[16/9] md:h-auto md:w-full md:rounded-xl"
                                                 />
                                                 <span className="flex min-w-0 flex-col gap-1 md:contents">
                                                     <span className="line-clamp-2 text-[14px] font-bold leading-normal text-slate-900 group-hover:text-brand-700 md:order-2 md:text-[15px] md:leading-[1.55]">
                                                         {article.title}
                                                     </span>
-                                                    <span className="flex items-center gap-2 text-[12px] text-slate-500 md:order-1">
-                                                        <span className={`inline-flex items-center rounded-[5px] bg-white px-1.5 py-px text-[11px] font-bold ring-1 ring-inset ${categoryStyle.tagClass}`}>
-                                                            {article.category}
+                                                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-500 max-[359px]:gap-x-1.5 max-[359px]:text-[11.5px] md:order-1">
+                                                        <ArticleCategoryTag category={article.category} />
+                                                        <span className="inline-flex items-center gap-x-2 whitespace-nowrap max-[359px]:gap-x-1">
+                                                            <ArticleCourseLabel thumb={articleThumbs[index]} />
+                                                            {formatShortDate(article.date)}
                                                         </span>
-                                                        {formatShortDate(article.date)}
                                                     </span>
                                                 </span>
                                             </Link>
@@ -341,46 +331,6 @@ export default async function HomePage() {
                                     <NativeCardAd slot="1489598374" variant="article" className="h-full" analyticsPlacement="home_article_feed_1" />
                                 </div>
                             )}
-                        </Panel>
-
-                        {/* 過去データを調べる */}
-                        <Panel labelledBy="home-data-heading">
-                            <SectionHeader
-                                id="home-data-heading"
-                                title="過去データを調べる"
-                                description="騎手とコースの成績、馬どうしの比較を見られます。"
-                                action={(
-                                    <Link prefetch={false} href="/keiba-data" className="inline-flex items-center gap-1 whitespace-nowrap text-[13.5px] font-bold text-brand-700 transition-colors duration-150 hover:text-brand-600">
-                                        すべて見る
-                                        <LineIcon name="chevR" size={16} className="block" />
-                                    </Link>
-                                )}
-                                className="!mb-2 md:!mb-4"
-                                compact
-                            />
-                            {/* スマホはアイコンと名前を縦に置いた3つの横並び（競走馬のページの終了で4つから3つに。2026-09-26）。枠線と灰色の面は付けず、全体の大きさはそのままでアイコンだけ大きく（2026-09-26 利用者の指定）。
-                                PCは横3列で補足の1行つき（3つを2列にすると最後の行が片寄り、縦3行は長くなるため）。PCも札の枠線・灰色の面とアイコンの枠をやめた（2026-09-26「全ページ同じ決まり」） */}
-                            <div className="grid grid-cols-3 gap-2 md:gap-2.5">
-                                {DATA_LINKS.map((item) => (
-                                    <Link
-                                        key={item.href}
-                                        prefetch={false}
-                                        href={item.href}
-                                        aria-label={item.label}
-                                        className="flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 transition-colors duration-150 hover:bg-slate-50 md:flex-row md:gap-3 md:px-2 md:py-3"
-                                    >
-                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center text-navy md:h-10 md:w-10" aria-hidden="true">
-                                            <LineIcon name={item.icon} size={30} className="block md:hidden" />
-                                            <LineIcon name={item.icon} size={34} className="hidden md:block" />
-                                        </span>
-                                        <span className="whitespace-nowrap text-[12.5px] font-bold text-slate-900 md:hidden">{item.short}</span>
-                                        <span className="hidden min-w-0 flex-1 flex-col gap-0.5 md:flex">
-                                            <span className="text-[14.5px] font-bold text-slate-900">{item.label}</span>
-                                            <span className="text-[12.5px] text-slate-500">{item.note}</span>
-                                        </span>
-                                    </Link>
-                                ))}
-                            </div>
                         </Panel>
 
                         {/* よくある質問。ホームでは全部閉じた一覧にする（開いた1問ぶんの高さを使わない。2026-09-26） */}
@@ -406,7 +356,7 @@ export default async function HomePage() {
                         <WeeklyGradeRaces variant="list" races={weeklyGradeRaces} topHorses={gradeRaceTopHorses} />
 
                         <section aria-labelledby="home-search-heading" className="rounded-xl border border-slate-200 bg-white p-5">
-                            <h2 id="home-search-heading" className="text-[17px] font-bold text-slate-900">データベースで調べる</h2>
+                            <h2 id="home-search-heading" className="text-[17px] font-bold text-slate-900">サイト内を探す</h2>
                             <form action="/search" method="get" role="search" className="mt-3.5">
                                 <label className="flex h-12 items-center gap-2.5 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 transition-colors duration-150 focus-within:border-brand-600">
                                     <LineIcon name="search" size={18} className="block shrink-0 text-slate-500" />

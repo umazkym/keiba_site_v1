@@ -6,8 +6,9 @@ import { RaceAnalysisValueGrid } from '@/components/RaceAnalysisValueGrid';
 import { LineIcon } from '@/components/LineIcon';
 import { ArticleThumb } from '@/components/ArticleThumb';
 import { PhraseText } from '@/components/PhraseText';
+import { SurfaceLabel } from '@/components/RaceParts';
 import type { ArticleTocItem } from '@/lib/article-ux';
-import type { ArticleThumb as ArticleThumbData } from '@/lib/article-visual';
+import type { ArticlePhoto, ArticleThumb as ArticleThumbData } from '@/lib/article-visual';
 import { getArticleCategoryStyle } from '@/lib/article-visual';
 
 const JST_DATE = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric' });
@@ -28,6 +29,12 @@ export function ArticleCategoryTag({ category, size = 'sm' }: { category: string
             {category}
         </span>
     );
+}
+
+// 一覧の行の「丸＋芝2400m」。コースの札の記事で、距離まで分かるときだけ出す（2026-12-22）。
+export function ArticleCourseLabel({ thumb }: { thumb: ArticleThumbData }) {
+    if (thumb.kind !== 'course' || !thumb.distance) return null;
+    return <SurfaceLabel courseType={thumb.courseType} distance={thumb.distance} className="text-[12.5px] max-[359px]:text-[11.5px]" />;
 }
 
 // 見出しの下に置く「カテゴリ・公開日」。更新日が公開日と別の日なら「更新」を添える。
@@ -61,8 +68,8 @@ export function ArticleMetaRow({
 }
 
 // 冒頭の写真。高さを先に確保してレイアウトを動かさない。カテゴリの写真は内容を表さないため alt は空にする。
-export function ArticleCover({ cover, title }: { cover: ArticleThumbData | null; title: string }) {
-    if (!cover || cover.kind === 'category') return null;
+export function ArticleCover({ cover, title }: { cover: ArticlePhoto | null; title: string }) {
+    if (!cover) return null;
     const isPhoto = cover.kind === 'photo';
     // 写真の見せる位置（一覧のサムネイルと同じ）。無いときも重賞の季節写真は下寄りの馬群を見せる（2026-09-26）
     const position = isPhoto ? cover.position : undefined;
@@ -144,11 +151,11 @@ export type RelatedArticleItem = {
     category: string;
     date: string;
     thumb: ArticleThumbData;
-    // 題名を文節で区切った物（サーバーで lib/jp-phrase の splitJaPhrases）。無ければ題名をそのまま出す（レース画面のクライアントの一覧）。
-    titlePhrases?: string[];
+    // 題名を文節で区切った物（lib/jp-phrase の splitJaPhrases）
+    titlePhrases: string[];
 };
 
-// 本文の後の「次に読む分析」。スマホは写真つきの行、PCは3列。レース画面の「関連する分析記事」も同じ形を使う。
+// 本文の後の「次に読む分析」。スマホは絵つきの行、PCは3列。レース画面の「関連する分析記事」も同じ形を使う。
 export function RelatedArticleList({ items, headingId, title = '次に読む分析' }: { items: RelatedArticleItem[]; headingId: string; title?: string }) {
     if (items.length === 0) return null;
     return (
@@ -168,15 +175,19 @@ export function RelatedArticleList({ items, headingId, title = '次に読む分�
                             <ArticleThumb
                                 thumb={item.thumb}
                                 sizes="(min-width: 1080px) 300px, (min-width: 640px) 30vw, 90px"
-                                className="h-[60px] w-[90px] shrink-0 rounded-[10px] sm:aspect-[16/9] sm:h-auto sm:w-full sm:rounded-xl"
+                                className="h-[60px] w-[90px] shrink-0 rounded-[10px] max-[359px]:h-[48px] max-[359px]:w-[72px] sm:aspect-[16/9] sm:h-auto sm:w-full sm:rounded-xl"
                             />
                             <span className="flex min-w-0 flex-col gap-1 sm:contents">
                                 <span className={`line-clamp-2 text-[14.5px] font-bold leading-normal text-slate-900 group-hover:text-brand-700 sm:order-2 sm:text-[15px] sm:leading-[1.55] ${item.titlePhrases ? '[overflow-wrap:anywhere] [word-break:keep-all]' : ''}`}>
-                                    {item.titlePhrases ? <PhraseText phrases={item.titlePhrases} /> : item.title}
+                                    <PhraseText phrases={item.titlePhrases} />
                                 </span>
-                                <span className="flex items-center gap-2 text-[12.5px] text-slate-500 sm:order-1">
+                                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-slate-500 max-[359px]:gap-x-1.5 max-[359px]:text-[11.5px] sm:order-1">
                                     <ArticleCategoryTag category={item.category} />
-                                    {formatArticleShortDate(item.date)}
+                                    {/* 入りきらないときに日付だけが次の行へ落ちないよう、コースと日付をひとまとまりにする */}
+                                    <span className="inline-flex items-center gap-x-2 whitespace-nowrap max-[359px]:gap-x-1">
+                                        <ArticleCourseLabel thumb={item.thumb} />
+                                        {formatArticleShortDate(item.date)}
+                                    </span>
                                 </span>
                             </span>
                         </Link>

@@ -18,10 +18,10 @@ function escapeXml(unsafe: string) {
     });
 }
 
-// 記事の冒頭に実際に出している画像（記事ごとのアイキャッチ、無ければカテゴリの写真の大きい方）
+// 記事の冒頭に実際に出している画像（記事ごとのアイキャッチか、カテゴリの写真の大きい方）
 function coverImagePath(article: Parameters<typeof pickArticleCover>[0]): string | null {
     const cover = pickArticleCover(article);
-    if (!cover || cover.kind === 'category') return null;
+    if (!cover) return null;
     if (cover.kind === 'eyecatch') return cover.src;
     const largest = cover.srcSet.split(',').pop()?.trim().split(' ')[0];
     return largest || cover.src;

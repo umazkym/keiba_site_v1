@@ -7,7 +7,7 @@ import { RaceTabsSkeleton } from "@/components/SkeletonLoader";
 import { notFound, redirect } from 'next/navigation';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { BreadcrumbSchema } from '@/components/StructuredData';
-import { getRaceArticleMeta } from '@/lib/articles';
+import { DynamicRelatedArticles } from '@/components/DynamicRelatedArticles';
 import {
     getRaceDetailPath,
     getRaceIndexPolicy,
@@ -111,8 +111,6 @@ export default async function RaceDetailPage({ params }: Props) {
         notFound();
     }
 
-    const articlesMeta = getRaceArticleMeta();
-
     // レース詳細には「近日の重賞」「高配当的中ランキング」を出さないため、そのデータは取得しない（2026-09-25）
     const detail = await getStrictRaceDetailPrediction(params.date, params.venue, raceNumber);
 
@@ -213,11 +211,17 @@ export default async function RaceDetailPage({ params }: Props) {
                 <RacePageClient
                     initialDate={params.date}
                     initialPredictionData={selectedPredictionData}
-                    articlesMeta={articlesMeta}
                     initialVenueName={selectedVenueName}
                     initialRaceNumber={selectedRace.race_number}
                     initialRaceLinks={initialRaceLinks}
                     header={<RaceHead race={selectedRace} venueName={selectedVenueName} />}
+                    relatedArticles={(
+                        <DynamicRelatedArticles
+                            venueName={selectedVenueName}
+                            courseType={selectedRace.course_type}
+                            distance={selectedRace.distance}
+                        />
+                    )}
                 />
             </Suspense>
         </>

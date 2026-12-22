@@ -1,8 +1,11 @@
-// 記事のサムネイル。写真・記事ごとのアイキャッチ・カテゴリ色の面のいずれか（lib/article-visual.ts で決める）。
-// カテゴリ色の面は、スマホの小さい行では文字とアイコンを小さく、md以上のカードでは大きくする。
+// 記事の一覧の絵（lib/article-thumbs.ts で決める）。
+//   コースの記事・重賞の記事 … 競馬場のコースの形（今回の芝／ダートだけ濃い）
+//   騎手の記事 … 名前
+//   どちらでもない記事 … 写真・記事ごとのアイキャッチ
+// コースの形（CourseGlyph）が server-only なので、この部品もサーバーコンポーネントからだけ使う。
+import type { CSSProperties } from 'react';
+import { CourseGlyph } from '@/components/CourseGlyph';
 import type { ArticleThumb as ArticleThumbData } from '@/lib/article-visual';
-import { getArticleCategoryStyle } from '@/lib/article-visual';
-import { LineIcon } from '@/components/LineIcon';
 
 type ArticleThumbProps = {
     thumb: ArticleThumbData;
@@ -12,12 +15,26 @@ type ArticleThumbProps = {
 };
 
 export function ArticleThumb({ thumb, sizes, className = '' }: ArticleThumbProps) {
-    if (thumb.kind === 'category') {
-        const style = getArticleCategoryStyle(thumb.category);
+    if (thumb.kind === 'course') {
+        // 障害と、会場だけが分かる記事は、芝もダートも同じ濃さで描いて中立の面に置く
+        const surface = thumb.courseType === '芝' || thumb.courseType === 'ダート' ? thumb.courseType : null;
+        const fill = surface === '芝' ? 'bg-turf-soft' : surface === 'ダート' ? 'bg-dirt-soft' : 'bg-slate-100';
         return (
-            <span className={`flex items-end justify-between p-2 text-white md:p-3.5 ${style.fillClass} ${className}`} aria-hidden="true">
-                <span className="text-[11.5px] font-bold opacity-90 md:text-[13px]">{thumb.category}</span>
-                <LineIcon name={style.icon} size={22} strokeWidth={1.8} className="block h-[22px] w-[22px] text-white/85 md:h-[34px] md:w-[34px]" />
+            <span className={`relative block overflow-hidden ${fill} ${className}`} aria-hidden="true">
+                <span className="absolute inset-x-[12%] inset-y-[13%]">
+                    <CourseGlyph venue={thumb.venue} activeCourseType={surface} className="block h-full w-full" />
+                </span>
+            </span>
+        );
+    }
+    if (thumb.kind === 'jockey') {
+        return (
+            <span
+                className={`article-name-card overflow-hidden bg-[#DFE2F4] ${className}`}
+                style={{ '--n': Math.max(thumb.name.length, 3) } as CSSProperties}
+                aria-hidden="true"
+            >
+                <span>{thumb.name}</span>
             </span>
         );
     }

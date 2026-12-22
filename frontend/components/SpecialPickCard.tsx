@@ -62,7 +62,7 @@ export const SpecialPickCard = ({ pick: initialPick, date, predictions, precompu
                         {currentPick.horse_number != null && (
                             <HorseNumber number={currentPick.horse_number} waku={currentPick.waku_number} size={24} />
                         )}
-                        <span className="min-w-0 break-words text-[20px] font-bold leading-tight text-slate-900">{currentPick.horse_name}</span>
+                        <span className="min-w-0 break-words text-[20px] font-bold leading-tight text-slate-900 max-[359px]:text-[15px]">{currentPick.horse_name}</span>
                     </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end">
@@ -81,7 +81,7 @@ export const SpecialPickCard = ({ pick: initialPick, date, predictions, precompu
                         {currentPick.horse_number != null && (
                             <HorseNumber number={currentPick.horse_number} waku={currentPick.waku_number} size={28} />
                         )}
-                        <span className="min-w-0 break-words font-display text-[26px] font-bold text-slate-900">{currentPick.horse_name}</span>
+                        <span className="min-w-0 break-words font-display text-[26px] max-[359px]:text-[22px] font-bold text-slate-900">{currentPick.horse_name}</span>
                     </span>
                 </div>
                 <div className="flex flex-col items-end gap-1">

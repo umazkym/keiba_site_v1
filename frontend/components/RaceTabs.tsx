@@ -1,10 +1,9 @@
 'use client';
-import { useState, useEffect, useCallback, useMemo, memo, useRef, type CSSProperties } from 'react';
+import { useState, useEffect, useCallback, useMemo, memo, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { PredictionTable } from '@/components/PredictionTable';
-import { RaceHorseActions } from '@/components/RaceHorseActions';
 import { VenueRaces, RaceDayPrediction, type RacePrediction } from '@/lib/types';
 import { RaceSelector, type RaceSelectorLink } from './RaceSelector';
 import { RacePageJumpNav } from './RacePageJumpNav';
@@ -12,8 +11,6 @@ import { LineIcon, type LineIconName } from './LineIcon';
 import { HorseNumber } from './RaceParts';
 import { AffiliateSlot } from './AffiliateSlot';
 import { RaceEngagedAd } from './RaceEngagedAd';
-import { DynamicRelatedArticles } from './DynamicRelatedArticles';
-import { RaceArticleMeta } from '@/lib/articles';
 import { useRewardedAd, type RewardedAdContext } from '@/hooks/useRewardedAd';
 import { useStickyStuck } from '@/hooks/useStickyStuck';
 import {
@@ -122,7 +119,7 @@ const isIntentionalRewardedDisableReason = (reason: string | null) => {
     return reason === 'rewarded_temporarily_disabled' || reason === 'rewarded_fullscreen_disabled';
 };
 
-const VenuePanel = memo(({ venue, raceType, articlesMeta, initialRaceNumber, raceLinks, venueActivationKey = 0, engagedAdSlot, isRaceUnlocked, isReady, isLoading, isSupported, unavailableReason, showAd, unlock }: { venue: VenueRaces, raceType: 'jra' | 'nar', articlesMeta: RaceArticleMeta[], initialRaceNumber?: number | null, raceLinks?: RaceSelectorLink[], venueActivationKey?: number, engagedAdSlot?: string, isRaceUnlocked: (raceId: string) => boolean, isReady: boolean, isLoading: boolean, isSupported: boolean, unavailableReason: string | null, showAd: (context?: RewardedAdContext | string) => boolean, unlock: (raceId?: string) => void }) => {
+const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, raceLinks, venueActivationKey = 0, engagedAdSlot, isRaceUnlocked, isReady, isLoading, isSupported, unavailableReason, showAd, unlock }: { venue: VenueRaces, raceType: 'jra' | 'nar', relatedArticles?: ReactNode, initialRaceNumber?: number | null, raceLinks?: RaceSelectorLink[], venueActivationKey?: number, engagedAdSlot?: string, isRaceUnlocked: (raceId: string) => boolean, isReady: boolean, isLoading: boolean, isSupported: boolean, unavailableReason: string | null, showAd: (context?: RewardedAdContext | string) => boolean, unlock: (raceId?: string) => void }) => {
     const params = useParams();
     const currentDate = params.date as string;
     const gateViewKeysRef = useRef<Set<string>>(new Set());
@@ -449,8 +446,8 @@ const VenuePanel = memo(({ venue, raceType, articlesMeta, initialRaceNumber, rac
                             <PredictionTable
                                 race={activeRace}
                                 refreshKey={adRefreshKey}
+                                showMatchup={isPremiumDetailVisible && !isWaitingForRewardDecision}
                             />
-                            <RaceHorseActions predictions={activeRace.predictions} />
                         </div>
 
 
@@ -616,12 +613,7 @@ const VenuePanel = memo(({ venue, raceType, articlesMeta, initialRaceNumber, rac
                         {/* MultiplexAd削除: 最下部のviewable率が極端に低い広告を廃止（Active View 27-45%改善施策） */}
 
                         <div id="race-related-articles-section">
-                            <DynamicRelatedArticles
-                                venueName={activeRace.venue_name}
-                                courseType={activeRace.course_type}
-                                distance={activeRace.distance}
-                                articlesMeta={articlesMeta}
-                            />
+                            {relatedArticles}
                         </div>
                     </div>
 
@@ -636,7 +628,7 @@ const VenuePanel = memo(({ venue, raceType, articlesMeta, initialRaceNumber, rac
 
 VenuePanel.displayName = 'VenuePanel';
 
-export const RaceTabs = ({ data, articlesMeta, initialVenueName, initialRaceNumber, initialRaceLinks, engagedAdSlot }: { data: RaceDayPrediction, articlesMeta: RaceArticleMeta[], initialVenueName?: string | null, initialRaceNumber?: number | null, initialRaceLinks?: RaceSelectorLink[], engagedAdSlot?: string }) => {
+export const RaceTabs = ({ data, relatedArticles, initialVenueName, initialRaceNumber, initialRaceLinks, engagedAdSlot }: { data: RaceDayPrediction, relatedArticles?: ReactNode, initialVenueName?: string | null, initialRaceNumber?: number | null, initialRaceLinks?: RaceSelectorLink[], engagedAdSlot?: string }) => {
     // 開催日のタブ（中央／地方・会場の切り替え）は開催日ボード（/races/[date]）が持つ。
     // ここはレース詳細として、選ばれた会場の1会場だけを描く。
     const jra = data?.jra ?? [];
@@ -657,7 +649,7 @@ export const RaceTabs = ({ data, articlesMeta, initialVenueName, initialRaceNumb
             <VenuePanel
                 venue={venue}
                 raceType={raceType}
-                articlesMeta={articlesMeta}
+                relatedArticles={relatedArticles}
                 initialRaceNumber={initialVenueName === venue.venue_name ? initialRaceNumber : null}
                 raceLinks={initialVenueName === venue.venue_name ? initialRaceLinks : undefined}
                 engagedAdSlot={engagedAdSlot}

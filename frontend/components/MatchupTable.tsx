@@ -3,6 +3,7 @@
 import { RacePrediction, MatchupRecord, HorsePrediction, MatchupData } from '@/lib/types';
 import React, { startTransition, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { getFilteredMatchups } from '@/lib/api';
+import { getDefaultMatchupRange, getMatchupCacheKey, matchupCache } from '@/lib/matchup-client';
 import { getWakuNumber } from '@/lib/utils';
 import { AccessibleInfo } from '@/components/AccessibleInfo';
 import { HorseNumber } from '@/components/RaceParts';
@@ -21,19 +22,6 @@ const formatCompactDate = (date: string): string => {
     const [, month, day] = date.split('-');
     if (!month || !day) return date;
     return `${Number(month)}/${Number(day)}`;
-};
-
-const matchupCache = new Map<string, MatchupData>();
-
-const getDefaultDateRange = (raceDateString: string) => {
-    const raceDate = new Date(`${raceDateString}T00:00:00Z`);
-    const dayBeforeRace = new Date(raceDate);
-    dayBeforeRace.setUTCDate(raceDate.getUTCDate() - 1);
-    const yearStart = new Date(Date.UTC(raceDate.getUTCFullYear(), 0, 1));
-    return {
-        startDate: yearStart.toISOString().split('T')[0],
-        endDate: dayBeforeRace.toISOString().split('T')[0],
-    };
 };
 
 const MatchupMatrixSkeleton = ({ runnerCount }: { runnerCount: number }) => {
@@ -274,7 +262,7 @@ const MobileMatrixView = ({ predictions, matchupData, onSelect }: { predictions:
 
 export const MatchupTable = ({ race }: { race: RacePrediction }) => {
     const defaultDateRange = useMemo(
-        () => getDefaultDateRange(race.race_date),
+        () => getDefaultMatchupRange(race.race_date),
         [race.race_date],
     );
     const [dateRange, setDateRange] = useState(() => ({
@@ -298,7 +286,7 @@ export const MatchupTable = ({ race }: { race: RacePrediction }) => {
         if (dateRange.raceId !== race.id) return undefined;
 
         const controller = new AbortController();
-        const cacheKey = `${race.id}:${startDate}:${endDate}`;
+        const cacheKey = getMatchupCacheKey(race.id, startDate, endDate);
         const cached = matchupCache.get(cacheKey);
         if (cached) {
             setMatchupData(cached);

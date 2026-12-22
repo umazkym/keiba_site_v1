@@ -43,7 +43,7 @@ export const RaceSelector = ({ races, selectedIndex, onSelectRace, raceLinks, on
         selectedRaceNumber === option.raceNumber ? (
           <span
             key={option.key}
-            className="race-tab active cursor-default"
+            className="race-tab active flex cursor-default items-center justify-center"
             aria-current="page"
             title={`${option.raceNumber}Rを表示中`}
           >

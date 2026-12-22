@@ -2,10 +2,12 @@
 'use client';
 
 import { RacePrediction } from '@/lib/types';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { sendPredictionTableViewEvent } from '../lib/analytics';
+import { sendPredictionTableViewEvent, sendRunnerDetailOpenEvent } from '../lib/analytics';
 import { AccessibleInfo } from '@/components/AccessibleInfo';
+import { LineIcon } from '@/components/LineIcon';
+import { RunnerDetailPanel } from '@/components/RunnerDetailPanel';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { HorseNumber, MarkGlyph, PositionChip, ScoreBar } from '@/components/RaceParts';
 import {
@@ -17,17 +19,42 @@ import {
 
 type SortKey = 'ai' | 'number';
 
+const DEVIATION_NOTE = '過去1年の走破タイムを、同じ競馬場・芝ダート・距離の平均とくらべて出しています。50がこのレースの平均で、高いほど評価が高い馬です。';
+
 // 当該レースの着順は表示せず、AI偏差値順と馬番順だけを切り替える。
 export const PredictionTable = ({
     race,
     refreshKey = '',
+    showMatchup = false,
 }: {
     race: RacePrediction,
     refreshKey?: string,
+    /** 対戦表が見える状態のときだけ、開いた行に対戦の成績を出す */
+    showMatchup?: boolean,
 }) => {
     const pathname = usePathname();
     const observerRef = useRef<HTMLDivElement>(null);
     const [sortKey, setSortKey] = useState<SortKey>('ai');
+    // 開いている行。レースを切りかえても混ざらないよう、レースの ID も鍵に入れる
+    const [openRows, setOpenRows] = useState<ReadonlySet<string>>(() => new Set());
+
+    const toggleRow = (rowKey: string, horseNumber: number) => {
+        const willOpen = !openRows.has(rowKey);
+        setOpenRows((current) => {
+            const next = new Set(current);
+            if (willOpen) next.add(rowKey);
+            else next.delete(rowKey);
+            return next;
+        });
+        if (willOpen) {
+            sendRunnerDetailOpenEvent({
+                pagePath: pathname || '',
+                raceId: race.id,
+                raceNumber: race.race_number,
+                horseNumber,
+            });
+        }
+    };
 
     useEffect(() => {
         const el = observerRef.current;
@@ -74,7 +101,7 @@ export const PredictionTable = ({
                                 buttonClassName="h-6 w-6 bg-slate-200 text-[12px] font-bold text-slate-700 transition-colors duration-150 hover:bg-slate-300"
                             >
                                 <span className="mb-1 block font-bold text-navy">AI偏差値とは？</span>
-                                過去のレースタイムなどからAIが算出した馬の能力指数です。数値が高いほど、高く評価していることを示します。
+                                {DEVIATION_NOTE}
                             </AccessibleInfo>
                         </span>
                     )}
@@ -143,7 +170,7 @@ export const PredictionTable = ({
                                         )}
                                     >
                                         <span className="mb-1 block font-bold text-navy">AI偏差値とは？</span>
-                                        過去のレースタイムなどからAIが算出した馬の能力指数です。数値が高いほど、高く評価していることを示します。
+                                        {DEVIATION_NOTE}
                                     </AccessibleInfo>
                                     </span>
                             </th>
@@ -154,8 +181,25 @@ export const PredictionTable = ({
                         {rows.map((p) => {
                             const isTopPick = normalizeMark(p.mark) === '◎';
                             const position = positions.get(p.horse_number);
+                            const rowKey = `${race.id}-${p.horse_number}`;
+                            const detailId = `runner-detail-${rowKey}`;
+                            const isOpen = openRows.has(rowKey);
+                            const chevron = (
+                                <LineIcon
+                                    name="chevD"
+                                    size={14}
+                                    className={`shrink-0 text-slate-500 transition-transform duration-150 motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}
+                                />
+                            );
+                            const rowClassName = [
+                                'runner-row',
+                                isTopPick ? 'is-top-pick' : '',
+                                isOpen ? 'is-open' : '',
+                            ].filter(Boolean).join(' ');
                             return (
-                                <tr key={`${race.id}-${p.horse_number}`} className={isTopPick ? 'is-top-pick' : undefined}>
+                                <Fragment key={rowKey}>
+                                {/* 行のどこを押しても開く。キーボードと読み上げは馬名のボタンで開き、押した知らせはこの行が受ける */}
+                                <tr className={rowClassName} onClick={() => toggleRow(rowKey, p.horse_number)}>
                                     <td className="text-center">
                                         <MarkGlyph mark={p.mark} size={17} />
                                     </td>
@@ -164,21 +208,36 @@ export const PredictionTable = ({
                                     </td>
                                     <td className="min-w-0">
                                         <span className="flex min-w-0 flex-col gap-0.5 leading-[1.3] md:gap-1 md:leading-normal">
-                                            {/* 競走馬のページは提供を終了した（2026-09-26）。馬名は文字だけにする */}
                                             {/* 10字を超える海外の馬などで折れるときも、「ー」や小さいカナを行の頭に置かない */}
-                                            <span className="break-words text-[15px] font-bold text-slate-900 [line-break:strict] md:text-base">{p.horse_name}</span>
-                                            <span className="flex md:hidden">
-                                                <PositionChip label={position} className="text-[11.5px] leading-[1.3]" />
+                                            <button
+                                                type="button"
+                                                aria-expanded={isOpen}
+                                                aria-controls={isOpen ? detailId : undefined}
+                                                className="break-words text-left text-[15px] font-bold text-slate-900 [line-break:strict] md:text-base"
+                                            >
+                                                {p.horse_name}
+                                            </button>
+                                            <span className="flex min-w-0 items-center gap-2">
+                                                <span className="flex shrink-0 md:hidden">
+                                                    <PositionChip label={position} className="text-[11.5px] leading-[1.3]" />
+                                                </span>
+                                                {p.jockey_name && (
+                                                    <span className="min-w-0 truncate text-[11.5px] font-normal leading-[1.3] text-slate-600 md:text-[13px]">{p.jockey_name}</span>
+                                                )}
                                             </span>
                                         </span>
                                     </td>
                                     <td className="text-right md:text-left">
                                         {unpredictableReason ? (
-                                            <span className="font-num text-[17px] font-semibold text-slate-400" aria-label="算出なし">—</span>
+                                            <span className="flex items-center justify-end gap-1 md:justify-start">
+                                                <span className="font-num text-[17px] font-semibold text-slate-400" aria-label="算出なし">—</span>
+                                                <span className="flex md:hidden">{chevron}</span>
+                                            </span>
                                         ) : (
                                         <>
-                                        <span className="md:hidden">
-                                            <ScoreBar score={p.deviation_score} highlight={isTopPick} />
+                                        <span className="flex items-center justify-end gap-1 whitespace-nowrap md:hidden">
+                                            <ScoreBar score={p.deviation_score} highlight={isTopPick} barClassName="w-[46px] h-[5px]" />
+                                            {chevron}
                                         </span>
                                         <span className="hidden md:inline-flex">
                                             <ScoreBar
@@ -193,9 +252,21 @@ export const PredictionTable = ({
                                         )}
                                     </td>
                                     <td className="hidden md:table-cell">
-                                        <PositionChip label={position} className="text-[13px]" />
+                                        <span className="flex items-center justify-between gap-2">
+                                            <PositionChip label={position} className="text-[13px]" />
+                                            {chevron}
+                                        </span>
                                     </td>
                                 </tr>
+                                {isOpen && (
+                                    <tr id={detailId} className="runner-detail-row">
+                                        <td colSpan={4}>
+                                            <RunnerDetailPanel race={race} prediction={p} showMatchup={showMatchup} />
+                                        </td>
+                                        <td className="hidden md:table-cell" aria-hidden="true" />
+                                    </tr>
+                                )}
+                                </Fragment>
                             );
                         })}
                     </tbody>

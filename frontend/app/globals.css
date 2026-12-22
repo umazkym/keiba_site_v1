@@ -661,6 +661,12 @@ header.glass {
     pointer-events: none;
 }
 
+/* ホームだけ、一番下のSNSと著作権の行がボタン（高さ62px）に隠れないよう、フッターの下を空ける。
+   ボタンが隠れている間も高さは変えない（2026-12-22） */
+body:has(.home-sticky-race-cta) footer.site-footer {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 86px);
+}
+
 /* 記事一覧のテーマのバー（.article-theme-sticky）は 2026-09-25 に追従をやめ、ページ送りの下へ移したため規則を削除 */
 
 .article-desktop-sidebar {
@@ -1423,6 +1429,30 @@ header.glass {
   background: #FFFBF1;
 }
 
+/* 行を押すと、その馬の成績が下に開く（2026-12-22） */
+.race-prediction-table tr.runner-row {
+  cursor: pointer;
+}
+
+.race-prediction-table tr.runner-row.is-open td {
+  border-bottom-color: transparent;
+  background: var(--slate-50-color);
+}
+
+@media (hover: hover) {
+  .race-prediction-table tr.runner-row:hover td {
+    background: var(--slate-50-color);
+  }
+}
+
+.race-page-scope .race-prediction-table tr.runner-detail-row td,
+.race-prediction-table tr.runner-detail-row td {
+  height: auto;
+  padding: 0;
+  background: var(--slate-50-color);
+  font-weight: 400;
+}
+
 /* 1〜12R は枠線をやめて淡い面、選択中だけ紺（2026-09-26 画面の案D。12個の枠線が並ぶとうるさかった） */
 .race-tab {
   min-width: 0;
@@ -1790,5 +1820,28 @@ header.glass {
     .article-page-prose pre code,
     .prose pre code {
         font-size: 15px !important;
+    }
+}
+
+/* 記事の一覧の絵のうち、騎手の記事の「名前の札」（components/ArticleThumb.tsx）。
+   字の大きさは札の幅と名前の文字数（--n）で決める。幅を単位にできない古いブラウザでは17pxのまま。 */
+.article-name-card {
+    container-type: inline-size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1C2787;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.article-name-card > span {
+    font-size: 17px;
+}
+
+@supports (width: 1cqw) {
+    .article-name-card > span {
+        font-size: min(calc(80cqw / var(--n)), 24cqw, 44px);
     }
 }

@@ -2,60 +2,105 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/Breadcrumb";
-import { BreadcrumbSchema } from "@/components/StructuredData";
+import { CourseGlyph } from "@/components/CourseGlyph";
 import { EntityArticleSection } from "@/components/EntityArticleSection";
+import { LineIcon } from "@/components/LineIcon";
+import { GradeBadge } from "@/components/RaceParts";
 import { RaceSeriesPanel } from "@/components/RaceSeriesPanel";
-import { getRaceSeriesData } from "@/lib/api";
-import { getGradeRaceProfile } from "@/lib/grade-race-content";
-import { getArticlesByGradeRaceEntity } from "@/lib/articles";
+import { BreadcrumbSchema } from "@/components/StructuredData";
+import { getGradeRaceProfile, type GradeRaceProfile } from "@/lib/grade-race-content";
+import { getGradeRaceHub, type GradeRaceHub } from "@/lib/grade-race-hub";
+import { formatRaceDateLabel } from "@/lib/race-display";
+import { getCourseDataPath } from "@/lib/race-url";
 
 type Props = {
   params: { slug: string };
 };
 
-export const revalidate = 21600;
+// 今週の重賞（1時間）も読むので、ページも1時間で作り直す。
+export const revalidate = 3600;
 export const dynamicParams = true;
 
 export function generateStaticParams() {
-  // 年度別DB集計は初回アクセス時に生成し、以後は6時間ISRキャッシュする。
+  // 勝ち馬の集計は初回アクセス時に生成し、以後は取り置きを使う。
   return [];
 }
 
-export function generateMetadata({ params }: Props): Metadata {
+const SECTION_CLASS = "mt-4 rounded-[14px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:p-6";
+const HEADING_CLASS = "font-display text-[19px] font-bold leading-snug text-slate-900 sm:text-[21px]";
+
+function getCourseType(race: GradeRaceProfile): string {
+  return race.course.replace(/\d+m$/, "");
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const race = getGradeRaceProfile(params.slug);
   if (!race) {
     return {
-      title: "重賞データ分析",
+      title: "重賞",
       robots: { index: false, follow: true },
     };
   }
 
+  const { raceDate } = await getGradeRaceHub(race);
   return {
-    title: `${race.name} ${race.date}｜${race.venue}${race.course}データ分析`,
-    description: `${race.name}のデータ分析ハブ。${race.venue}${race.course}の傾向、枠順確定後の見方、レース後回顧で残すポイントを整理します。`,
+    title: `${race.name} ${raceDate.slice(0, 4)}｜過去の勝ち馬とコース・出走表`,
+    description: `${race.name}（${race.grade}・${race.venue}${race.course}）の過去の勝ち馬、コースの特徴、見るポイントをまとめています。出走表とAI偏差値、レース前後の記事へもここから進めます。`,
     alternates: {
       canonical: `/grade-races/${race.slug}`,
     },
   };
 }
 
+type SeasonRow = { key: string; icon: "race" | "flag" | "book"; label: string; note: string; href: string };
+
+function getSeasonRows(hub: GradeRaceHub): SeasonRow[] {
+  const rows: SeasonRow[] = [];
+  if (hub.race) {
+    rows.push({
+      key: "race",
+      icon: hub.race.finished ? "flag" : "race",
+      label: hub.race.finished ? "レースの結果" : "出走表とAI偏差値",
+      note: `${formatRaceDateLabel(hub.race.date)} ${hub.race.venueName}${hub.race.raceNumber}R`,
+      href: hub.race.url,
+    });
+  }
+  if (hub.preArticle) {
+    rows.push({
+      key: "pre",
+      icon: "book",
+      label: "レース前の記事",
+      note: hub.preArticle.title,
+      href: `/articles/${hub.preArticle.slug}`,
+    });
+  }
+  if (hub.postArticle) {
+    rows.push({
+      key: "post",
+      icon: "book",
+      label: "レース後の記事",
+      note: hub.postArticle.title,
+      href: `/articles/${hub.postArticle.slug}`,
+    });
+  }
+  return rows;
+}
+
 export default async function GradeRaceDetailPage({ params }: Props) {
   const race = getGradeRaceProfile(params.slug);
   if (!race) notFound();
-  const seriesData = await getRaceSeriesData(race.name);
-  const bracketAlias = race.name.match(/[（(]([^）)]+)[）)]/)?.[1] || "";
-  const baseRaceName = race.name.replace(/[（(][^）)]+[）)]/g, "");
-  const raceArticles = getArticlesByGradeRaceEntity(
-    race.slug,
-    [race.name, baseRaceName, bracketAlias].filter(Boolean),
-    10,
-  );
+
+  const hub = await getGradeRaceHub(race);
+  const seasonRows = getSeasonRows(hub);
+  const courseType = getCourseType(race);
+  const courseLabel = `${race.venue} ${race.course}`;
+  const coursePath = getCourseDataPath(race.venue, courseType, Number(race.course.match(/\d+/)?.[0]));
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SportsEvent",
     name: race.name,
-    startDate: `${race.date}T15:40:00+09:00`,
+    startDate: hub.raceDate,
     location: {
       "@type": "Place",
       name: `${race.venue}競馬場`,
@@ -65,8 +110,8 @@ export default async function GradeRaceDetailPage({ params }: Props) {
     url: `https://uma-free.com/grade-races/${race.slug}`,
     organizer: {
       "@type": "Organization",
-      name: "UMA-FREE",
-      url: "https://uma-free.com",
+      name: "日本中央競馬会",
+      url: "https://www.jra.go.jp",
     },
   };
 
@@ -76,89 +121,108 @@ export default async function GradeRaceDetailPage({ params }: Props) {
       <BreadcrumbSchema
         items={[
           { name: "ホーム", url: "https://uma-free.com" },
-          { name: "重賞データ", url: "https://uma-free.com/grade-races" },
+          { name: "重賞", url: "https://uma-free.com/grade-races" },
           { name: race.name, url: `https://uma-free.com/grade-races/${race.slug}` },
         ]}
       />
       <Breadcrumb />
-      <article className="mx-auto max-w-5xl px-3 pb-12 pt-4 sm:px-4 sm:pb-16">
+      <article className="mx-auto max-w-5xl px-0 pb-12 pt-4 sm:px-4 sm:pb-16">
         <header className="rounded-[16px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:p-8">
-          <p className="text-[13px] font-bold text-slate-500">{race.grade}の重賞</p>
-          <h1 className="mt-1 font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[34px]">
-            {race.name} {race.date}
-          </h1>
-          <p className="mt-1.5 text-[13.5px] font-bold text-slate-600">
-            {race.venue}{race.course} / {race.qualification}
-          </p>
-          <p className="mt-2 max-w-3xl text-[14px] leading-[1.75] text-slate-700 sm:text-base">{race.summary}</p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            <Link prefetch={false} href="/races/today" className="ui-btn ui-btn--primary">
-              当日のAI予想を見る
-            </Link>
+          <div className="flex items-start gap-3 sm:gap-5">
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold text-slate-500">
+                <GradeBadge grade={race.grade} size="s" />
+                <span>{formatRaceDateLabel(hub.raceDate, { year: true })}</span>
+              </p>
+              <h1 className="mt-1 font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[34px]">{race.name}</h1>
+              <p className="mt-1 text-[13.5px] font-bold leading-snug text-slate-600">
+                <span className="mr-3 inline-block">{courseLabel}</span>
+                <span className="inline-block">{race.qualification}</span>
+              </p>
+            </div>
+            <CourseGlyph venue={race.venue} width={76} activeCourseType={courseType} className="mt-1 shrink-0" />
           </div>
+          <p className="mt-3 max-w-3xl text-[14px] leading-[1.75] text-slate-700 sm:text-base">{race.summary}</p>
         </header>
 
-        <section className="mt-8 grid gap-4 md:grid-cols-2">
-          <div className="rounded-[14px] bg-white p-5 ring-1 ring-inset ring-slate-200">
-            <h2 className="font-display text-[19px] font-bold text-slate-900 sm:text-[21px]">レース前に見るポイント</h2>
-            <ul className="mt-4 space-y-3 text-sm leading-7 text-slate-600">
-              {race.focusPoints.map((point) => (
-                <li key={point} className="border-b border-slate-100 pb-2 last:border-b-0">{point}</li>
+        {seasonRows.length > 0 ? (
+          <section className={SECTION_CLASS}>
+            <h2 className={HEADING_CLASS}>{hub.seasonLabel}のレースと記事</h2>
+            <ul className="mt-2 divide-y divide-slate-200">
+              {seasonRows.map((row) => (
+                <li key={row.key}>
+                  <Link
+                    prefetch={false}
+                    href={row.href}
+                    className="flex min-h-12 items-center gap-3 py-2 transition-colors duration-150 hover:bg-slate-50"
+                  >
+                    <LineIcon name={row.icon} size={20} className="block shrink-0 text-brand-700" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14.5px] font-bold leading-snug text-slate-900">{row.label}</span>
+                      <span className="mt-0.5 line-clamp-2 text-[12.5px] leading-[1.5] text-slate-500">{row.note}</span>
+                    </span>
+                    <LineIcon name="chevR" size={16} className="block shrink-0 text-slate-500" />
+                  </Link>
+                </li>
               ))}
             </ul>
-          </div>
+          </section>
+        ) : null}
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-soft">
-            <h2 className="font-display text-[19px] font-bold text-slate-900 sm:text-[21px]">更新の流れ</h2>
-            <div className="mt-4 space-y-3">
-              {race.updateStages.map((stage) => (
-                <div key={stage.label} className="rounded-xl bg-white p-4 shadow-soft">
-                  <p className="text-xs font-bold text-primary">{stage.label} / {stage.timing}</p>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">{stage.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+        <RaceSeriesPanel winners={hub.winners} venue={race.venue} course={race.course} />
+
+        <section className={SECTION_CLASS}>
+          <h2 className={HEADING_CLASS}>見るポイント</h2>
+          <ul className="mt-2.5 space-y-2 text-[14px] leading-[1.7] text-slate-700 sm:text-[15px]">
+            {race.focusPoints.map((point) => (
+              <li key={point} className="flex gap-2.5">
+                <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-300" aria-hidden="true" />
+                <span className="min-w-0 [text-wrap:pretty]">{point}</span>
+              </li>
+            ))}
+          </ul>
         </section>
+
+        {coursePath || hub.sameCourseRaces.length > 0 ? (
+          <section className={SECTION_CLASS}>
+            <h2 className={HEADING_CLASS}>{courseLabel}</h2>
+            {coursePath ? (
+              <Link
+                prefetch={false}
+                href={coursePath}
+                className="mt-2 flex min-h-12 items-center gap-3 py-2 transition-colors duration-150 hover:bg-slate-50"
+              >
+                <LineIcon name="bars" size={20} className="block shrink-0 text-brand-700" />
+                <span className="min-w-0 flex-1 text-[14.5px] font-bold leading-snug text-slate-900">このコースの成績を見る</span>
+                <LineIcon name="chevR" size={16} className="block shrink-0 text-slate-500" />
+              </Link>
+            ) : null}
+            {hub.sameCourseRaces.length > 0 ? (
+              <>
+                <h3 className="mt-2 text-[13px] font-bold text-slate-500">同じコースの重賞</h3>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {hub.sameCourseRaces.map((item) => (
+                    <li key={item.key}>
+                      <Link
+                        prefetch={false}
+                        href={item.href}
+                        className="inline-flex min-h-10 items-center rounded-full bg-slate-50 px-4 text-[13.5px] font-bold text-slate-700 ring-1 ring-inset ring-slate-200 transition-colors duration-150 hover:bg-slate-100"
+                      >
+                        {item.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </section>
+        ) : null}
 
         <EntityArticleSection
-          title={`${race.name}の記事`}
-          articles={raceArticles}
-          archiveHref={`/articles/grade-races/${race.slug}`}
-          archiveLabel="記事アーカイブ"
+          title={`${race.name}のほかの記事`}
+          articles={hub.otherArticles}
+          spacingClass="mt-4"
         />
-
-        <RaceSeriesPanel data={seriesData} />
-
-        <section className="mt-10">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-950">レース後回顧テンプレート</h2>
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
-            {[
-              "前半の流れと隊列",
-              "勝ち馬の進路と脚質",
-              "AI偏差値上位馬の結果",
-              "枠順・馬場読みの成否",
-              "不利・出遅れ・進路ロス",
-              "次走で評価を上げる馬",
-            ].map((item) => (
-              <div key={item} className="rounded-xl border border-slate-200 bg-white p-4 text-sm font-bold text-slate-700 shadow-soft">
-                {item}
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* 「X投稿の導線」は運営の内部の言葉だったため外した。回顧テンプレートの下の説明文もやめた（2026-09-26） */}
-        <section className="mt-10">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-950">関連データ</h2>
-          <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft">
-            {race.relatedLinks.map((link) => (
-              <Link prefetch={false} key={link.href} href={link.href} className="block p-4 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-primary">
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </section>
       </article>
     </>
   );

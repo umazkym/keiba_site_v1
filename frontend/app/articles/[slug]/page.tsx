@@ -9,6 +9,7 @@ import { RelatedArticles } from '@/components/RelatedArticles';
 import { AdUnit } from '@/components/AdUnit';
 import { MultiplexAd } from '@/components/MultiplexAd';
 import { enhanceArticleHtml } from '@/lib/article-ux';
+import { linkArticleEntities } from '@/lib/article-links';
 import { ArticleEngagementTracker } from '@/components/ArticleEngagementTracker';
 import { RaceAnalysisValueGrid } from '@/components/RaceAnalysisValueGrid';
 import { ArticleBody } from '@/components/ArticleBody';
@@ -102,7 +103,8 @@ export default async function ArticlePage({ params }: Props) {
 
     const textContent = article.content.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
     const readingTimeMin = estimateReadingMinutes(article.content);
-    const { html: enhancedContent, toc } = enhanceArticleHtml(article.content);
+    const { html: enhancedHtml, toc } = enhanceArticleHtml(article.content);
+    const enhancedContent = linkArticleEntities(enhancedHtml, article);
     const articleFaqs = extractArticleFaqs(article.content);
 
     const canonicalPath = resolveArticleCanonicalPath(article, params.slug);

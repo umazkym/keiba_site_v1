@@ -62,6 +62,19 @@ export function getRaceDetailPath(date: string, venueName: string, raceNumber: n
     return `/races/${date}/${venueNameToSlug(venueName)}/${race}`;
 }
 
+/** コースデータのページの道。芝・ダート・障害と距離が分からないときは null。 */
+export function getCourseDataPath(
+    venueName: string,
+    courseType: string | null | undefined,
+    distance: number | null | undefined,
+): string | null {
+    if (!courseType || !distance) return null;
+    const surface = courseType.includes('障')
+        ? 'obstacle'
+        : courseType.includes('芝') ? 'turf' : courseType.includes('ダ') ? 'dirt' : null;
+    return surface ? `/courses/${venueNameToSlug(venueName)}/${surface}-${distance}m` : null;
+}
+
 export function parseRaceNumberParam(value: string | null | undefined): number | null {
     if (!value) return null;
     const normalized = value.trim().replace(/r$/i, '');

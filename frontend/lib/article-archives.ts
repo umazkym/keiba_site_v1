@@ -131,8 +131,8 @@ const additionalGradeRaceSeedOverrides: AdditionalGradeRaceSeed[] = [
   { slug: "noto-fukko-hyakumangoku-kagayaki-night-sho", name: "能登復興かがやきナイト賞", grade: "地方重賞", aliases: ["能登復興かがやきナイト賞", "能登半島地震復興支援 能登復興かがやきナイト賞"], venue: "金沢", course: "ダート1500m" },
   { slug: "unicorn-stakes", name: "ユニコーンS", grade: "G3", aliases: ["ユニコーンS", "ユニコーンステークス"], venue: "京都", course: "ダート1900m" },
   { slug: "artemis-stakes", name: "アルテミスS", grade: "G3", aliases: ["アルテミスS", "アルテミスステークス"], venue: "東京", course: "芝1600m" },
-  { slug: "kikka-sho", name: "菊花賞", grade: "G1", aliases: ["菊花賞"], venue: "京都", course: "芝3000m" },
-  { slug: "elizabeth-queen-cup", name: "エリザベス女王杯", grade: "G1", aliases: ["エリザベス女王杯"], venue: "京都", course: "芝2200m" },
+  { slug: "kikuka-sho", name: "菊花賞", grade: "G1", aliases: ["菊花賞"], venue: "京都", course: "芝3000m" },
+  { slug: "queen-elizabeth-cup", name: "エリザベス女王杯", grade: "G1", aliases: ["エリザベス女王杯"], venue: "京都", course: "芝2200m" },
   { slug: "dubai-world-cup", name: "ドバイWC", grade: "海外G1", aliases: ["ドバイWC", "ドバイワールドカップ"] },
 ];
 
@@ -297,6 +297,13 @@ function courseToArchiveGroup(course: CourseProfile): ArticleArchiveGroup {
   };
 }
 
+// 記事の一覧は動いている間に変わらない（lib/articles.ts も1回だけ読む）ので、組も1回だけ作る。
+// 作るのに約0.7秒かかり、記事のページごとに作り直すとビルドと最初の表示が遅くなる。
+function buildOnce(build: () => ArticleArchiveGroup[]): () => ArticleArchiveGroup[] {
+  let groups: ArticleArchiveGroup[] | null = null;
+  return () => (groups ??= build());
+}
+
 function articleTitleForRaceGroup(article: ArticleMeta, entityKey: string): string {
   const keyword = article.targetKeyword || article.title || entityKey;
   return keyword
@@ -317,7 +324,7 @@ function getRaceEntityKeys(): string[] {
   ).sort();
 }
 
-export function getRaceArticleArchiveGroups(): ArticleArchiveGroup[] {
+export const getRaceArticleArchiveGroups = buildOnce(() => {
   const groups = getRaceEntityKeys().map((entityKey) => {
     const articles = getArticlesByEntity({
       entityType: "race",
@@ -343,16 +350,16 @@ export function getRaceArticleArchiveGroups(): ArticleArchiveGroup[] {
   });
 
   return sortArchiveGroups(groups);
-}
+});
 
-export function getGradeRaceArticleArchiveGroups(): ArticleArchiveGroup[] {
+export const getGradeRaceArticleArchiveGroups = buildOnce(() => {
   const profileGroups = gradeRaceProfiles.map(gradeRaceToArchiveGroup);
   const profileKeys = new Set(profileGroups.map((group) => group.key));
   const additionalGroups = additionalGradeRaceSeeds
     .filter((seed) => !profileKeys.has(seed.slug))
     .map(additionalGradeRaceToArchiveGroup);
   return sortArchiveGroups([...profileGroups, ...additionalGroups]);
-}
+});
 
 export type GradeRaceArchiveSection = {
   id: string;
@@ -401,13 +408,13 @@ export function getGradeRaceArticleArchiveSections(
     .filter((section) => section.groupCount > 0);
 }
 
-export function getJockeyArticleArchiveGroups(): ArticleArchiveGroup[] {
-  return sortArchiveGroups(jockeyProfiles.map(jockeyToArchiveGroup));
-}
+export const getJockeyArticleArchiveGroups = buildOnce(() =>
+  sortArchiveGroups(jockeyProfiles.map(jockeyToArchiveGroup)),
+);
 
-export function getCourseArticleArchiveGroups(): ArticleArchiveGroup[] {
-  return sortArchiveGroups(courseProfiles.map(courseToArchiveGroup));
-}
+export const getCourseArticleArchiveGroups = buildOnce(() =>
+  sortArchiveGroups(courseProfiles.map(courseToArchiveGroup)),
+);
 
 export function getRaceArticleArchiveGroup(slug: string): ArticleArchiveGroup | null {
   return getRaceArticleArchiveGroups().find((group) => group.key === slug) || null;

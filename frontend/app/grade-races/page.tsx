@@ -1,114 +1,110 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { CourseGlyph } from "@/components/CourseGlyph";
+import { DataPageHead } from "@/components/DataPageHead";
+import { PhraseText } from "@/components/PhraseText";
 import { BreadcrumbSchema } from "@/components/StructuredData";
+import { GradeRaceRow } from "@/components/WeeklyGradeRaces";
+import { getWeeklyGradeRaces } from "@/lib/api";
+import { getGradeRaceArticleArchiveSections } from "@/lib/article-archives";
 import { gradeRaceProfiles } from "@/lib/grade-race-content";
+import { splitJaPhrases } from "@/lib/jp-phrase";
+import { getSurfaceKey } from "@/lib/race-display";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "今週の重賞・G1データ分析",
+  title: "重賞レースの一覧｜近日の重賞と過去の勝ち馬・記事",
   description:
-    "G1・G2・G3など重賞レースのデータ分析入口。枠順確定前、枠順確定後、レース後の振り返りで確認したい項目を整理します。",
+    "近日の重賞の出走表と、日本ダービーや有馬記念など主なG1の過去の勝ち馬・コース、重賞ごとの記事をまとめています。",
   alternates: {
     canonical: "/grade-races",
   },
 };
 
-const guideBlocks = [
-  {
-    title: "枠順確定前",
-    body: "過去の好走傾向、前走ローテーション、距離適性、馬場状態への対応を確認します。",
-  },
-  {
-    title: "枠順確定後",
-    body: "コース別の枠順傾向、逃げ先行馬の並び、外枠のロス、内枠で包まれるリスクを見ます。",
-  },
-  {
-    title: "当日",
-    body: "馬場状態、馬体重、直前オッズ、同日同条件の傾向を確認して評価を微修正します。",
-  },
-  {
-    title: "レース後",
-    body: "AI偏差値上位馬の結果、展開のズレ、馬場読みの成否を振り返り、次走へ残します。",
-  },
-];
+const SECTION_CLASS = "mt-4 rounded-[14px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:mt-5 sm:p-6";
+const HEADING_CLASS = "font-display text-[18px] font-bold leading-snug text-slate-900 sm:text-[21px]";
 
-const articleLinks = [
-  { label: "天皇賞秋の東京芝2000mデータ", href: "/articles/2025-10-27-tennosho-autumn-tokyo-turf-2000m-analysis" },
-  { label: "マイルCSの京都芝1600mデータ", href: "/articles/2025-10-28-mile-championship-kyoto-turf-1600m-analysis" },
-  { label: "エリザベス女王杯の京都芝2200mデータ", href: "/articles/2025-10-29-elizabeth-queen-cup-kyoto-turf-2200m-analysis" },
-  { label: "ジャパンカップの東京芝2400mデータ", href: "/articles/2025-10-30-japan-cup-tokyo-turf-2400m-analysis" },
-  { label: "有馬記念の中山芝2500mデータ", href: "/articles/2025-10-31-arima-kinen-nakayama-turf-2500m-analysis" },
-];
+export default async function GradeRacesPage() {
+  const weeklyRaces = (await getWeeklyGradeRaces()).sort((a, b) => (
+    a.race_date.localeCompare(b.race_date)
+    || a.venue_name.localeCompare(b.venue_name)
+    || a.race_number - b.race_number
+  ));
+  const profiles = [...gradeRaceProfiles].sort((a, b) => a.date.localeCompare(b.date));
+  const sections = getGradeRaceArticleArchiveSections()
+    .map((section) => ({ ...section, groups: section.groups.filter((group) => group.articleCount > 0) }))
+    .filter((section) => section.groups.length > 0);
 
-export default function GradeRacesPage() {
   return (
     <>
       <BreadcrumbSchema
         items={[
           { name: "ホーム", url: "https://uma-free.com" },
-          { name: "重賞データ", url: "https://uma-free.com/grade-races" },
+          { name: "重賞", url: "https://uma-free.com/grade-races" },
         ]}
       />
       <Breadcrumb />
-      <div className="mx-auto max-w-5xl px-3 pb-12 pt-4 sm:px-4 sm:pb-16">
-        <header className="rounded-[16px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:p-8">
-          <p className="text-[13px] font-bold text-slate-500">重賞</p>
-          <h1 className="mt-1 font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[34px]">
-            今週の重賞・G1データ分析
-          </h1>
-          <p className="mt-2 max-w-3xl text-[14px] leading-[1.75] text-slate-700 sm:text-base">
-            重賞レースは、検索需要がレース週に集中します。
-            UMA-FREEでは、枠順確定前、枠順確定後、当日、レース後の4段階で確認すべきデータを分けて整理します。
-          </p>
-          <Link
-            prefetch={false}
-            href="/articles#grade-races"
-            className="ui-btn ui-btn--primary mt-5"
-          >
-            重賞記事
-          </Link>
-        </header>
+      <div className="mx-auto max-w-5xl px-0 pb-12 sm:px-4 sm:pb-16">
+        <DataPageHead title="重賞" icon="trophy" />
 
-        <section className="mt-8">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-950">主要G1の個別ハブ</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {gradeRaceProfiles.map((race) => (
-              <Link prefetch={false} key={race.slug} href={`/grade-races/${race.slug}`} className="group rounded-[14px] bg-white p-5 ring-1 ring-inset ring-slate-200 transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-elevated">
-                <p className="text-xs font-bold text-primary">{race.date} / {race.grade}</p>
-                <h3 className="mt-2 text-lg font-bold text-slate-950 group-hover:text-primary">{race.name}</h3>
-                <p className="mt-1 text-sm font-bold text-slate-500">{race.venue}{race.course}</p>
-                <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-600">{race.summary}</p>
-              </Link>
+        {weeklyRaces.length > 0 ? (
+          <section className={SECTION_CLASS}>
+            <h2 className={HEADING_CLASS}>近日の重賞</h2>
+            <div className="mt-1.5">
+              {weeklyRaces.map((race) => (
+                <GradeRaceRow key={race.race_id} race={race} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section className={SECTION_CLASS}>
+          <h2 className={HEADING_CLASS}>主なG1の勝ち馬とコース</h2>
+          <ul className="mt-3 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+            {profiles.map((race) => (
+              <li key={race.slug}>
+                <Link
+                  prefetch={false}
+                  href={`/grade-races/${race.slug}`}
+                  className="flex h-full flex-col rounded-[12px] bg-slate-50 p-3 ring-1 ring-inset ring-slate-200 transition-colors duration-150 hover:bg-slate-100 max-[359px]:px-2"
+                >
+                  <CourseGlyph
+                    venue={race.venue}
+                    width={56}
+                    activeCourseType={getSurfaceKey(race.course) === "dirt" ? "ダート" : "芝"}
+                  />
+                  <span className="mt-2 block text-[14px] font-bold leading-snug text-slate-900 [overflow-wrap:anywhere] [word-break:keep-all] max-[359px]:text-[12px]">
+                    <PhraseText phrases={splitJaPhrases(race.name)} />
+                  </span>
+                  <span className="mt-0.5 block text-[12.5px] text-slate-500">{race.venue} {race.course}</span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
-        <section className="mt-8 grid gap-4 md:grid-cols-2">
-          {guideBlocks.map((block) => (
-            <div key={block.title} className="rounded-[14px] bg-white p-5 ring-1 ring-inset ring-slate-200">
-              <h2 className="text-lg font-bold text-slate-950">{block.title}</h2>
-              <p className="mt-2 text-sm leading-7 text-slate-600">{block.body}</p>
+        <section className={SECTION_CLASS}>
+          <h2 className={HEADING_CLASS}>重賞ごとの記事</h2>
+          {sections.map((section) => (
+            <div key={section.id} className="mt-3.5">
+              <h3 className="text-[13px] font-bold text-slate-500">{section.title}</h3>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {section.groups.map((group) => (
+                  <li key={group.key} className="min-w-0">
+                    <Link
+                      prefetch={false}
+                      href={group.profileHref.startsWith("/grade-races/") ? group.profileHref : group.href}
+                      className="inline-flex min-h-10 items-center rounded-full bg-slate-50 px-3.5 py-1.5 text-[13.5px] font-bold leading-snug text-slate-700 ring-1 ring-inset ring-slate-200 transition-colors duration-150 hover:bg-slate-100"
+                    >
+                      {group.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
-        </section>
-
-        <section className="mt-10">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-950">公開中の重賞データ記事</h2>
-          <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft">
-            {articleLinks.map((link) => (
-              <Link prefetch={false} key={link.href} href={link.href} className="block p-4 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-primary">
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-soft">
-          {/* 見出しの下の説明文はやめた（2026-09-26） */}
-          <h2 className="font-display text-[19px] font-bold text-slate-900 sm:text-[21px]">本日の重賞を確認する</h2>
-          <Link prefetch={false} href="/races/today" className="mt-4 inline-flex rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-bold text-white hover:bg-primary">
-            本日の分析を見る
-          </Link>
         </section>
       </div>
     </>

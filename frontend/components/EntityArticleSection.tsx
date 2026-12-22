@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ArticleMeta } from "@/lib/articles";
 import { ArticleCategoryTag, formatArticleDate } from "@/components/ArticleParts";
 import { LineIcon } from "@/components/LineIcon";
+import { PhraseText } from "@/components/PhraseText";
+import { splitJaPhrases } from "@/lib/jp-phrase";
 
 type EntityArticleSectionProps = {
   title: string;
@@ -9,6 +11,8 @@ type EntityArticleSectionProps = {
   articles: ArticleMeta[];
   archiveHref?: string;
   archiveLabel?: string;
+  // 上の余白。まわりのまとまりの間隔に合わせる
+  spacingClass?: string;
 };
 
 // 騎手・コース・重賞のデータ画面に置く関連記事の一覧（区切り線の行。PCは2列）
@@ -18,13 +22,14 @@ export function EntityArticleSection({
   articles,
   archiveHref,
   archiveLabel = "記事",
+  spacingClass = "mt-10",
 }: EntityArticleSectionProps) {
   if (articles.length === 0) {
     return null;
   }
 
   return (
-    <section className="mt-10 rounded-[14px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:p-6">
+    <section className={`${spacingClass} rounded-[14px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:p-6`}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h2 className="font-display text-[19px] font-bold leading-snug text-slate-900 sm:text-[21px]">{title}</h2>
@@ -64,8 +69,8 @@ export function EntityArticleSection({
                   </span>
                 )}
               </span>
-              <span className="line-clamp-2 text-[15px] font-bold leading-[1.55] text-slate-900 transition-colors duration-150 group-hover:text-brand-700">
-                {article.title}
+              <span className="line-clamp-2 text-balance text-[15px] font-bold leading-[1.55] text-slate-900 transition-colors duration-150 [overflow-wrap:anywhere] [word-break:keep-all] group-hover:text-brand-700">
+                <PhraseText phrases={splitJaPhrases(article.title)} />
               </span>
               {article.description && (
                 <span className="line-clamp-2 text-[13.5px] leading-[1.7] text-slate-600">{article.description}</span>

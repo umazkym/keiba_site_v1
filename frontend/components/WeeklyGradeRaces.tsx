@@ -89,15 +89,15 @@ function GradePhoto({ raceDate, className, sizes }: { raceDate: string; classNam
     );
 }
 
-function GradeRaceRow({ race }: { race: WeeklyGradeRace }) {
+export function GradeRaceRow({ race }: { race: WeeklyGradeRace }) {
     return (
         <Link
             prefetch={false}
             href={getRaceDetailPath(race.race_date, race.venue_name, race.race_number)}
-            className="flex min-h-10 min-w-0 items-center gap-2.5 border-b border-slate-200 py-2 last:border-b-0 transition-colors duration-150 hover:bg-slate-50"
+            className="flex min-h-10 min-w-0 items-center gap-2.5 border-b border-slate-200 py-2 last:border-b-0 transition-colors duration-150 hover:bg-slate-50 max-[359px]:gap-1.5"
         >
             <GradeBadge grade={race.grade} />
-            <span className="min-w-0 flex-1 truncate text-[14px] font-bold text-slate-900">{cleanRaceName(race.race_name)}</span>
+            <span className="min-w-0 flex-1 truncate text-[14px] font-bold text-slate-900 max-[359px]:text-[13px]">{cleanRaceName(race.race_name)}</span>
             <span className="shrink-0 whitespace-nowrap text-[12px] text-slate-500">
                 {formatRaceDateLabel(race.race_date)} {race.venue_name}
             </span>
@@ -140,7 +140,7 @@ export function HomeGradeMini({ races, topHorses }: { races: WeeklyGradeRace[]; 
                         <span className="font-num text-[16px] font-bold text-ai-deep">{topHorse.score?.toFixed(1) ?? '--'}</span>
                     </p>
                 ) : (
-                    <p className="text-[12.5px] leading-relaxed text-slate-500">出走馬が確定したあと、全頭のAI偏差値を公開します。</p>
+                    <p className="text-[12.5px] leading-relaxed text-slate-500">出走馬が確定したあと、全頭のAI偏差値を<span className="whitespace-nowrap">公開します。</span></p>
                 )}
                 {hubPath && (
                     <Link prefetch={false} href={hubPath} className="flex min-h-[40px] items-center gap-2 border-t border-slate-200 pt-1.5 text-[13.5px] font-bold text-slate-900 hover:text-brand-700">

@@ -59,6 +59,23 @@ class RaceSerializerConditionsTest(unittest.TestCase):
         self.assertEqual(payload['ground_condition'], '稍重')
         self.assertEqual(payload['weather'], '曇')
 
+    def test_jockey_name_is_returned_only_when_provided(self) -> None:
+        prediction = SimpleNamespace(
+            horse_id='2021100001', horse_name='テストホース', horse_number=3, waku_number=2,
+            deviation_score=61.2, mark='◎', start_1c_indicator=40.0, unpredictable_reason=None,
+        )
+        race = _race(predictions=[prediction])
+        # 日別一覧（騎手名を渡さない）でも、古い呼び出し方のまま動く
+        listed = RacePrediction.model_validate(_serialize_race_for_cache(race, []))
+        self.assertIsNone(listed.predictions[0].jockey_name)
+        detailed = RacePrediction.model_validate(
+            _serialize_race_for_cache(race, [], set(), {'2021100001': 'ルメール'})
+        )
+        self.assertEqual(detailed.predictions[0].jockey_name, 'ルメール')
+        # 騎手が決まっていない馬は None のまま
+        pending = _serialize_race_for_cache(race, [], set(), {})
+        self.assertIsNone(pending['predictions'][0]['jockey_name'])
+
 
 if __name__ == '__main__':
     unittest.main()

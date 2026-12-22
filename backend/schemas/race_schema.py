@@ -21,6 +21,7 @@ class HorsePrediction(BaseModel):
     start_1c_indicator: Optional[float]
     unpredictable_reason: Optional[str] = None # ★★★ 追加 ★★★
     detail_page_indexable: bool = False
+    jockey_name: Optional[str] = None  # レース詳細だけで返す
 
 class Matchup(BaseModel):
     model_config = ConfigDict(from_attributes=True)

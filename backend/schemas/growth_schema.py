@@ -183,8 +183,9 @@ class SeriesRace(BaseModel):
     field_size: Optional[int] = None
     winner_name: Optional[str] = None
     winner_popularity: Optional[int] = None
-    top_prediction_name: Optional[str] = None
-    top_prediction_rank: Optional[int] = None
+    winner_number: Optional[int] = None
+    winner_waku: Optional[int] = None
+    winner_jockey: Optional[str] = None
     # RACE_PAGE_MIN_DATE より前のレースはページが存在しないためNoneになる。
     url: Optional[str] = None
 

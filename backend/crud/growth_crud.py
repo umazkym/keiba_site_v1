@@ -1297,38 +1297,23 @@ def get_race_series(db: Session, race_name: str) -> Optional[Dict[str, Any]]:
 
     race_ids = [race.id for race in races]
     winner_rows = (
-        db.query(models.Result, models.Horse)
+        db.query(models.Result, models.Horse, models.Jockey.name)
         .join(models.Horse, models.Result.horse_id == models.Horse.id)
+        .outerjoin(models.Jockey, models.Result.jockey_id == models.Jockey.id)
         .filter(models.Result.race_id.in_(race_ids), models.Result.rank == 1)
         .all()
     )
-    winners = {result.race_id: (result, horse) for result, horse in winner_rows}
-    prediction_rows = (
-        db.query(models.Prediction, models.Result.rank)
-        .outerjoin(
-            models.Result,
-            and_(
-                models.Result.race_id == models.Prediction.race_id,
-                models.Result.horse_id == models.Prediction.horse_id,
-            ),
-        )
-        .filter(models.Prediction.race_id.in_(race_ids), models.Prediction.deviation_score.isnot(None))
-        .order_by(models.Prediction.race_id, desc(models.Prediction.deviation_score))
-        .all()
-    )
-    top_predictions: Dict[str, Tuple[models.Prediction, Optional[int]]] = {}
-    for prediction, rank in prediction_rows:
-        top_predictions.setdefault(prediction.race_id, (prediction, rank))
+    winners = {
+        result.race_id: (result, horse, jockey_name)
+        for result, horse, jockey_name in winner_rows
+    }
 
     popularity_counts: Dict[int, int] = defaultdict(int)
     history = []
     for race in races:
-        winner_pair = winners.get(race.id)
-        winner_result, winner_horse = winner_pair if winner_pair else (None, None)
+        winner_result, winner_horse, winner_jockey = winners.get(race.id, (None, None, None))
         if winner_result and winner_result.popularity:
             popularity_counts[int(winner_result.popularity)] += 1
-        top_pair = top_predictions.get(race.id)
-        top_prediction, top_rank = top_pair if top_pair else (None, None)
         history.append({
             "race_id": race.id,
             "race_date": race.race_date,
@@ -1339,8 +1324,9 @@ def get_race_series(db: Session, race_name: str) -> Optional[Dict[str, Any]]:
             "field_size": race.total_horses,
             "winner_name": winner_horse.name if winner_horse else None,
             "winner_popularity": winner_result.popularity if winner_result else None,
-            "top_prediction_name": top_prediction.horse_name if top_prediction else None,
-            "top_prediction_rank": top_rank,
+            "winner_number": winner_result.horse_number if winner_result else None,
+            "winner_waku": winner_result.waku_number if winner_result else None,
+            "winner_jockey": (winner_jockey or "").strip() or None,
             "url": _race_url(race.race_date, race.venue_name, race.race_number),
         })
 

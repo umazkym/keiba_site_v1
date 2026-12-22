@@ -271,6 +271,7 @@ def _serialize_race_for_cache(
     race,
     advantages: list,
     published_horse_ids: set[str] | None = None,
+    jockey_names: Dict[str, str] | None = None,
 ) -> dict:
     """
     SQLAlchemy オブジェクトを純粋な dict に変換してキャッシュする。
@@ -306,6 +307,8 @@ def _serialize_race_for_cache(
                 'start_1c_indicator': p.start_1c_indicator,
                 'unpredictable_reason': p.unpredictable_reason,
                 'detail_page_indexable': p.horse_id in (published_horse_ids or set()),
+                # 騎手名はレース詳細だけで渡す（日別一覧では None）
+                'jockey_name': (jockey_names or {}).get(p.horse_id),
             }
             for p in sorted(
                 race.predictions,
@@ -330,6 +333,17 @@ def _serialize_race_for_cache(
             for r in race.results
         ],
     }
+
+
+def _jockey_names_for_race(db: Session, race_id: str) -> Dict[str, str]:
+    """1レース分の馬IDと騎手名の対応。騎手の発表前は空になる。"""
+    rows = (
+        db.query(models.Result.horse_id, models.Jockey.name)
+        .join(models.Jockey, models.Result.jockey_id == models.Jockey.id)
+        .filter(models.Result.race_id == race_id)
+        .all()
+    )
+    return {str(horse_id): name.strip() for horse_id, name in rows if horse_id and name and name.strip()}
 
 
 def get_predictions_by_date(db: Session, target_date: date) -> Dict[str, Any]:
@@ -509,7 +523,12 @@ def get_prediction_detail(
     result = {
         "race_type": race.race_type,
         "venue_name": race.venue_name,
-        "race": _serialize_race_for_cache(race, advantages, published_horse_ids),
+        "race": _serialize_race_for_cache(
+            race,
+            advantages,
+            published_horse_ids,
+            _jockey_names_for_race(db, race.id),
+        ),
         "race_numbers": race_numbers,
     }
     has_results = bool(race.results) if target_date < datetime.now(_JST).date() else True

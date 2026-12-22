@@ -360,7 +360,19 @@ class GrowthDataApiTest(unittest.TestCase):
         self.assertIsNotNone(series)
         validated = growth_schema.RaceSeriesResponse.model_validate(series)
         self.assertEqual(validated.sample_size, 2)
-        self.assertEqual(validated.history[0].winner_name, "確認馬6")
+        latest = validated.history[0]
+        self.assertEqual(latest.winner_name, "確認馬6")
+        winner = (
+            self.db.query(models.Result)
+            .filter(models.Result.race_id == latest.race_id, models.Result.rank == 1)
+            .one()
+        )
+        self.assertEqual(latest.winner_number, winner.horse_number)
+        self.assertEqual(latest.winner_waku, winner.waku_number)
+        self.assertEqual(
+            latest.winner_jockey,
+            self.db.get(models.Jockey, winner.jockey_id).name,
+        )
 
 
 if __name__ == "__main__":

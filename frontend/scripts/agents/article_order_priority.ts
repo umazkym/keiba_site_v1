@@ -48,6 +48,21 @@ export function isUrgentGradeRaceOrder(order: any): boolean {
   );
 }
 
+/**
+ * 新しい記事を重賞だけにするとき（KEIBA_ARTICLE_SCOPE=grade_race）に、今回の処理へ回してよい注文か。
+ * すでにある記事の書き直し（operation が rewrite・grade_race_search_repair）は新しい記事ではないので通す。
+ */
+export function isOrderInArticleScope(order: any, scope: string): boolean {
+  if (scope !== 'grade_race' || !order) return true;
+  const ref = order.reference_data || {};
+  const operation = String(order.operation || '');
+  if (operation === 'rewrite' || operation === 'grade_race_search_repair') return true;
+  const entityType = String(order.entity_type || ref.entity_type || '');
+  const cluster = String(order.theme_cluster || ref.article_type || '');
+  return entityType === 'grade_race'
+    || ['race_update', 'grade_race_preview', 'grade_race_search_repair'].includes(cluster);
+}
+
 export function isEvergreenOrder(order: any): boolean {
   const cluster = String(order?.theme_cluster || order?.reference_data?.article_type || '');
   const category = String(order?.category || order?.reference_data?.category || '');

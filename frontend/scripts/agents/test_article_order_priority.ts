@@ -1,5 +1,6 @@
 import assert from 'assert';
 import {
+  isOrderInArticleScope,
   isUrgentGradeRaceOrder,
   prioritizeOrderFiles,
   type ArticleOrderItem,
@@ -111,5 +112,31 @@ const repairPrioritized = prioritizeOrderFiles(repairItems, {
   aggressiveCoverage: true,
 });
 assert.equal(repairPrioritized[0].file, 'repair.json');
+
+// 重賞だけの設定では、重賞の新規記事と既存記事の書き直しだけを通す。
+const outOfScope = [
+  { theme_cluster: 'course_venue', entity_type: '' },
+  { theme_cluster: 'jockey_profile' },
+  { theme_cluster: 'beginner_guide' },
+  { theme_cluster: 'waku_data' },
+  { reference_data: { article_type: 'jockey_data' } },
+];
+const inScope = [
+  urgent('grade.json', 100).order,
+  { theme_cluster: 'race_update' },
+  { reference_data: { article_type: 'race_update' } },
+  { theme_cluster: 'grade_race_preview' },
+  { operation: 'grade_race_search_repair' },
+  { operation: 'rewrite', theme_cluster: 'course_venue' },
+];
+for (const order of outOfScope) {
+  assert.equal(isOrderInArticleScope(order, 'grade_race'), false, JSON.stringify(order));
+  assert.equal(isOrderInArticleScope(order, ''), true, JSON.stringify(order));
+}
+for (const order of inScope) {
+  assert.equal(isOrderInArticleScope(order, 'grade_race'), true, JSON.stringify(order));
+}
+// 壊れた JSON（order が null）は今までどおり本処理で failed/ へ回す。
+assert.equal(isOrderInArticleScope(null, 'grade_race'), true);
 
 console.log('Article order priority tests passed.');

@@ -4,7 +4,7 @@ import { runPostWriterArticleFlow, runPreDraftArticleFlow } from './article_flow
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
-import { prioritizeOrderFiles } from './article_order_priority';
+import { isOrderInArticleScope, prioritizeOrderFiles } from './article_order_priority';
 import { generateGradeRaceSearchRepair } from './gsc_seo_rewrite';
 import {
   isGeminiCircuitOpen,
@@ -29,6 +29,7 @@ const MAX_ARTICLES_PER_RUN = Math.max(
 const RESERVE_RACE_UPDATE_SLOT = (process.env.ARTICLE_PIPELINE_RESERVE_RACE_UPDATE_SLOT || 'true').toLowerCase() !== 'false';
 const RESERVE_EVERGREEN_SLOT = (process.env.ARTICLE_PIPELINE_RESERVE_EVERGREEN_SLOT || 'true').toLowerCase() !== 'false';
 const AGGRESSIVE_COVERAGE = (process.env.KEIBA_ARTICLE_COVERAGE_MODE || 'aggressive').toLowerCase() === 'aggressive';
+const ARTICLE_SCOPE = (process.env.KEIBA_ARTICLE_SCOPE || '').trim().toLowerCase();
 const GEMINI_CIRCUIT_STATE_PATH = (process.env.GEMINI_CIRCUIT_STATE_PATH || '').trim();
 
 function recordExternalGeminiFailure(kind: GeminiFailureKind | undefined, reason: string): void {
@@ -118,7 +119,7 @@ async function runPipeline() {
   }
 
   // priority順にソートするための配列を作成
-  const sortedFiles = prioritizeOrderFiles(filesList.map(f => {
+  const loadedOrders = filesList.map(f => {
     try {
       const content = fs.readFileSync(path.join(ordersDir, f), 'utf-8');
       const order = JSON.parse(content);
@@ -126,7 +127,19 @@ async function runPipeline() {
     } catch {
       return { file: f, order: null, priority: 0 };
     }
-  }).sort((a, b) => b.priority - a.priority || a.file.localeCompare(b.file)), {
+  });
+
+  // 重賞以外の持ち越しは処理せず、消さずにそのまま残す（印を外せば次の回から再開できる）。
+  const heldOrders = loadedOrders.filter(item => !isOrderInArticleScope(item.order, ARTICLE_SCOPE));
+  if (heldOrders.length > 0) {
+    console.log(
+      `[Pipeline] 重賞以外の注文 ${heldOrders.length}件は処理せず残します（KEIBA_ARTICLE_SCOPE=${ARTICLE_SCOPE}）: `
+      + heldOrders.map(item => item.file).join(', ')
+    );
+  }
+  const heldFiles = new Set(heldOrders.map(item => item.file));
+
+  const sortedFiles = prioritizeOrderFiles(loadedOrders.filter(item => !heldFiles.has(item.file)).sort((a, b) => b.priority - a.priority || a.file.localeCompare(b.file)), {
     maxArticles: MAX_ARTICLES_PER_RUN,
     reserveRaceUpdateSlot: RESERVE_RACE_UPDATE_SLOT,
     reserveEvergreenSlot: RESERVE_EVERGREEN_SLOT,

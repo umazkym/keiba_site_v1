@@ -64,6 +64,7 @@ Constraints for parameter acquisition:
 - You MUST preserve one-run one-race topic limits unless the user explicitly changes the strategy.
 - You MUST check `posted_history.json`, existing Markdown, pending write orders, and topic history when changing planner behavior.
 - You MUST keep local reference data from `docs/content/reference_data_summary.md` as the primary maintainable source for evergreen planner inputs.
+- You MUST create new articles only for graded races while `KEIBA_ARTICLE_SCOPE` is `"grade_race"` in `.github/workflows/keiba-article-pipeline.yml` (user decision, 2026-12-20). Orders outside the scope stay in `data/write_orders` untouched and MUST NOT be deleted; rewrites of existing articles still run. Setting the variable to `""` restores course, jockey, beginner, and statistics articles.
 - You MUST NOT generate result-review framing for future races because it creates misleading content before the event is held.
 
 ### 5. Validate the pipeline surface

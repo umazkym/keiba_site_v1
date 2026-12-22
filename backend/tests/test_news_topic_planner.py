@@ -1645,6 +1645,38 @@ class NewsTopicPlannerTest(unittest.TestCase):
             ("course_venue", "course_venue", "東京競馬場 コース分析"),
         )
 
+    def test_grade_race_scope_drops_topics_without_a_race(self) -> None:
+        course_card = planner.SourceCard(
+            title="東京競馬場のコース紹介",
+            url="https://www.jra.go.jp/facilities/race/tokyo/course/",
+            content="東京競馬場の芝コースは左回りで、直線距離は525.9メートル。",
+            query="東京競馬場 コース 公式",
+            source_name="www.jra.go.jp",
+            source_type="official",
+            score=100,
+            fetched_at=planner.current_jst().isoformat(),
+            allowed_claims=["東京競馬場の芝コースの直線距離は525.9メートル。"],
+        )
+
+        def generic_topics(scope: str) -> list:
+            state = planner.WorkflowState(
+                run_id="scope",
+                fetched_at=planner.current_jst().isoformat(),
+                source_cards=[course_card],
+            )
+            with (
+                patch.dict(os.environ, {
+                    "KEIBA_ARTICLE_SCOPE": scope,
+                    "KEIBA_NEWS_REMOTE_SCHEDULE_ENABLED": "false",
+                }, clear=False),
+                patch.object(planner, "load_known_topic_keys", return_value=set()),
+            ):
+                planner.cluster_topics_node(state)
+            return [topic for topic in state.topic_candidates if not topic.race_name]
+
+        self.assertEqual([topic.article_type for topic in generic_topics("")], ["course_venue"])
+        self.assertEqual(generic_topics("grade_race"), [])
+
     def test_official_but_off_topic_analogy_is_rejected(self) -> None:
         athletics_card = planner.SourceCard(
             title="陸上競技の中距離選手",

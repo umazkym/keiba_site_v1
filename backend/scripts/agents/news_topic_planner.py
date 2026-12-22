@@ -2466,6 +2466,11 @@ def extract_jockey_from_text(text: str) -> str:
     return match.group(1) if match else ""
 
 
+def new_articles_limited_to_grade_races() -> bool:
+    """新しい記事を重賞だけにする印（KEIBA_ARTICLE_SCOPE=grade_race）が立っているか。"""
+    return os.environ.get("KEIBA_ARTICLE_SCOPE", "").strip().lower() == "grade_race"
+
+
 def classify_publishable_generic_topic(
     cards: List[SourceCard],
     search_intent: str,
@@ -2583,6 +2588,9 @@ def cluster_topics_node(state: WorkflowState) -> WorkflowState:
         if race_name:
             article_type = "race_update"
             theme_cluster = "race_update"
+        elif new_articles_limited_to_grade_races():
+            # コース・騎手・入門の話題からは新しい記事を作らない（利用者の決定 2026-12-20）。
+            continue
         else:
             generic_classification = classify_publishable_generic_topic(cards, search_intent)
             if generic_classification is None:

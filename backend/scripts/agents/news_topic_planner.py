@@ -3371,7 +3371,7 @@ def topic_bridge(candidate: TopicCandidate, internal_data: Dict[str, Any]) -> Di
             "交流重賞の条件差を主役にし、中央G1風の書き方へ寄せない",
         ),
         "result_review": (
-            f"{angle_label}を、展開・馬場・位置取り・事前評価との差に分けて振り返る",
+            f"{angle_label}を、展開・馬場・位置取りに分けて振り返る",
             "レース後の記事として書き、枠順発表前や追い切り確認のCTAへ戻さない",
         ),
         "training": (
@@ -3477,7 +3477,7 @@ def build_competing_structure(candidate: TopicCandidate) -> List[str]:
         "result_review": [
             "確定した結果とレース条件",
             "展開・位置取り・馬場の振り返り",
-            "事前評価と実戦のずれ",
+            "枠順・コース傾向と結果の照らし合わせ",
             "評価を上げたい内容と慎重に見る内容",
             "次走で条件が変わる馬の見方",
         ],
@@ -3601,6 +3601,11 @@ def build_write_orders_node(state: WorkflowState) -> WorkflowState:
         if update_stage == "post_race" and not result_confirmed:
             state.issues.append(f"確定結果不足のため結果更新を停止: {candidate.race_name}")
             continue
+
+        if update_stage == "post_race":
+            # 結果回顧では、レース前のAI偏差値・予想印と確定着順を並べない（2026-12-22 利用者の決定）。
+            # 書き手に渡す材料から外す。枠順確定の判定は上で済んでいる。
+            internal_data = {**internal_data, "predictions": [], "ai_analysis_text": ""}
 
         candidate.update_stage = update_stage
         if not candidate.schedule_milestone:

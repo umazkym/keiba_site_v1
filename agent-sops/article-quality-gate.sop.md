@@ -130,6 +130,7 @@ Search Consoleは既存記事の検索意図と改善優先度の判断にだけ
 - You MUST keep grade-race creation and same-season staged updates driven by the race calendar even when GSC has zero or missing data.
 - You MUST exclude grade-race articles from normal GSC rewrites from 21 days before through 3 days after the scheduled race and leave factual updates to `update_stage`.
 - As a narrow exception, the 16:45 JST pipeline MAY create at most one `grade_race_search_repair` order when the daily GSC monitor proves an 80% impression drop or a 30-position decline for one exact current-season representative URL. This repair is limited to D-21 through D0, or D+1 through D+3 only after confirmed `post_race` data, and MUST observe a separate 48-hour cooldown.
+- You MUST NOT show AI偏差値, 予想印, or 先行指標 in a `post_race` or `result_review` article, or place them next to confirmed finishing positions, because the owner decided on 2026-12-22 not to compare past predictions with results. A generic link to the race card is allowed.
 - You MUST NOT rewrite a prior-season grade-race article into the current-season version because current-season creation uses a new year-qualified URL.
 - You MUST require one exact published candidate slug and a 28-day cooldown before a GSC rewrite.
 - You MUST use GSC queries only to infer search intent. Raw queries and GSC metrics MUST NOT enter WriterEvidence or support factual claims because Search Console is not evidence for racing facts.

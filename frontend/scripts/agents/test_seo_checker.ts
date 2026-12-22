@@ -56,3 +56,23 @@ console.log(result);
 if (!result.passed) {
   process.exitCode = 1;
 }
+
+// 結果回顧には、レース前のAI偏差値・予想印を残さない
+const recapMarkdown = validMarkdown.replace(
+  'theme_cluster: "asset"',
+  'theme_cluster: "asset"\nupdate_stage: "post_race"\nresult_confirmed: true'
+);
+const hasRecapError = (markdown: string) =>
+  checkSEO(markdown).errors.some((error) => error.includes('結果回顧にレース前の評価'));
+const recapCases: Array<[string, string, boolean]> = [
+  ['AIの値がない回顧', recapMarkdown, false],
+  ['表の見出しにAI偏差値がある回顧', recapMarkdown.replace('| 単勝回収率 |', '| AI偏差値 |'), true],
+  ['印がある回顧', recapMarkdown.replace('| 1枠 |', '| ◎ 1枠 |'), true],
+  ['AI偏差値がある回顧でない記事', validMarkdown.replace('| 単勝回収率 |', '| AI偏差値 |'), false],
+];
+for (const [label, markdown, expected] of recapCases) {
+  if (hasRecapError(markdown) !== expected) {
+    console.error(`NG: ${label}`);
+    process.exitCode = 1;
+  }
+}

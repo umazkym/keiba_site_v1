@@ -257,6 +257,10 @@ function normalizeInternalHref(href: string): string | null {
   }
 }
 
+// 結果回顧では、レース前のAI偏差値・予想印と確定着順を並べない（2026-12-22 利用者の決定）。
+// 「出馬表とAI予想は（リンク）」という一般の案内文は対象にしない。
+const PRE_RACE_RATING_IN_RECAP_PATTERN = /AI\s*偏差値|偏差値\s*[0-9０-９]|予想印|AI印|先行指標|[◎▲]/;
+
 export function checkSEO(markdownText: string): SEOCheckResult {
   const errors: string[] = [];
   let parsed;
@@ -318,6 +322,17 @@ export function checkSEO(markdownText: string): SEOCheckResult {
   }
   if (updateStage === 'post_race' && data.result_confirmed !== true) {
     errors.push('確定結果未確認のためpost_raceへ進めません。');
+  }
+  if (updateStage === 'post_race' || racePhase === 'post_race' || searchIntent === 'result_review') {
+    const recapText = [data.title, data.og_title, data.description, data.og_description, content]
+      .map((value) => String(value || ''))
+      .join('\n');
+    const foundPreRaceRating = recapText.match(PRE_RACE_RATING_IN_RECAP_PATTERN);
+    if (foundPreRaceRating) {
+      errors.push(
+        `結果回顧にレース前の評価「${foundPreRaceRating[0]}」が残っています。AI偏差値・予想印・先行指標は、表の列と文ごと外してください。`
+      );
+    }
   }
   if (
     scheduledRaceDate &&

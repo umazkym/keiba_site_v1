@@ -1090,7 +1090,11 @@ class NewsTopicPlannerTest(unittest.TestCase):
                             {"着順": 1, "馬番": 1, "馬名": "確認馬1"},
                             {"着順": 2, "馬番": 2, "馬名": "確認馬2"},
                             {"着順": 3, "馬番": 3, "馬名": "確認馬3"},
-                        ]
+                        ],
+                        "predictions": [
+                            {"印": "◎", "馬名": "確認馬2", "馬番": 2, "AI偏差値": 67.5, "脚質": "先行"},
+                        ],
+                        "ai_analysis_text": "事前のAI分析の文",
                     },
                 ),
             ):
@@ -1111,6 +1115,13 @@ class NewsTopicPlannerTest(unittest.TestCase):
             self.assertTrue(order["reference_data"]["result_confirmed"])
             self.assertEqual(order["reference_data"]["race_phase"], "post_race")
             self.assertEqual(order["reference_data"]["entity_key"], "kitakyushu-kinen")
+            # 結果回顧の材料には、レース前のAI偏差値・予想印・分析文を渡さない
+            self.assertEqual(order["reference_data"]["predictions"], [])
+            self.assertEqual(order["reference_data"]["ai_analysis_text"], "")
+            self.assertEqual(len(order["reference_data"]["results"]), 3)
+            order_text = json.dumps(order, ensure_ascii=False)
+            for word in ("AI偏差値", "67.5", "◎", "AI予想", "事前のAI分析", "事前評価"):
+                self.assertNotIn(word, order_text)
         finally:
             if previous_now is None:
                 os.environ.pop("KEIBA_NEWS_NOW", None)

@@ -579,6 +579,8 @@ Plannerは `theme_cluster` を競馬固有の以下の型で出力する。
 
 重賞記事は検索意図ごとにURLを増やさず、共有レジストリ`frontend/content/reference/grade-race-entities.json`の`entity_key`と開催年を使い、`/articles/{entity-key}-{season_year}`で管理する。同一重賞・同一年度の更新段階は`field_building → race_week → draw_confirmed → final_48h → race_morning → post_race`の順とし、後退させない。`draw_confirmed`以降はDBの馬番・枠番、`post_race`は確定着順が存在する場合だけ進める。予定時刻だけでは段階を進めない。Publisherは`entity_type + entity_key + season_year`を一意キーとして同じMarkdownを更新し、`schedule_milestones`へ完了履歴を残す。
 
+結果回顧（`post_race`・`result_review`）には、AI偏差値・予想印・先行指標などレース前の評価を載せず、確定着順と並べない（2026-12-22の決定）。計画役は予測を書き手の材料から外し、`seo_checker.ts`は題名・説明文・本文に残っていれば公開を止める。一般の案内文（出馬表とAI予想へのリンク）は対象外とする。
+
 個別記事は自己canonicalを維持する。`/articles/grade-races/{entity-key}`は最新記事本文を複製せず、年度別記事を案内する重賞ハブとする。既存の複数URLは確定済みGSCクリック最大のURLを代表にし、同数なら表示回数を使う。代表と転送元は`frontend/content/reference/grade-race-canonical-overrides.json`へ記録し、一段の301で集約する。コース解説など検索意図が明確に異なる記事だけは別URLを維持する。
 
 `race_bridge_enabled`は表示実験に使わず常に`false`とする。Publisherは実験モードに関係なく次の全条件を検証し、`race_bridge_eligible=true`と適格性理由を保存する。

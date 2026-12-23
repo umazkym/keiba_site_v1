@@ -28,6 +28,9 @@ import {
 const API_BASE_URL = getApiBaseUrl();
 const BUILD_FETCH_TIMEOUT_MS = 8000;
 const RUNTIME_FETCH_TIMEOUT_MS = 20000;
+// 読み直すまでの待ち時間。バックエンドが入れ替わる間の要求は、次の要求を Cloud Run が
+// 起動の終わりまで待たせてくれるので、こちらで長く待つ必要はない。
+const RETRY_DELAY_MS = 500;
 
 function isNextProductionBuild(): boolean {
     return (
@@ -59,16 +62,18 @@ function getArticlePreviewRevalidate(date: string): number {
 //   バックグラウンドで新データが取得される。500エラーにはならない。
 // ▲▲▲▲▲【ISR導入ここまで】▲▲▲▲▲
 
-// ▼▼▼▼▼【コールドスタート対策】▼▼▼▼▼
-// Cloud Run (Scale to Zero) + Neon (Scale to Zero) の同時ウェイクアップで
-// 初回リクエストが10-20秒かかりタイムアウトする問題への対策。
-// 失敗時に一定時間待ってからリトライすることで、2回目にはウォームアップ完了済み。
-// ▲▲▲▲▲【コールドスタート対策ここまで】▲▲▲▲▲
+// ▼▼▼▼▼【バックエンドが入れ替わる間の失敗への対策】▼▼▼▼▼
+// バックエンド（Cloud Run）のインスタンスが終わった直後の要求は、すぐ 503 で返る。
+// その次の要求は、新しいインスタンスの起動（2〜4秒ほど）を Cloud Run が待たせてから 200 で返す。
+// そのため、本番では1回だけ読み直す。読み直さないとレースのページが 500 になる（2026-12-23）。
+// 返事が来ないまま時間切れになったときは、もう長く待たせているので読み直さない。
+// ビルド中は読み直さず、待ち時間も短くする（ページ数が多く、ビルド全体が長くなるため）。
+// ▲▲▲▲▲【バックエンドが入れ替わる間の失敗への対策ここまで】▲▲▲▲▲
 async function fetchWithRetry(
     url: string,
     options: RequestInit & { next?: { revalidate?: number } },
     retries?: number,
-    delayMs: number = 3000,
+    delayMs: number = RETRY_DELAY_MS,
     timeoutMs?: number,
 ): Promise<Response> {
     const isBuild = isNextProductionBuild();
@@ -85,7 +90,7 @@ async function fetchWithRetry(
                 ...options,
                 signal: options.signal ?? controller.signal,
             });
-            // 5xx エラーの場合はリトライ対象（コールドスタートでの一時的な失敗）
+            // 5xx エラーの場合はリトライ対象（バックエンドの入れ替わりでの一時的な失敗）
             if (res.status >= 500 && attempt < effectiveRetries) {
                 console.warn(`[fetchWithRetry] ${url} returned ${res.status}, retrying in ${delayMs}ms... (attempt ${attempt + 1}/${effectiveRetries + 1})`);
                 await new Promise(resolve => setTimeout(resolve, delayMs));
@@ -93,7 +98,8 @@ async function fetchWithRetry(
             }
             return res;
         } catch (error) {
-            if (attempt < effectiveRetries) {
+            const timedOut = controller.signal.aborted;
+            if (attempt < effectiveRetries && !timedOut) {
                 const reason = error instanceof Error ? error.name : 'UnknownError';
                 console.warn(`[fetchWithRetry] ${url} failed with ${reason}, retrying in ${delayMs}ms... (attempt ${attempt + 1}/${effectiveRetries + 1})`);
                 await new Promise(resolve => setTimeout(resolve, delayMs));

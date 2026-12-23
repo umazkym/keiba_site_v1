@@ -283,16 +283,12 @@ const nextConfig = {
 
 export default (phase) => {
   const isBuild = phase === 'phase-production-build';
+  // ビルド中かどうかは、ビルドの処理（と、その子の処理）の環境変数だけで伝える。
+  // 下で返す設定の env には入れない。env の値はビルドのときにコードへ書き込まれ、
+  // 本番でもずっと「ビルド中」になって、API の読み直し（lib/api.ts の fetchWithRetry）が効かなくなる。
   process.env.NEXT_PHASE = phase;
   if (isBuild) {
     process.env.IS_NEXT_PRODUCTION_BUILD = 'true';
   }
-  return {
-    ...nextConfig,
-    env: {
-      ...nextConfig.env,
-      NEXT_PHASE: phase,
-      IS_NEXT_PRODUCTION_BUILD: isBuild ? 'true' : 'false',
-    },
-  };
+  return nextConfig;
 };

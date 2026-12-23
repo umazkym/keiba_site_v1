@@ -31,6 +31,8 @@ ENV PYTHONGC=1
 
 # uvicorn起動:
 #   --workers 1       : 512MB制限下ではシングルワーカーが安全
-#   --limit-max-requests 1000 : メモリリーク防止のためワーカー自動再起動
+#   --limit-max-requests 10000 : メモリが増え続けたときの保険として、たまに起動し直す（1日2〜3回の見込み）
+#     起動し直す直前の1件は 503 になるため、小さくしない（1000 のときは1日23回起き、レースのページが 500 になった）。
+#     2026-12-23 に手元で1万2千回流した測定では、1千回から1万回までの増えは約30MB。本番の最大は約180MB/512MB。
 #   shell形式でCloud Runが注入する$PORTを展開する（既定値はローカル実行用）
-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1 --limit-max-requests 1000"]
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1 --limit-max-requests 10000"]

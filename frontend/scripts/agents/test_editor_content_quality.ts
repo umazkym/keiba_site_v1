@@ -1,4 +1,5 @@
-import { checkFixedValueHallucination, hasApprovedContentQuality, resolveReplacementOriginal } from './agent_editor';
+import { checkFixedValueHallucination, fitDescriptionToSeo, hasApprovedContentQuality, resolveReplacementOriginal, sanitizeGeneratedText } from './agent_editor';
+import { SEO_RULES } from './seo_checker';
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -59,3 +60,54 @@ assert(
   resolveReplacementOriginal(allowedLinkBody, '詳しくは[今日のAI予想・出馬表](/races/today)で確認する。') !== null,
   '許可されたリンクを含む original は完全一致で照合できる必要があります',
 );
+
+// 禁止語の置きかえで言葉が壊れないこと（「絶対値」→「条件が合えば値」のような壊れを防ぐ）
+const replacementCases: ReadonlyArray<readonly [string, string]> = [
+  ['スピードの絶対値が問われる。', 'スピードの水準が問われる。'],
+  ['スタミナの絶対量が必要だ。', 'スタミナの総量が必要だ。'],
+  ['勝利の絶対数が多い。', '勝利の数が多い。'],
+  ['持ち時計を絶対視しない。', '持ち時計を過信しない。'],
+  ['内枠が絶対有利とは限らない。', '内枠が有利とは限らない。'],
+  ['絶対に外せない特徴がある。', '外せない特徴がある。'],
+  ['絶対的な能力を持つ。', '高い能力を持つ。'],
+  ['絶対的なスタミナが要る。', '豊富なスタミナが要る。'],
+  ['絶対的な不利ではない。', 'はっきりした不利ではない。'],
+  ['絶望的な距離ロスになる。', '厳しい距離ロスになる。'],
+  ['壊滅的な回収率だった。', '大きく落ち込んだ回収率だった。'],
+  ['速い上がりを叩き出す馬が多い。', '速い上がりを記録する馬が多い。'],
+  ['好時計を叩き出した。', '好時計を記録した。'],
+  ['払戻は投資額とほぼ同じ。', '払戻は購入額とほぼ同じ。'],
+  ['どう買えば良いですか。', 'どう組み立てれば良いですか。'],
+  ['先行馬だけを買えば良いわけではない。', '先行馬だけを選べば良いわけではない。'],
+  ['圧倒的1番人気と目される。', '断然の1番人気と目される。'],
+  ['よくある疑問を解消します。', 'よくある疑問に答えます。'],
+  ['距離の不安を解消した。', '距離の不安をなくした。'],
+  ['不安が解消した。', '不安がなくなった。'],
+  ['出走取消しとなった。', '出走取消となった。'],
+  ['好走が期待できる。', '好走が見込める。'],
+  ['先手を取る可能性が非常に高い。', '先手を取る可能性が高い。'],
+  ['砂を被るリスクが極めて高い。', '砂を被るリスクが高い。'],
+  ['高い確率で先行する。', '高い割合で先行する。'],
+  ['上位に来ることは間違いない。', '上位に来る可能性が高い。'],
+  ['鉄板の軸ではない。', '有力な軸ではない。'],
+];
+for (const [source, expected] of replacementCases) {
+  const once = sanitizeGeneratedText(source);
+  assert(once === expected, `「${source}」は「${expected}」になる必要があります（実際: 「${once}」）`);
+  assert(sanitizeGeneratedText(once) === once, `「${source}」の置きかえは2回当てても同じである必要があります`);
+}
+
+// どの禁止語も、置きかえたあとに禁止語が残らず、もう一度当てても変わらないこと
+for (const banned of SEO_RULES.hard_banned_strings) {
+  const once = sanitizeGeneratedText(`このコースは${banned}と考える。`);
+  const left = SEO_RULES.hard_banned_strings.filter((word) => (word === '買うな' ? /買うな(?!ら)/.test(once) : once.includes(word)));
+  assert(left.length === 0, `「${banned}」の置きかえのあとに禁止語が残っています: ${left.join('、')}（「${once}」）`);
+  assert(sanitizeGeneratedText(once) === once, `「${banned}」の置きかえは2回当てても同じである必要があります（「${once}」→「${sanitizeGeneratedText(once)}」）`);
+}
+
+// 短い説明文に文を足すとき、「。。」にならないこと
+for (const short of ['阪神芝2000mの脚質別の勝率・複勝率データを比較する。', '阪神芝2000mの脚質別の勝率・複勝率データを比較する', '']) {
+  const fitted = fitDescriptionToSeo(short, { target_keyword: '阪神芝2000m 脚質' });
+  assert(!fitted.includes('。。') && !fitted.startsWith('。'), `説明文の句点が重なっています: ${fitted}`);
+  assert(fitted.startsWith(short.replace(/。$/, '')), `元の説明文が残っていません: ${fitted}`);
+}

@@ -1,5 +1,5 @@
 // 記事の一覧の絵（lib/article-thumbs.ts で決める）。
-//   コースの記事・重賞の記事 … 競馬場のコースの形（今回の芝／ダートだけ濃い）
+//   コースの記事・重賞の記事 … 夜の紺の面に、競馬場のコースの形（今回の芝／ダートだけ色を付ける）
 //   騎手の記事 … 名前
 //   どちらでもない記事 … 写真・記事ごとのアイキャッチ
 // コースの形（CourseGlyph）が server-only なので、この部品もサーバーコンポーネントからだけ使う。
@@ -16,13 +16,12 @@ type ArticleThumbProps = {
 
 export function ArticleThumb({ thumb, sizes, className = '' }: ArticleThumbProps) {
     if (thumb.kind === 'course') {
-        // 障害と、会場だけが分かる記事は、芝もダートも同じ濃さで描いて中立の面に置く
+        // 障害と、会場だけが分かる記事は、芝もダートも色を付ける
         const surface = thumb.courseType === '芝' || thumb.courseType === 'ダート' ? thumb.courseType : null;
-        const fill = surface === '芝' ? 'bg-turf-soft' : surface === 'ダート' ? 'bg-dirt-soft' : 'bg-slate-100';
         return (
-            <span className={`relative block overflow-hidden ${fill} ${className}`} aria-hidden="true">
+            <span className={`relative block overflow-hidden bg-night ${className}`} aria-hidden="true">
                 <span className="absolute inset-x-[12%] inset-y-[13%]">
-                    <CourseGlyph venue={thumb.venue} activeCourseType={surface} className="block h-full w-full" />
+                    <CourseGlyph venue={thumb.venue} activeCourseType={surface} night className="block h-full w-full" />
                 </span>
             </span>
         );
@@ -30,7 +29,7 @@ export function ArticleThumb({ thumb, sizes, className = '' }: ArticleThumbProps
     if (thumb.kind === 'jockey') {
         return (
             <span
-                className={`article-name-card overflow-hidden bg-[#DFE2F4] ${className}`}
+                className={`article-name-card overflow-hidden bg-slate-100 ${className}`}
                 style={{ '--n': Math.max(thumb.name.length, 3) } as CSSProperties}
                 aria-hidden="true"
             >

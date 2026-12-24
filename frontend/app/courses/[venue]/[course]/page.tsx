@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { Breadcrumb } from '@/components/Breadcrumb';
+import { PhraseText } from '@/components/PhraseText';
 import { BreadcrumbSchema, DatasetSchema } from '@/components/StructuredData';
 import { CourseDataDetailView } from '@/components/CourseDataDetailView';
 import { EntityArticleSection } from '@/components/EntityArticleSection';
 import { getCourseDataDetail } from '@/lib/api';
+import { splitJaPhrases } from '@/lib/jp-phrase';
 import { getArticlesByCourseEntity } from '@/lib/articles';
 import { getCourseProfile } from '@/lib/growth-content';
 import { getCourseArticleArchiveGroup } from '@/lib/article-archives';
@@ -100,18 +102,18 @@ export default async function CoursePage({ params }: Props) {
                 ]}
             />
             <Breadcrumb />
-            <article className="mx-auto max-w-4xl px-0 pb-2 pt-1.5 sm:px-4 sm:pb-14 sm:pt-4">
-                <header className="border-b border-slate-200 pb-5">
+            <article className="page-col pb-2 pt-2 sm:pb-12 sm:pt-4">
+                <header className="border-b border-slate-200 pb-4">
                     <p className="text-xs font-bold text-slate-500">コースデータ</p>
-                    <h1 className="mt-1 text-2xl font-bold text-slate-950 sm:text-4xl">{profile.title}</h1>
-                    <p className="mt-3 text-sm leading-7 text-slate-600">{profile.lead}</p>
+                    <h1 className="mt-1 break-keep text-2xl font-bold text-slate-950 sm:text-[32px] sm:leading-tight"><PhraseText phrases={splitJaPhrases(profile.title)} /></h1>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{profile.lead}</p>
                     {/* 「DB集計が利用できない場合の…」の注記はやめた（2026-09-26） */}
                 </header>
-                <section className="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <section className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white">
                     {profile.stats.map((stat) => (
-                        <div key={stat.label} className="border-b border-slate-100 px-4 py-3 last:border-b-0">
+                        <div key={stat.label} className="border-b border-slate-100 px-3 py-3 last:border-b-0 sm:px-6">
                             <h2 className="font-bold text-slate-900">{stat.label}：{stat.value}</h2>
-                            <p className="mt-1 text-sm leading-7 text-slate-600">{stat.note}</p>
+                            <p className="mt-1 text-sm leading-relaxed text-slate-600">{stat.note}</p>
                         </div>
                     ))}
                 </section>
@@ -119,7 +121,7 @@ export default async function CoursePage({ params }: Props) {
                     <h2 className="text-xl font-bold text-slate-950">確認項目</h2>
                     <ol className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
                         {profile.checkpoints.map((checkpoint, index) => (
-                            <li key={checkpoint} className="px-4 py-3 text-sm leading-7 text-slate-600">
+                            <li key={checkpoint} className="px-3 py-3 text-sm leading-relaxed sm:px-6 text-slate-600">
                                 <strong className="text-slate-900">{index + 1}. </strong>{checkpoint}
                             </li>
                         ))}
@@ -131,7 +133,7 @@ export default async function CoursePage({ params }: Props) {
                     archiveHref={courseArticles.length > 0 ? `/articles/courses/${profile.venue}/${profile.course}` : undefined}
                     archiveLabel="記事アーカイブ"
                 />
-                <Link prefetch={false} href="/races/today" className="mt-6 inline-flex min-h-10 items-center rounded-xl bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-primary">
+                <Link prefetch={false} href="/races/today" className="ui-btn ui-btn--primary mt-6 w-full sm:w-auto">
                     今日のレースを確認
                 </Link>
             </article>

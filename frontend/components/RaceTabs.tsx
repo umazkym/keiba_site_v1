@@ -79,7 +79,7 @@ const PremiumDetailPlaceholder = memo(({ showAd }: { showAd: boolean }) => (
         {showAd && (
             <div className="mb-2 min-h-[180px] rounded-xl border border-slate-200 bg-slate-50" aria-hidden="true" />
         )}
-        <div className="mb-2 grid gap-2 xl:grid-cols-2 xl:items-stretch" aria-hidden="true">
+        <div className="grid gap-2 sm:gap-3 xl:grid-cols-2 xl:items-stretch" aria-hidden="true">
             {[0, 1].map((index) => (
                 <div key={index} className="race-panel min-h-[250px] p-2 sm:p-3">
                     <div className="flex items-center p-2 sm:p-3">
@@ -119,7 +119,7 @@ const isIntentionalRewardedDisableReason = (reason: string | null) => {
     return reason === 'rewarded_temporarily_disabled' || reason === 'rewarded_fullscreen_disabled';
 };
 
-const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, raceLinks, venueActivationKey = 0, engagedAdSlot, isRaceUnlocked, isReady, isLoading, isSupported, unavailableReason, showAd, unlock }: { venue: VenueRaces, raceType: 'jra' | 'nar', relatedArticles?: ReactNode, initialRaceNumber?: number | null, raceLinks?: RaceSelectorLink[], venueActivationKey?: number, engagedAdSlot?: string, isRaceUnlocked: (raceId: string) => boolean, isReady: boolean, isLoading: boolean, isSupported: boolean, unavailableReason: string | null, showAd: (context?: RewardedAdContext | string) => boolean, unlock: (raceId?: string) => void }) => {
+const VenuePanel = memo(({ venue, raceType, relatedArticles, courseMap, initialRaceNumber, raceLinks, venueActivationKey = 0, engagedAdSlot, isRaceUnlocked, isReady, isLoading, isSupported, unavailableReason, showAd, unlock }: { venue: VenueRaces, raceType: 'jra' | 'nar', relatedArticles?: ReactNode, courseMap?: ReactNode, initialRaceNumber?: number | null, raceLinks?: RaceSelectorLink[], venueActivationKey?: number, engagedAdSlot?: string, isRaceUnlocked: (raceId: string) => boolean, isReady: boolean, isLoading: boolean, isSupported: boolean, unavailableReason: string | null, showAd: (context?: RewardedAdContext | string) => boolean, unlock: (raceId?: string) => void }) => {
     const params = useParams();
     const currentDate = params.date as string;
     const gateViewKeysRef = useRef<Set<string>>(new Set());
@@ -135,6 +135,7 @@ const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, 
 
     const [activeRaceIndex, setActiveRaceIndex] = useState(initialIndex);
     const activeRace = venue.races[activeRaceIndex];
+    const visibleCourseMap = activeRace && activeRace.race_number === initialRaceNumber ? courseMap : null;
     const isActiveRaceUnlocked = activeRace ? isRaceUnlocked(activeRace.id) : false;
     const rewardAdStatus = isLoading ? 'loading' : isSupported ? 'ready' : 'unavailable';
     const canUseRewardedAd = isSupported && isReady && !isLoading;
@@ -401,16 +402,16 @@ const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, 
                     className="race-sticky-selector sticky z-30 my-2 flex max-h-[88px] flex-col overflow-hidden rounded-xl bg-white ring-1 ring-inset ring-slate-200 lg:h-14 lg:flex-row lg:items-center lg:gap-3 lg:px-2"
                     aria-label="選択中のレースと1Rから12Rの切替"
                 >
-                    <div className="race-selector-summary flex h-9 shrink-0 items-center gap-2 px-2 lg:h-full lg:w-[250px] lg:border-r lg:border-slate-200 lg:pr-3">
-                        <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-navy px-1.5 text-[12px] font-bold text-white">
+                    <div className="race-selector-summary flex h-8 shrink-0 items-center gap-2 px-2 lg:h-full lg:w-[250px] lg:border-r lg:border-slate-200 lg:pr-3">
+                        <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-navy px-2 text-[12px] font-bold text-white">
                             {venue.venue_name}
                             <span className="font-num text-[14px]">{activeRace.race_number}R</span>
                         </span>
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-slate-900">{activeRace.race_name}</span>
+                        <span className="min-w-0 flex-1 truncate text-[14px] font-bold text-slate-900">{activeRace.race_name}</span>
                         <Link
                             href={`/races/${currentDate}`}
                             prefetch={false}
-                            className="-mr-1 inline-flex h-9 shrink-0 items-center px-2 text-[12px] font-bold text-brand-700 hover:text-navy lg:hidden"
+                            className="-mr-1 inline-flex h-8 shrink-0 items-center px-2 text-[12px] font-bold text-brand-700 hover:text-navy lg:hidden"
                         >
                             全レース
                         </Link>
@@ -427,14 +428,14 @@ const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, 
             {activeRace && (
                 <div
                     id={`race-${activeRace.id}`}
-                    className="race-detail-layout mt-1.5 sm:mt-2"
+                    className="race-detail-layout mt-1 sm:mt-2"
                     data-active-race-summary="true"
                     data-venue-name={venue.venue_name}
                     data-race-number={activeRace.race_number}
                     data-race-name={activeRace.race_name}
                     data-course-label={`${activeRace.course_type} ${activeRace.distance}m`}
                 >
-                    <div className="grid gap-1.5 sm:gap-3">
+                    <div className="grid gap-3">
                         {/* 地方だけ：予想表の上に楽天競馬の1行（2026-10-18・利用者の選択。中央では何も出さない） */}
                         <AffiliateSlot
                             context="race_top_nar"
@@ -459,27 +460,27 @@ const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, 
                             variant="compact"
                         />
 
-                        {/* スマホは中の塊どうしの間も、外の並びと同じ 10px にする（PC は各部品の下の余白のまま） */}
-                        <div id="race-detail-data-section" className="flex flex-col gap-2.5 sm:block">
+                        {/* 中の塊どうしの間も、外の並びと同じ 12px にする（2026-12-24 から PC も gap で決める） */}
+                        <div id="race-detail-data-section" className="flex flex-col gap-3">
                         {/* プレミアム・ロック切り替え部分 */}
                         {(activeRace && isPremiumDetailVisible) ? (
                             isWaitingForRewardDecision ? (
                                 <PremiumDetailPlaceholder showAd={Boolean(shouldShowAd)} />
                             ) : (
                                 <>
-                                <div id="race-matchup-section" className="sm:mb-1.5">
+                                <div id="race-matchup-section">
                                     <StableMatchupTable race={activeRace} />
                                 </div>
 
-                                <div className="grid gap-2.5 sm:mb-2 sm:gap-2 md:gap-3 xl:grid-cols-2">
-                                    <section className="race-analysis-panel race-panel flex flex-col px-3.5 pb-3 pt-2.5 md:px-5 md:pb-4 md:pt-4">
+                                <div className="grid gap-3 xl:grid-cols-2">
+                                    <section className="race-analysis-panel race-panel flex flex-col px-3 pb-3 pt-2 md:px-6 md:pb-4 md:pt-4">
                                         <h2 id="race-detail-heading" className="race-section-heading race-section-heading--flush">展開予測</h2>
                                         {/* 「琥珀の輪はAI上位3頭」の説明は置かない（2026-09-26 利用者の指定） */}
                                         <p className="race-section-lead">1コーナーの位置取り予測。</p>
                                         <StartPositionChart predictions={activeRace.predictions} />
                                     </section>
 
-                                    <section className="race-analysis-panel race-panel flex flex-col px-3.5 pb-3 pt-2.5 md:px-5 md:pb-4 md:pt-4">
+                                    <section className="race-analysis-panel race-panel flex flex-col px-3 pb-3 pt-2 md:px-6 md:pb-4 md:pt-4">
                                         <h2 id="race-frame-heading" className="race-section-heading race-section-heading--flush">馬番の傾向</h2>
                                         <div className="h-[128px] md:h-[220px]">
                                             <HorseNumberAdvantageChart
@@ -495,7 +496,7 @@ const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, 
                                 </>
                             )
                         ) : shouldShowRewardGate ? (
-                            <div className="relative overflow-hidden rounded-xl sm:mb-2" style={{ minHeight: '320px' }}>
+                            <div className="relative overflow-hidden rounded-xl" style={{ minHeight: '320px' }}>
                                 {/* 背景: ぼかした実データ */}
                                 <div className="select-none pointer-events-none" aria-hidden="true">
                                     <div className="blur-[6px] opacity-60">
@@ -519,12 +520,12 @@ const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, 
                                 {/* オーバーレイ: 4つの分析データプレビュー + 解除ボタン */}
                                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 px-4">
                                     <div className="text-center max-w-sm w-full">
-                                        <p className="mb-3 text-[15px] font-bold text-slate-900">このレースの詳細分析を表示</p>
+                                        <p className="mb-3 text-[14px] font-bold text-slate-900">このレースの詳細分析を表示</p>
                                         <div className="mb-4 grid grid-cols-2 gap-2 text-left">
                                             {REWARD_PREVIEW_ITEMS.map((item) => (
-                                                <div key={item.title} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2">
-                                                    <LineIcon name={item.icon} size={18} className="block shrink-0 text-brand-700" />
-                                                    <p className="min-w-0 text-[13px] font-bold leading-tight text-slate-900">{item.title}</p>
+                                                <div key={item.title} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-2">
+                                                    <LineIcon name={item.icon} size={20} className="block shrink-0 text-brand-700" />
+                                                    <p className="min-w-0 text-[14px] font-bold leading-snug text-slate-900">{item.title}</p>
                                                 </div>
                                             ))}
                                         </div>
@@ -549,6 +550,8 @@ const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, 
 
                         </div>
 
+                        {/* コース図は、開いたレースのときだけ出す（ページの中で切り替えた先は距離が違うことがある）。PC は右の列に置く */}
+                        {visibleCourseMap && <div className="lg:hidden">{visibleCourseMap}</div>}
 
                         {engagedAdSlot && (
                             <RaceEngagedAd slot={engagedAdSlot} pageKey={currentDate} />
@@ -562,27 +565,27 @@ const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, 
                             if (!nextLink && !nextRace) return null;
                             const inner = (
                                 <>
-                                    <span className="inline-flex h-10 w-10 shrink-0 items-baseline justify-center rounded-[10px] bg-navy pt-2 font-num text-[21px] font-bold leading-none text-white" aria-hidden="true">
+                                    <span className="inline-flex h-10 w-10 shrink-0 items-baseline justify-center rounded-lg bg-navy pt-2 font-num text-[20px] font-bold leading-none text-white" aria-hidden="true">
                                         {activeRace.race_number + 1}<span className="ml-px text-[12px]">R</span>
                                     </span>
-                                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                                    <span className="flex min-w-0 flex-1 flex-col gap-1">
                                         <span className="text-[12px] font-bold text-slate-500">次のレース</span>
-                                        <span className="truncate text-[15px] font-bold text-slate-900">
+                                        <span className="truncate text-[14px] font-bold text-slate-900">
                                             {nextRace ? nextRace.race_name : `${venue.venue_name}${activeRace.race_number + 1}Rの分析を見る`}
                                         </span>
                                         {nextTopHorse && nextTopHorse.deviation_score != null && (
-                                            <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-slate-700">
+                                            <span className="flex min-w-0 items-center gap-2 text-[14px] text-slate-700">
                                                 AI 1位
                                                 <HorseNumber number={nextTopHorse.horse_number} waku={resolveWaku(nextTopHorse, nextRace.predictions.length)} size={20} />
                                                 <span className="min-w-0 break-words">{nextTopHorse.horse_name}</span>
-                                                <b className="font-num text-[15px] text-ai-deep">{nextTopHorse.deviation_score.toFixed(1)}</b>
+                                                <b className="font-num text-[14px] text-brand-600">{nextTopHorse.deviation_score.toFixed(1)}</b>
                                             </span>
                                         )}
                                     </span>
                                     <LineIcon name="chevR" size={20} className="block shrink-0 text-slate-500" />
                                 </>
                             );
-                            const cardClass = 'flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left transition-colors duration-150 hover:border-brand-300 sm:my-2 md:p-4';
+                            const cardClass = 'flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-left transition-colors duration-150 hover:border-brand-300 sm:my-2 md:p-4';
                             if (nextRace) {
                                 return (
                                     <button type="button" onClick={() => handleRaceSelect(activeRaceIndex + 1, 'analysis_next_button')} className={cardClass}>
@@ -617,8 +620,11 @@ const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, 
                         </div>
                     </div>
 
-                    <aside className="side-panel hidden lg:block">
-                        <RacePageJumpNav />
+                    <aside className="hidden flex-col gap-3 lg:flex lg:self-stretch">
+                        {visibleCourseMap}
+                        <div className="side-panel">
+                            <RacePageJumpNav />
+                        </div>
                     </aside>
                 </div>
             )}
@@ -628,7 +634,7 @@ const VenuePanel = memo(({ venue, raceType, relatedArticles, initialRaceNumber, 
 
 VenuePanel.displayName = 'VenuePanel';
 
-export const RaceTabs = ({ data, relatedArticles, initialVenueName, initialRaceNumber, initialRaceLinks, engagedAdSlot }: { data: RaceDayPrediction, relatedArticles?: ReactNode, initialVenueName?: string | null, initialRaceNumber?: number | null, initialRaceLinks?: RaceSelectorLink[], engagedAdSlot?: string }) => {
+export const RaceTabs = ({ data, relatedArticles, courseMap, initialVenueName, initialRaceNumber, initialRaceLinks, engagedAdSlot }: { data: RaceDayPrediction, relatedArticles?: ReactNode, courseMap?: ReactNode, initialVenueName?: string | null, initialRaceNumber?: number | null, initialRaceLinks?: RaceSelectorLink[], engagedAdSlot?: string }) => {
     // 開催日のタブ（中央／地方・会場の切り替え）は開催日ボード（/races/[date]）が持つ。
     // ここはレース詳細として、選ばれた会場の1会場だけを描く。
     const jra = data?.jra ?? [];
@@ -650,6 +656,7 @@ export const RaceTabs = ({ data, relatedArticles, initialVenueName, initialRaceN
                 venue={venue}
                 raceType={raceType}
                 relatedArticles={relatedArticles}
+                courseMap={initialVenueName === venue.venue_name ? courseMap : undefined}
                 initialRaceNumber={initialVenueName === venue.venue_name ? initialRaceNumber : null}
                 raceLinks={initialVenueName === venue.venue_name ? initialRaceLinks : undefined}
                 engagedAdSlot={engagedAdSlot}

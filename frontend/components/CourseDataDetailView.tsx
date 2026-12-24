@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { DataEntityTracker } from '@/components/DataEntityTracker';
 import { DataSegmentTabs, type DataSegmentTab } from '@/components/DataSegmentTabs';
-import { CourseGlyph } from '@/components/CourseGlyph';
+import { CourseMap } from '@/components/CourseMap';
 import { LineIcon } from '@/components/LineIcon';
 import { SectionHeader } from '@/components/SectionHeader';
 import { getWakuClasses } from '@/lib/waku';
@@ -52,30 +52,30 @@ function WakuPlaceRateBars({ items }: { items: SegmentStat[] }) {
     const max = Math.max(...waku.map((item) => item.place_rate));
     if (!(max > 0)) return null;
     return (
-        <section className="rounded-[14px] border border-slate-200 bg-white px-4 py-3.5 sm:p-5" aria-labelledby="course-waku-bars-heading">
+        <section className="rounded-xl border border-slate-200 bg-white p-3 sm:p-6" aria-labelledby="course-waku-bars-heading">
             <SectionHeader id="course-waku-bars-heading" title="枠番別の3着以内率" />
-            <div className="mt-2 flex h-[150px] items-end gap-1.5 sm:h-[200px] sm:gap-3">
+            <div className="mt-2 flex h-[150px] items-end gap-2 sm:h-[200px] sm:gap-3">
                 {waku.map((item) => {
                     const isBest = item.place_rate === max;
                     const height = Math.max(5, Math.round((item.place_rate / max) * 72));
                     const wakuClass = getWakuClasses(Number(item.key));
                     return (
-                        <div key={item.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
+                        <div key={item.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
                             <div className="flex w-full max-w-[44px] flex-1 flex-col items-center justify-end gap-1">
-                                <span className={`font-num text-[13.5px] font-semibold tabular-nums sm:text-[15px] ${isBest ? 'text-brand-700' : 'text-slate-700'}`}>
+                                <span className={`font-num text-[14px] font-semibold tabular-nums ${isBest ? 'text-brand-700' : 'text-slate-700'}`}>
                                     {item.place_rate.toFixed(1)}
                                 </span>
                                 <div
-                                    className={`w-full rounded-t-[6px] ${isBest ? 'bg-brand-600' : 'bg-brand-200'}`}
+                                    className={`w-full rounded-t-md ${isBest ? 'bg-brand-600' : 'bg-brand-200'}`}
                                     style={{ height: `${height}%` }}
                                     aria-hidden="true"
                                 />
                             </div>
-                            <span className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] border-[1.5px] font-num text-[13px] font-bold ${wakuClass}`}>
+                            <span className={`inline-flex h-6 w-6 items-center justify-center rounded-md border-[1.5px] font-num text-[14px] font-bold ${wakuClass}`}>
                                 {item.key}
                             </span>
                             {/* 説明文の代わりに単位を付けて「頭数」と分かるようにする */}
-                            <span className="whitespace-nowrap font-num text-[11.5px] font-semibold text-slate-500">{item.sample_size}頭</span>
+                            <span className="whitespace-nowrap font-num text-[12px] font-semibold text-slate-500">{item.sample_size}頭</span>
                         </div>
                     );
                 })}
@@ -95,40 +95,40 @@ function PayoutStatsTable({ stats, inTabs = false }: { stats: PayoutStat[]; inTa
         <section
             aria-labelledby="course-payout-heading"
             className={inTabs
-                ? 'sm:overflow-hidden sm:rounded-[14px] sm:border sm:border-slate-200 sm:bg-white'
-                : 'overflow-hidden rounded-[14px] border border-slate-200 bg-white'}
+                ? 'sm:overflow-hidden sm:rounded-xl sm:border sm:border-slate-200 sm:bg-white'
+                : 'overflow-hidden rounded-xl border border-slate-200 bg-white'}
         >
             <SectionHeader
                 id="course-payout-heading"
                 title="配当・払戻の分布"
-                className={inTabs ? 'sr-only sm:not-sr-only sm:mx-5 sm:pt-4' : 'mx-4 pt-3.5 sm:mx-5 sm:pt-4'}
+                className={inTabs ? 'sr-only sm:not-sr-only sm:mx-6 sm:pt-4' : 'mx-4 pt-3 sm:mx-6 sm:pt-4'}
             />
-            <div className={`overflow-x-auto ${inTabs ? 'sm:mt-3' : 'mt-2.5 sm:mt-3'}`}>
+            <div className={`overflow-x-auto ${inTabs ? 'sm:mt-3' : 'mt-2 sm:mt-3'}`}>
                 <table className="w-full text-[14px] sm:min-w-[460px]">
-                    <thead className="bg-slate-50 text-[12.5px] text-slate-500">
+                    <thead className="bg-slate-50 text-[12px] text-slate-500">
                         <tr>
-                            <th className="px-4 py-2.5 text-left font-bold">券種</th>
-                            <th className="hidden px-3 py-2.5 text-right font-bold sm:table-cell">対象</th>
-                            <th className="px-2 py-2.5 text-right font-bold sm:px-3">平均払戻</th>
-                            <th className="py-2.5 pl-2 pr-4 text-right font-bold sm:px-4">最高払戻</th>
+                            <th className="px-3 py-2 text-left font-bold sm:px-6">券種</th>
+                            <th className="hidden px-3 py-2 text-right font-bold sm:table-cell">対象</th>
+                            <th className="px-2 py-2 text-right font-bold sm:px-3">平均払戻</th>
+                            <th className="py-2 pl-2 pr-3 text-right font-bold sm:pr-6">最高払戻</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
                         {sorted.map((item) => (
                             <tr key={item.bet_type}>
-                                <th className="whitespace-nowrap px-4 py-2 text-left font-bold text-slate-900 sm:py-3">
+                                <th className="whitespace-nowrap px-3 py-2 text-left font-bold sm:px-6 text-slate-900 sm:py-3">
                                     {BET_TYPE_LABELS[item.bet_type] ?? item.bet_type}
-                                    <span className="ml-1.5 font-num text-[12px] font-semibold text-slate-500 sm:hidden">
+                                    <span className="ml-2 font-num text-[12px] font-semibold text-slate-500 sm:hidden">
                                         {item.sample_size.toLocaleString('ja-JP')}件
                                     </span>
                                 </th>
-                                <td className="hidden px-3 py-3 text-right font-num text-[15px] tabular-nums text-slate-600 sm:table-cell">
+                                <td className="hidden px-3 py-3 text-right font-num text-[14px] tabular-nums text-slate-600 sm:table-cell">
                                     {item.sample_size.toLocaleString('ja-JP')}
                                 </td>
-                                <td className="whitespace-nowrap px-2 py-2 text-right font-num text-[15.5px] font-semibold tabular-nums text-slate-900 sm:px-3 sm:py-3">
+                                <td className="whitespace-nowrap px-2 py-2 text-right font-num text-[16px] font-semibold tabular-nums text-slate-900 sm:px-3 sm:py-3">
                                     {item.average_payout.toLocaleString('ja-JP')}<span className="font-sans text-[12px]">円</span>
                                 </td>
-                                <td className="whitespace-nowrap py-2 pl-2 pr-4 text-right font-num text-[15.5px] font-semibold tabular-nums text-ai-deep sm:px-4 sm:py-3">
+                                <td className="whitespace-nowrap py-2 pl-2 pr-3 text-right font-num text-[16px] font-semibold tabular-nums text-brand-600 sm:pr-6 sm:py-3">
                                     {item.max_payout.toLocaleString('ja-JP')}<span className="font-sans text-[12px]">円</span>
                                 </td>
                             </tr>
@@ -171,10 +171,6 @@ function buildCourseTiles(detail: CourseDataDetail): StatTileItem[] {
 
 export function CourseDataDetailView({ detail, relatedArticleHref }: { detail: CourseDataDetail; relatedArticleHref: string | null }) {
     const entity = detail.entity;
-    // 見本の見出し「中山 芝2200m」（場名とコースの間を空ける）
-    const displayName = entity.name.startsWith(detail.venue_name)
-        ? `${detail.venue_name} ${entity.name.slice(detail.venue_name.length)}`
-        : entity.name;
 
     const segmentSpecs = [
         { key: 'waku', label: '枠番', title: '枠番別', firstLabel: '枠', items: sortByNumberKey(detail.segments.waku ?? []), labelKind: 'frame' as const },
@@ -209,42 +205,38 @@ export function CourseDataDetailView({ detail, relatedArticleHref }: { detail: C
     ].filter((spec) => spec.items.length > 0);
 
     return (
-        <article className="mx-auto flex max-w-6xl flex-col gap-3 pb-2 pt-1.5 sm:block sm:px-5 sm:pb-14 sm:pt-3">
+        <article className="page-col flex flex-col gap-3 pb-2 pt-2 sm:block sm:pb-12 sm:pt-3">
             <DataEntityTracker
                 entityType="course"
                 entityId={entity.id}
                 sampleSize={entity.sample_size}
                 indexable={entity.indexable}
             />
-            <header className="flex items-center gap-4 sm:items-end sm:justify-between sm:gap-5">
-                <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-5">
-                    <CourseGlyph
-                        venue={detail.venue_name}
-                        width={150}
-                        activeCourseType={detail.course_type}
-                        className="block h-auto w-[96px] shrink-0 sm:w-[150px]"
-                        title={`${detail.venue_name}競馬場のコース図`}
-                    />
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <p className="text-[13px] font-bold text-slate-500">{detail.venue_name}競馬場</p>
-                        {/* 見本どおり「中山 芝2200m」を大きく、検索の語句（枠順・脚質・騎手）は h1 の2行目に小さく残す */}
-                        <h1 className="font-display font-bold leading-tight text-slate-900 [overflow-wrap:anywhere]">
-                            <span className="block text-[26px] sm:text-[32px]">{displayName}</span>
-                            <span className="mt-0.5 block text-[15px] font-bold text-slate-600 sm:text-[18px]">枠順・脚質・騎手の傾向</span>
-                        </h1>
-                        <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[12.5px] text-slate-500 sm:text-[13px]">
+            {/* 最初の画面＝コース図と数字。スマホは左右いっぱい、PC は左に見出しと数字・右に図 */}
+            <header>
+                <CourseMap
+                    venue={detail.venue_name}
+                    courseType={detail.course_type}
+                    distance={detail.distance}
+                    headingAs="h1"
+                    headingNote="枠順・脚質・騎手の傾向"
+                    layout="split"
+                    keepWithoutMap
+                    className="-mx-4 px-4 py-4 sm:mx-0 sm:rounded-xl sm:p-6"
+                    subline={(
+                        <p className="flex flex-wrap gap-x-3 gap-y-1">
                             <span className="whitespace-nowrap">集計期間 {detail.analysis_start_date ?? '—'}〜{detail.analysis_end_date ?? '—'}</span>
                             <span className="whitespace-nowrap">対象 <span className="font-num font-semibold">{entity.sample_size.toLocaleString('ja-JP')}</span>頭</span>
                         </p>
-                    </div>
-                </div>
+                    )}
+                />
             </header>
             {/* ページの導入文（検索・審査のため1文だけ残す） */}
-            <p className="max-w-3xl text-[14px] leading-[1.75] text-slate-700 sm:mt-3 sm:text-[15px]">
+            <p className="max-w-3xl text-[14px] leading-relaxed text-slate-700 sm:mt-3 sm:text-[16px]">
                 {entity.name}の枠番・馬番・位置取り・人気・騎手別の成績です。
             </p>
 
-            <div className="sm:mt-5">
+            <div className="sm:mt-6">
                 <StatTiles items={buildCourseTiles(detail)} label={`${entity.name}の集計`} />
             </div>
 
@@ -289,17 +281,17 @@ export function CourseDataDetailView({ detail, relatedArticleHref }: { detail: C
                 />
             )}
 
-            <RecentRunsTable className="sm:mt-6" title="このコースの最近の勝ち馬" runs={detail.recent_races} showHorse showOdds />
+            <RecentRunsTable className="sm:mt-6" title="このコースの最近の勝ち馬" runs={detail.recent_races} showHorse showOdds sameCourse />
 
             {/* 見本：副ボタン1つを幅いっぱいに。見出しの前の線は付けない（PC は今までの線と間隔） */}
-            <section className="flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:flex-wrap sm:border-t sm:border-slate-200 sm:pt-5">
+            <section className="flex flex-col gap-2 sm:mt-6 sm:flex-row sm:flex-wrap sm:border-t sm:border-slate-200 sm:pt-6">
                 <Link prefetch={false} href="/races/today" className="ui-btn ui-btn--secondary w-full sm:w-auto">
                     今日のレースを確認する
-                    <LineIcon name="arrowR" size={18} className="block" />
+                    <LineIcon name="arrowR" size={16} className="block" />
                 </Link>
                 {relatedArticleHref && (
-                    <Link prefetch={false} href={relatedArticleHref} className="ui-btn ui-btn--secondary w-full gap-1.5 sm:w-auto">
-                        <LineIcon name="book" size={18} className="block" />
+                    <Link prefetch={false} href={relatedArticleHref} className="ui-btn ui-btn--secondary w-full gap-2 sm:w-auto">
+                        <LineIcon name="book" size={20} className="block" />
                         関連記事を読む
                     </Link>
                 )}

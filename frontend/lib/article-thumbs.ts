@@ -6,7 +6,7 @@
 //   3. どちらも読めない記事（入門・海外・ばんえいなど）だけ → 写真
 import { getArticleCourse } from '@/lib/article-course';
 import { pickArticlePhotos, type ArticlePhoto, type ArticleThumb } from '@/lib/article-visual';
-import { COURSE_SHAPES } from '@/lib/course-shapes';
+import { COURSE_GLYPHS } from '@/lib/course-maps';
 
 type ThumbSource = {
     slug: string;
@@ -34,7 +34,7 @@ function readJockeyName(article: ThumbSource): string | null {
 
 function pickArticleCard(article: ThumbSource): ArticleThumb | null {
     const course = getArticleCourse(article.slug);
-    const drawable = course && COURSE_SHAPES[course.venue] ? course : null;
+    const drawable = course && COURSE_GLYPHS[course.venue] ? course : null;
     // コースで始まる題名はコースの記事（騎手の名前が後ろに出ていても、コースの札にする）
     const jockey = drawable && STARTS_WITH_COURSE.test(article.title) ? null : readJockeyName(article);
     if (jockey) return { kind: 'jockey', name: jockey };

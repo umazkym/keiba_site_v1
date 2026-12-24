@@ -23,8 +23,8 @@ export const metadata: Metadata = {
   },
 };
 
-const SECTION_CLASS = "mt-4 rounded-[14px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:mt-5 sm:p-6";
-const HEADING_CLASS = "font-display text-[18px] font-bold leading-snug text-slate-900 sm:text-[21px]";
+const SECTION_CLASS = "mt-4 rounded-xl bg-white p-3 ring-1 ring-inset ring-slate-200 sm:mt-6 sm:p-6";
+const HEADING_CLASS = "font-display text-[18px] font-bold leading-snug text-slate-900 sm:text-[20px]";
 
 export default async function GradeRacesPage() {
   const weeklyRaces = (await getWeeklyGradeRaces()).sort((a, b) => (
@@ -46,13 +46,13 @@ export default async function GradeRacesPage() {
         ]}
       />
       <Breadcrumb />
-      <div className="mx-auto max-w-5xl px-0 pb-12 sm:px-4 sm:pb-16">
+      <div className="page-col pb-12 sm:pb-16">
         <DataPageHead title="重賞" icon="trophy" />
 
         {weeklyRaces.length > 0 ? (
           <section className={SECTION_CLASS}>
             <h2 className={HEADING_CLASS}>近日の重賞</h2>
-            <div className="mt-1.5">
+            <div className="mt-1">
               {weeklyRaces.map((race) => (
                 <GradeRaceRow key={race.race_id} race={race} />
               ))}
@@ -68,17 +68,21 @@ export default async function GradeRacesPage() {
                 <Link
                   prefetch={false}
                   href={`/grade-races/${race.slug}`}
-                  className="flex h-full flex-col rounded-[12px] bg-slate-50 p-3 ring-1 ring-inset ring-slate-200 transition-colors duration-150 hover:bg-slate-100 max-[359px]:px-2"
+                  className="flex h-full flex-col rounded-lg bg-night p-3 text-white max-[359px]:px-2"
                 >
-                  <CourseGlyph
-                    venue={race.venue}
-                    width={56}
-                    activeCourseType={getSurfaceKey(race.course) === "dirt" ? "ダート" : "芝"}
-                  />
-                  <span className="mt-2 block text-[14px] font-bold leading-snug text-slate-900 [overflow-wrap:anywhere] [word-break:keep-all] max-[359px]:text-[12px]">
+                  {/* 図の高さは場ごとに違うので、同じ高さの箱に入れて名前の位置をそろえる */}
+                  <span className="flex h-14 items-center">
+                    <CourseGlyph
+                      venue={race.venue}
+                      width={72}
+                      night
+                      activeCourseType={getSurfaceKey(race.course) === "dirt" ? "ダート" : "芝"}
+                    />
+                  </span>
+                  <span className="mt-2 block text-[14px] font-bold leading-snug [overflow-wrap:anywhere] [word-break:keep-all] max-[359px]:text-[12px]">
                     <PhraseText phrases={splitJaPhrases(race.name)} />
                   </span>
-                  <span className="mt-0.5 block text-[12.5px] text-slate-500">{race.venue} {race.course}</span>
+                  <span className="mt-1 block text-[12px] text-night-sub">{race.venue} {race.course}</span>
                 </Link>
               </li>
             ))}
@@ -88,15 +92,15 @@ export default async function GradeRacesPage() {
         <section className={SECTION_CLASS}>
           <h2 className={HEADING_CLASS}>重賞ごとの記事</h2>
           {sections.map((section) => (
-            <div key={section.id} className="mt-3.5">
-              <h3 className="text-[13px] font-bold text-slate-500">{section.title}</h3>
+            <div key={section.id} className="mt-3">
+              <h3 className="text-[14px] font-bold text-slate-500">{section.title}</h3>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {section.groups.map((group) => (
                   <li key={group.key} className="min-w-0">
                     <Link
                       prefetch={false}
                       href={group.profileHref.startsWith("/grade-races/") ? group.profileHref : group.href}
-                      className="inline-flex min-h-10 items-center rounded-full bg-slate-50 px-3.5 py-1.5 text-[13.5px] font-bold leading-snug text-slate-700 ring-1 ring-inset ring-slate-200 transition-colors duration-150 hover:bg-slate-100"
+                      className="inline-flex min-h-10 items-center rounded-full bg-slate-50 px-3 py-1 text-[14px] font-bold leading-snug text-slate-700 ring-1 ring-inset ring-slate-200 transition-colors duration-150 hover:bg-slate-100"
                     >
                       {group.title}
                     </Link>

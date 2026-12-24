@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import RacePageClient from "@/components/RacePageClient";
 import { RaceHead } from "@/components/RaceHead";
+import { CourseMap, hasCourseMap } from "@/components/CourseMap";
 import { formatDate } from "@/lib/utils";
 import { Suspense } from 'react';
 import { RaceTabsSkeleton } from "@/components/SkeletonLoader";
@@ -34,13 +35,13 @@ type Props = {
 
 const RacePageSkeleton = () => (
     <div className="py-4">
-        <div className="glass mb-5 p-2 sm:p-3">
+        <div className="glass mb-4 p-2 sm:p-3">
             <div className="animate-pulse flex items-center justify-between max-w-[280px] sm:max-w-sm mx-auto">
-                <div className="bg-slate-200 h-9 w-10 text-white px-4 py-2.5 rounded-xl shadow-sm"></div>
+                <div className="bg-slate-200 h-8 w-10 text-white px-4 py-2 rounded-xl"></div>
                 <div className="flex-grow flex justify-center">
-                    <div className="bg-slate-200 h-9 w-32 rounded-lg"></div>
+                    <div className="bg-slate-200 h-8 w-32 rounded-lg"></div>
                 </div>
-                <div className="bg-slate-200 h-9 w-10 text-white px-4 py-2.5 rounded-xl shadow-sm"></div>
+                <div className="bg-slate-200 h-8 w-10 text-white px-4 py-2 rounded-xl"></div>
             </div>
         </div>
         <RaceTabsSkeleton />
@@ -215,6 +216,14 @@ export default async function RaceDetailPage({ params }: Props) {
                     initialRaceNumber={selectedRace.race_number}
                     initialRaceLinks={initialRaceLinks}
                     header={<RaceHead race={selectedRace} venueName={selectedVenueName} />}
+                    courseMap={hasCourseMap(selectedVenueName, selectedRace.course_type, selectedRace.distance) ? (
+                        <CourseMap
+                            venue={selectedVenueName}
+                            courseType={selectedRace.course_type}
+                            distance={selectedRace.distance}
+                            className="rounded-lg p-3 md:p-4"
+                        />
+                    ) : null}
                     relatedArticles={(
                         <DynamicRelatedArticles
                             venueName={selectedVenueName}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/Breadcrumb";
-import { CourseGlyph } from "@/components/CourseGlyph";
+import { CourseMap, hasCourseMap } from "@/components/CourseMap";
 import { EntityArticleSection } from "@/components/EntityArticleSection";
 import { LineIcon } from "@/components/LineIcon";
 import { GradeBadge } from "@/components/RaceParts";
@@ -26,8 +26,8 @@ export function generateStaticParams() {
   return [];
 }
 
-const SECTION_CLASS = "mt-4 rounded-[14px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:p-6";
-const HEADING_CLASS = "font-display text-[19px] font-bold leading-snug text-slate-900 sm:text-[21px]";
+const SECTION_CLASS = "mt-4 rounded-xl bg-white p-3 ring-1 ring-inset ring-slate-200 sm:p-6";
+const HEADING_CLASS = "font-display text-[20px] font-bold leading-snug text-slate-900";
 
 function getCourseType(race: GradeRaceProfile): string {
   return race.course.replace(/\d+m$/, "");
@@ -94,7 +94,8 @@ export default async function GradeRaceDetailPage({ params }: Props) {
   const seasonRows = getSeasonRows(hub);
   const courseType = getCourseType(race);
   const courseLabel = `${race.venue} ${race.course}`;
-  const coursePath = getCourseDataPath(race.venue, courseType, Number(race.course.match(/\d+/)?.[0]));
+  const distance = Number(race.course.match(/\d+/)?.[0]);
+  const coursePath = getCourseDataPath(race.venue, courseType, distance);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -126,23 +127,27 @@ export default async function GradeRaceDetailPage({ params }: Props) {
         ]}
       />
       <Breadcrumb />
-      <article className="mx-auto max-w-5xl px-0 pb-12 pt-4 sm:px-4 sm:pb-16">
-        <header className="rounded-[16px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:p-8">
-          <div className="flex items-start gap-3 sm:gap-5">
-            <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold text-slate-500">
-                <GradeBadge grade={race.grade} size="s" />
-                <span>{formatRaceDateLabel(hub.raceDate, { year: true })}</span>
-              </p>
-              <h1 className="mt-1 font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[34px]">{race.name}</h1>
-              <p className="mt-1 text-[13.5px] font-bold leading-snug text-slate-600">
-                <span className="mr-3 inline-block">{courseLabel}</span>
-                <span className="inline-block">{race.qualification}</span>
-              </p>
-            </div>
-            <CourseGlyph venue={race.venue} width={76} activeCourseType={courseType} className="mt-1 shrink-0" />
+      <article className="page-col pb-12 pt-4 sm:pb-16">
+        <header className="overflow-hidden rounded-xl bg-night text-white">
+          <div className="p-4 sm:p-6">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-bold text-night-sub">
+              <GradeBadge grade={race.grade} size="s" />
+              <span>{formatRaceDateLabel(hub.raceDate, { year: true })}</span>
+              <span>{race.qualification}</span>
+            </p>
+            <h1 className="mt-1 font-display text-[24px] font-bold leading-snug text-white sm:text-[32px]">{race.name}</h1>
+            {hasCourseMap(race.venue, courseType, distance) ? null : (
+              <p className="mt-1 text-[14px] font-bold leading-snug">{courseLabel}</p>
+            )}
+            <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-night-sub sm:text-base">{race.summary}</p>
           </div>
-          <p className="mt-3 max-w-3xl text-[14px] leading-[1.75] text-slate-700 sm:text-base">{race.summary}</p>
+          <CourseMap
+            venue={race.venue}
+            courseType={courseType}
+            distance={distance}
+            layout="split"
+            className="border-t border-night-line p-4 sm:p-6"
+          />
         </header>
 
         {seasonRows.length > 0 ? (
@@ -158,8 +163,8 @@ export default async function GradeRaceDetailPage({ params }: Props) {
                   >
                     <LineIcon name={row.icon} size={20} className="block shrink-0 text-brand-700" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14.5px] font-bold leading-snug text-slate-900">{row.label}</span>
-                      <span className="mt-0.5 line-clamp-2 text-[12.5px] leading-[1.5] text-slate-500">{row.note}</span>
+                      <span className="block text-[14px] font-bold leading-snug text-slate-900">{row.label}</span>
+                      <span className="mt-1 line-clamp-2 text-[12px] leading-snug text-slate-500">{row.note}</span>
                     </span>
                     <LineIcon name="chevR" size={16} className="block shrink-0 text-slate-500" />
                   </Link>
@@ -173,10 +178,10 @@ export default async function GradeRaceDetailPage({ params }: Props) {
 
         <section className={SECTION_CLASS}>
           <h2 className={HEADING_CLASS}>見るポイント</h2>
-          <ul className="mt-2.5 space-y-2 text-[14px] leading-[1.7] text-slate-700 sm:text-[15px]">
+          <ul className="mt-2 space-y-2 text-[14px] leading-relaxed text-slate-700 sm:text-[16px]">
             {race.focusPoints.map((point) => (
-              <li key={point} className="flex gap-2.5">
-                <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-300" aria-hidden="true" />
+              <li key={point} className="flex gap-2">
+                <span className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-slate-500" aria-hidden="true" />
                 <span className="min-w-0 [text-wrap:pretty]">{point}</span>
               </li>
             ))}
@@ -193,20 +198,20 @@ export default async function GradeRaceDetailPage({ params }: Props) {
                 className="mt-2 flex min-h-12 items-center gap-3 py-2 transition-colors duration-150 hover:bg-slate-50"
               >
                 <LineIcon name="bars" size={20} className="block shrink-0 text-brand-700" />
-                <span className="min-w-0 flex-1 text-[14.5px] font-bold leading-snug text-slate-900">このコースの成績を見る</span>
+                <span className="min-w-0 flex-1 text-[14px] font-bold leading-snug text-slate-900">このコースの成績を見る</span>
                 <LineIcon name="chevR" size={16} className="block shrink-0 text-slate-500" />
               </Link>
             ) : null}
             {hub.sameCourseRaces.length > 0 ? (
               <>
-                <h3 className="mt-2 text-[13px] font-bold text-slate-500">同じコースの重賞</h3>
+                <h3 className="mt-2 text-[14px] font-bold text-slate-500">同じコースの重賞</h3>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {hub.sameCourseRaces.map((item) => (
                     <li key={item.key}>
                       <Link
                         prefetch={false}
                         href={item.href}
-                        className="inline-flex min-h-10 items-center rounded-full bg-slate-50 px-4 text-[13.5px] font-bold text-slate-700 ring-1 ring-inset ring-slate-200 transition-colors duration-150 hover:bg-slate-100"
+                        className="inline-flex min-h-10 items-center rounded-full bg-slate-50 px-4 text-[14px] font-bold text-slate-700 ring-1 ring-inset ring-slate-200 transition-colors duration-150 hover:bg-slate-100"
                       >
                         {item.name}
                       </Link>

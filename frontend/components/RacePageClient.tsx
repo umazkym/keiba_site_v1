@@ -53,6 +53,8 @@ type RacePageClientProps = {
     header?: ReactNode;
     // 関連する分析記事（サーバーで選んで描いた物）
     relatedArticles?: ReactNode;
+    // このレースのコース図（サーバーで描いた物。データをクライアントに送らない）
+    courseMap?: ReactNode;
 };
 
 const FETCH_ERROR_MESSAGE = "データの取得に失敗しました。時間をおいて再度お試しください。";
@@ -71,6 +73,7 @@ export default function RacePageClient({
     initialRaceLinks,
     header,
     relatedArticles,
+    courseMap,
 }: RacePageClientProps) {
     const [currentDate, setCurrentDate] = useState(initialDate);
     const [predictionData, setPredictionData] = useState<RaceDayPrediction | null>(initialPredictionData);
@@ -174,11 +177,11 @@ export default function RacePageClient({
                     <div className="flex w-full max-w-md flex-col gap-2">
                         <Link href={`/races/${getTodayString()}`} prefetch={false} className="ui-btn ui-btn--primary ui-btn--full">
                             本日のレース分析へ
-                            <LineIcon name="arrowR" size={18} className="block shrink-0" />
+                            <LineIcon name="arrowR" size={16} className="block shrink-0" />
                         </Link>
                         <Link href="/articles" prefetch={false} className="ui-btn ui-btn--secondary ui-btn--full">
                             データ分析記事を読む
-                            <LineIcon name="chevR" size={18} className="block shrink-0" />
+                            <LineIcon name="chevR" size={16} className="block shrink-0" />
                         </Link>
                     </div>
                 </section>
@@ -190,6 +193,7 @@ export default function RacePageClient({
                     key={`${currentDate}-${initialVenue ?? 'all'}-${initialRaceNumber ?? 'all'}`}
                     data={predictionData}
                     relatedArticles={relatedArticles}
+                    courseMap={courseMap}
                     initialVenueName={initialVenue}
                     initialRaceNumber={initialRaceNumber}
                     initialRaceLinks={initialRaceLinks}
@@ -224,7 +228,7 @@ export default function RacePageClient({
                 raceType={hasNarRaces ? 'nar' : 'jra'}
                 selectionKey={currentDate}
                 variant="compact"
-                className="mt-2.5 sm:my-2"
+                className="mt-2 sm:my-2"
             />
 
             {hasRaceData && !isLoading && !error && raceRevenueExperiment.shouldRenderLegacySlot && (
@@ -232,26 +236,26 @@ export default function RacePageClient({
                     refreshKey={`race-after-top-hits-${currentDate}`}
                     analyticsPlacement="race_after_top_hits_infeed"
                     analyticsVariant={raceRevenueExperiment.eligible ? 'legacy' : undefined}
-                    className="mt-2.5 sm:mt-2"
+                    className="mt-2"
                     lazyRootMargin="520px 0px 520px 0px"
                     refreshRootMarginPx={600}
                 />
             )}
 
-            <nav className="mt-2.5 grid grid-cols-3 gap-2 sm:my-4 sm:gap-3" aria-label="日付の移動">
-                <Link href={`/races/${getShiftedDate(currentDate, -1)}`} prefetch={false} className="ui-btn ui-btn--secondary px-2 text-[13px] sm:text-sm">
+            <nav className="mt-2 grid grid-cols-[1fr_auto_1fr] gap-2 sm:my-4 sm:grid-cols-3 sm:gap-3" aria-label="日付の移動">
+                <Link href={`/races/${getShiftedDate(currentDate, -1)}`} prefetch={false} className="ui-btn ui-btn--secondary px-2 text-[14px]">
                     ← 前日
                 </Link>
-                <Link href={`/races/${currentDate}`} prefetch={false} className="ui-btn ui-btn--secondary px-2 text-[13px] sm:text-sm">
+                <Link href={`/races/${currentDate}`} prefetch={false} className="ui-btn ui-btn--secondary px-3 text-[14px]">
                     この日の全レース
                 </Link>
-                <Link href={`/races/${getShiftedDate(currentDate, 1)}`} prefetch={false} className="ui-btn ui-btn--secondary px-2 text-[13px] sm:text-sm">
+                <Link href={`/races/${getShiftedDate(currentDate, 1)}`} prefetch={false} className="ui-btn ui-btn--secondary px-2 text-[14px]">
                     翌日 →
                 </Link>
             </nav>
 
             {/* SEO・回遊導線 */}
-            {/* <section className="mt-1.5 sm:mt-2.5 bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            {/* <section className="mt-1 sm:mt-2 bg-white rounded-xl border border-slate-200 p-3">
                 <div className="flex flex-wrap gap-2 justify-center text-sm text-slate-600">
                     <Link href="/grade-races" className="text-primary hover:underline font-semibold">重賞・G1一覧</Link>
                     <span className="text-slate-300">|</span>

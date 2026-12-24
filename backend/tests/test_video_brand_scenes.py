@@ -5,6 +5,7 @@
 """
 
 import inspect
+import math
 import os
 import re
 import shutil
@@ -72,23 +73,26 @@ def _layer(scene: MotionScene, suffix: str) -> MotionLayer:
 
 
 class CourseGlyphTest(unittest.TestCase):
-    def test_course_shapes_cover_every_venue_and_bbox_is_left_top_right_bottom(self) -> None:
+    def test_course_shapes_cover_every_venue_and_fit_the_drawing_area(self) -> None:
         shapes = scenes.course_shapes()
         self.assertEqual(len(shapes), 24)
         for name, shape in shapes.items():
             with self.subTest(venue=name):
-                xs, ys = [], []
-                for key in ("turf", "dirt"):
-                    for polygon in scenes._subpaths(shape[key] or ""):
-                        xs += [x for x, _ in polygon]
-                        ys += [y for _, y in polygon]
-                left, top, right, bottom = shape["bbox"]
-                self.assertAlmostEqual(min(xs), left, delta=0.2)
-                self.assertAlmostEqual(min(ys), top, delta=0.2)
-                self.assertAlmostEqual(max(xs), right, delta=0.2)
-                self.assertAlmostEqual(max(ys), bottom, delta=0.2)
+                tracks = [shape[key] for key in ("turf", "dirt") if shape.get(key)]
+                self.assertTrue(tracks)
+                for track in tracks:
+                    points = scenes._track_points(track["d"])
+                    self.assertGreater(len(points), 50)
+                    self.assertEqual(points[0], points[-1])
+                    self.assertGreaterEqual(min(x for x, _ in points), -0.5)
+                    self.assertLessEqual(max(x for x, _ in points), 100.5)
+                    self.assertGreaterEqual(min(y for _, y in points), -0.5)
+                    self.assertLessEqual(max(y for _, y in points), shape["h"] + 0.5)
+                    goal_x, goal_y = track["goal"]
+                    # ゴールの点はコースの線の上にある
+                    self.assertLess(min(math.hypot(x - goal_x, y - goal_y) for x, y in points), scenes.GLYPH_STROKE)
 
-    def test_course_glyph_fills_the_track_and_leaves_the_infield_empty(self) -> None:
+    def test_course_glyph_draws_the_track_and_leaves_the_infield_empty(self) -> None:
         width, height = scenes.course_glyph_size("東京", 400, 400)
         canvas = scenes.VideoCanvas(round(width), round(height), transparent=True)
         scenes.course_glyph(canvas, "東京", 0, 0, width)
@@ -96,7 +100,7 @@ class CourseGlyphTest(unittest.TestCase):
             image = Image.open(canvas.save(Path(temp_dir) / "glyph.png"))
             alpha = image.getchannel("A")
             self.assertIsNotNone(alpha.getbbox())
-            # 内側の芝生（コースの穴）は塗らない（塗りの規則 evenodd）
+            # コースの内側は塗らない
             self.assertEqual(alpha.getpixel((image.width // 2, image.height // 2)), 0)
 
 

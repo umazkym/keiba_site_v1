@@ -37,8 +37,8 @@ _FONT_FILES = {
     "num_semi": T.FONT_NUM_SEMI,
 }
 
-MARK_COLORS = {"◎": T.AI_DEEP, "○": T.BRAND_DEEP, "▲": T.NAVY, "△": T.MUTED, "☆": T.MUTED}
-MARK_COLORS_DARK = {"◎": T.AI, "○": T.BRAND_ON_NIGHT, "▲": T.WHITE, "△": T.ON_NIGHT_FAINT, "☆": T.ON_NIGHT_FAINT}
+MARK_COLORS = {"◎": T.BRAND, "○": T.NIGHT, "▲": T.NIGHT, "△": T.MUTED, "☆": T.MUTED}
+MARK_COLORS_DARK = {"◎": T.WHITE, "○": T.WHITE, "▲": T.WHITE, "△": T.ON_NIGHT_SUB, "☆": T.ON_NIGHT_SUB}
 
 
 @lru_cache(maxsize=512)
@@ -260,15 +260,15 @@ def lockup(c: Canvas, x: float, cy: float, size: float, *, dark: bool = False) -
     """ロゴの円＋「UMA-FREE」。幅を返す。"""
     c.paste_logo(x, cy - size / 2, size)
     text_x = x + size + size * 0.28
-    width = c.text(text_x, cy, "UMA-FREE", "brand", size * 0.56, T.WHITE if dark else T.NAVY)
+    width = c.text(text_x, cy, "UMA-FREE", "brand", size * 0.56, T.WHITE if dark else T.NIGHT)
     return size + size * 0.28 + width
 
 
 def plate(c: Canvas, x: float, y: float, d: float, venue: str, number: int, *, tone: str = "navy") -> None:
     """会場×R番号の札。"""
-    background = T.WHITE if tone == "white" else T.NAVY
-    foreground = T.NAVY if tone == "white" else T.WHITE
-    c.rect((x, y, x + d, y + d), radius=d * 0.2, fill=background, outline=T.NAVY_SOFT if tone == "white" else None, width=1.5)
+    background = T.WHITE if tone == "white" else T.NIGHT
+    foreground = T.NIGHT if tone == "white" else T.WHITE
+    c.rect((x, y, x + d, y + d), radius=d * 0.2, fill=background, outline=T.LINE if tone == "white" else None, width=1.5)
     venue_size = max(9, d * 0.167)
     c.text_center(x + d / 2, y + d * 0.31, venue, "bold", venue_size, _mix(foreground, background, 0.86))
     number_size = d * 0.5
@@ -302,7 +302,7 @@ def grade_badge(c: Canvas, x: float, cy: float, label: Optional[str], size: floa
 
 
 def horse_no(c: Canvas, cx: float, cy: float, size: float, number: Optional[int], waku: Optional[int]) -> None:
-    background, foreground, border = T.WAKU.get(waku or 0, (T.LINE, T.INK2, T.LINE2))
+    background, foreground, border = T.WAKU.get(waku or 0, (T.LINE, T.NIGHT, T.LINE))
     c.circle(cx, cy, size / 2, fill=background, outline=border, width=max(1.0, size * 0.054))
     if number:
         c.text_center(cx, cy, str(number), "num", size * 0.52, foreground)
@@ -310,18 +310,18 @@ def horse_no(c: Canvas, cx: float, cy: float, size: float, number: Optional[int]
 
 def mark_glyph(c: Canvas, cx: float, cy: float, mark: str, size: float, *, dark: bool = False) -> None:
     if mark not in MARK_COLORS:
-        c.text_center(cx, cy, "－", "bold", size * 0.8, T.ON_NIGHT_FAINT if dark else T.LINE2)
+        c.text_center(cx, cy, "－", "bold", size * 0.8, T.ON_NIGHT_SUB if dark else T.LINE)
         return
     color = (MARK_COLORS_DARK if dark else MARK_COLORS)[mark]
     c.text_center(cx, cy, mark, "disp", size, color)
 
 
 def score_bar(c: Canvas, x: float, cy: float, width: float, height: float, score: Optional[float], *, highlight: bool = False) -> None:
-    c.rect((x, cy - height / 2, x + width, cy + height / 2), radius=height / 2, fill=T.PANEL2)
+    c.rect((x, cy - height / 2, x + width, cy + height / 2), radius=height / 2, fill=T.LINE)
     if score is None:
         return
     ratio = max(0.04, min(1.0, (score - 30) / 50))
-    c.rect((x, cy - height / 2, x + width * ratio, cy + height / 2), radius=height / 2, fill=T.AI if highlight else T.BRAND)
+    c.rect((x, cy - height / 2, x + width * ratio, cy + height / 2), radius=height / 2, fill=T.BRAND if highlight else T.MUTED)
 
 
 def top_bar(c: Canvas, height: float, date_text: str, *, size: float = 44, pad: float = 56) -> None:
@@ -332,11 +332,11 @@ def top_bar(c: Canvas, height: float, date_text: str, *, size: float = 44, pad: 
 
 def footer_bar(c: Canvas, height: float, text: str, *, size: float = 22, pad: float = 56) -> None:
     top = c.height - height
-    c.rect((0, top, c.width, c.height), fill=T.PANEL)
+    c.rect((0, top, c.width, c.height), fill=T.BG)
     c.line((0, top + 1, c.width, top + 1), T.LINE, 2)
     mark = height * 0.56
     fitted, fitted_size = c.fit(text, "bold", size, c.width - pad * 2 - mark - 24, size * 0.8)
-    c.text(pad, top + height / 2, fitted, "bold", fitted_size, T.INK2)
+    c.text(pad, top + height / 2, fitted, "bold", fitted_size, T.NIGHT)
     c.paste_logo(c.width - pad - mark, top + (height - mark) / 2, mark)
 
 
@@ -347,13 +347,13 @@ def rank_row(c: Canvas, x: float, y: float, width: float, row: HorseRow, index: 
     c.rect(
         (x, y, x + width, y + height),
         radius=16 * s,
-        fill=T.AI_ROW if highlight else T.WHITE,
-        outline=T.AI if highlight else T.LINE,
+        fill=T.BG if highlight else T.WHITE,
+        outline=T.BRAND if highlight else T.LINE,
         width=2 if highlight else 1,
     )
     cy = y + height / 2
     cursor = x + 18 * s
-    c.text(cursor, cy, str(index + 1), "num", 30 * s, T.AI if highlight else T.MUTED)
+    c.text(cursor, cy, str(index + 1), "num", 30 * s, T.BRAND if highlight else T.MUTED)
     cursor += 34 * s + 18 * s
     mark_glyph(c, cursor + 14 * s, cy, row.mark, 28 * s)
     cursor += 28 * s + 18 * s
@@ -364,9 +364,9 @@ def rank_row(c: Canvas, x: float, y: float, width: float, row: HorseRow, index: 
     score_x = right
     name_width = score_x - bar - 18 * s - cursor
     name, name_size = c.fit(row.name, "disp", 32 * s, name_width, 22 * s)
-    c.text(cursor, cy, name, "disp", name_size, T.INK)
+    c.text(cursor, cy, name, "disp", name_size, T.NIGHT)
     score_text = f"{row.score:.1f}" if row.score is not None else "--"
-    c.text(right, cy - 6 * s, score_text, "num", 40 * s, T.AI_DEEP if highlight else T.INK, anchor="rm")
+    c.text(right, cy - 6 * s, score_text, "num", 40 * s, T.BRAND if highlight else T.NIGHT, anchor="rm")
     score_bar(c, right - bar, cy + 22 * s, bar, 7 * s, row.score, highlight=highlight)
     return height
 
@@ -392,7 +392,7 @@ def center_lane_rows(rows: list, left: float, usable: float, size: float, gap: f
 
 
 def lanes_block(c: Canvas, x: float, y: float, width: float, card: RaceCard, *, size: float = 40, label_width: float = 110, min_lane_height: float = 0) -> float:
-    """序盤の位置取り。段ごとに馬番の小さい順・横の中央。AI偏差値の上位3頭に琥珀の輪。高さを返す。"""
+    """序盤の位置取り。段ごとに馬番の小さい順・横の中央。AI偏差値の上位3頭にインディゴの輪。高さを返す。"""
     lanes = ("先行", "中団", "後方")
     rows_by_lane = {lane: [r for r in card.rows if r.position == lane] for lane in lanes}
     layouts = []
@@ -406,45 +406,42 @@ def lanes_block(c: Canvas, x: float, y: float, width: float, card: RaceCard, *, 
         layouts.append((lane, placed, lane_height, rows))
         total += lane_height
     total += 6
-    c.rect((x, y, x + width, y + total), radius=size * 0.5, fill=T.TURF_SOFT)
+    c.rect((x, y, x + width, y + total), radius=size * 0.5, fill=T.BG)
     cursor = y + 6
     for index, (lane, placed, lane_height, rows) in enumerate(layouts):
-        c.text(x + size * 0.5, cursor + lane_height / 2, lane, "bold", size * 0.6, T.TURF_DEEP)
+        c.text(x + size * 0.5, cursor + lane_height / 2, lane, "bold", size * 0.6, T.TURF)
         top = cursor + (lane_height - (rows * (size + 8) - 8)) / 2
         for row, px, slot in placed:
             cx = x + px + size / 2
             cy = top + slot * (size + 8) + size / 2
             if row.ai_rank and row.ai_rank <= 3:
-                c.circle(cx, cy, size / 2 + 5, outline=T.AI, width=size * 0.1)
+                c.circle(cx, cy, size / 2 + 5, outline=T.BRAND, width=size * 0.1)
             horse_no(c, cx, cy, size, row.number, row.waku)
         cursor += lane_height
         if index < len(layouts) - 1:
-            c.line((x, cursor, x + width, cursor), _mix(T.TURF_DEEP, T.TURF_SOFT, 0.18), 1.5)
+            c.line((x, cursor, x + width, cursor), T.LINE, 1.5)
     return total
 
 
-_SLATE300 = (205, 210, 226)
-_ROSE_SOFT = (255, 228, 230)
-_ROSE_DEEP = (190, 18, 60)
 FOUR_VIEWS = (("score", "AI偏差値"), ("matchup", "対戦成績"), ("pace", "展開予測"), ("frame", "馬番の傾向"))
 
 
 def mini_view(c: Canvas, kind: str, x: float, y: float, width: float, *, dark: bool = False) -> None:
     """4つの視点の小図（サイトの RaceAnalysisFeatureVisual と同じ 64×26 の形を、幅 width に縮めて描く）。"""
     k = width / 64
-    muted = _mix(T.WHITE, T.NIGHT, 0.35) if dark else _SLATE300
+    muted = _mix(T.WHITE, T.NIGHT, 0.35) if dark else T.LINE
     track = _mix(T.WHITE, T.NIGHT, 0.2) if dark else T.LINE
-    ink = T.WHITE if dark else T.NAVY
+    ink = T.WHITE if dark else T.NIGHT
 
     def box(x0: float, y0: float, w: float, h: float, r: float, fill: tuple[int, int, int]) -> None:
         c.rect((x + x0 * k, y + y0 * k, x + (x0 + w) * k, y + (y0 + h) * k), radius=r * k, fill=fill)
 
     if kind == "score":
-        box(0, 3, 56, 5, 2.5, T.AI)
-        box(0, 11, 44, 5, 2.5, T.BRAND)
+        box(0, 3, 56, 5, 2.5, T.BRAND)
+        box(0, 11, 44, 5, 2.5, muted)
         box(0, 19, 30, 5, 2.5, muted)
     elif kind == "matchup":
-        for x0, fill, label, color in ((0, T.TURF_SOFT, "+2", T.TURF_DEEP), (22, T.PANEL2, "0", T.MUTED), (44, _ROSE_SOFT, "-1", _ROSE_DEEP)):
+        for x0, fill, label, color in ((0, T.BG, "+2", T.TURF), (22, T.BG, "0", T.MUTED), (44, T.BG, "-1", T.GOAL)):
             box(x0, 4, 19, 18, 4, fill)
             c.text_center(x + (x0 + 9.5) * k, y + 13 * k, label, "num", 11 * k, color)
     elif kind == "pace":
@@ -468,7 +465,7 @@ def view_strip(c: Canvas, x: float, y: float, width: float, *, visual: float = 8
     for index, (kind, label) in enumerate(FOUR_VIEWS):
         cx = x + column * index + column / 2 - shift
         mini_view(c, kind, cx - visual / 2, y, visual, dark=dark)
-        c.text_center(cx, y + visual_h + gap + label_size * 0.55, label, "bold", label_size, T.WHITE if dark else T.INK)
+        c.text_center(cx, y + visual_h + gap + label_size * 0.55, label, "bold", label_size, T.WHITE if dark else T.NIGHT)
     return visual_h + gap + label_size * 1.1
 
 
@@ -493,7 +490,7 @@ def render_x_pick(card: PickCard, path: Path | str) -> str:
     top_bar(c, 96, date_label(race.date))
     left = 56
     column = 1200 - 56 * 2 - 40 - 360
-    c.text(left, 96 + 44 + 12, "本日のAI注目馬", "bold", 24, T.BRAND_DEEP)
+    c.text(left, 96 + 44 + 12, "本日のAI注目馬", "bold", 24, T.BRAND)
     plate(c, left, 96 + 44 + 40, 60, race.venue, race.race_number)
     meta = " · ".join([race.race_name] + race.meta_parts())
     meta, meta_size = c.fit(meta, "bold", 24, column - 76, 18)
@@ -501,12 +498,12 @@ def render_x_pick(card: PickCard, path: Path | str) -> str:
     name_y = 96 + 44 + 150
     horse_no(c, left + 28, name_y, 56, pick.number, pick.waku)
     name, name_size = c.fit(pick.name, "disp", 76, column - 74, 48)
-    c.text(left + 74, name_y, name, "disp", name_size, T.INK)
+    c.text(left + 74, name_y, name, "disp", name_size, T.NIGHT)
     # AI偏差値の箱
     box = (1200 - 56 - 360, 96 + 44, 1200 - 56, 96 + 44 + 250)
-    c.rect(box, radius=24, fill=T.AI_ROW, outline=T.AI, width=2)
-    c.text(box[2] - 30, box[1] + 42, "AI偏差値", "bold", 22, T.AI_DEEP, anchor="rm")
-    c.text(box[2] - 30, box[1] + 130, f"{pick.score:.1f}", "num", 120, T.AI_DEEP, anchor="rm")
+    c.rect(box, radius=24, fill=T.BG, outline=T.BRAND, width=2)
+    c.text(box[2] - 30, box[1] + 42, "AI偏差値", "bold", 22, T.BRAND, anchor="rm")
+    c.text(box[2] - 30, box[1] + 130, f"{pick.score:.1f}", "num", 120, T.BRAND, anchor="rm")
     # 4つの視点（サイトと同じ小図と名前の帯。説明の文は置かない。2026-09-26）
     view_strip(c, left, 675 - 72 - 44 - 66, column, visual=76, label_size=18)
     footer_bar(c, 72, f"{card.venues_label} 全{card.total_races}レースの分析を UMA-FREE で公開中", size=21)
@@ -525,10 +522,10 @@ def _other_hit_chips(c: Canvas, x: float, y: float, max_right: float, others: Se
             break
         c.rect((cursor, y, cursor + width, y + size * 2.9), radius=14, fill=T.WHITE, outline=T.LINE, width=1.5)
         cy = y + size * 1.45
-        c.rect((cursor + 20, cy - size * 0.75, cursor + 20 + tag_w, cy + size * 0.75), radius=6, fill=T.NAVY_SOFT)
-        c.text_center(cursor + 20 + tag_w / 2, cy, other.bet_type, "bold", size * 0.9, T.NAVY)
-        c.mixed_text(cursor + 20 + tag_w + 14, cy, other.winning_numbers, "num", size * 1.3, T.INK2)
-        c.mixed_text(cursor + width - 20, cy, payout, "num", size * 1.5, T.INK, anchor="rm")
+        c.rect((cursor + 20, cy - size * 0.75, cursor + 20 + tag_w, cy + size * 0.75), radius=6, fill=T.BG)
+        c.text_center(cursor + 20 + tag_w / 2, cy, other.bet_type, "bold", size * 0.9, T.NIGHT)
+        c.mixed_text(cursor + 20 + tag_w + 14, cy, other.winning_numbers, "num", size * 1.3, T.NIGHT)
+        c.mixed_text(cursor + width - 20, cy, payout, "num", size * 1.5, T.NIGHT, anchor="rm")
         cursor += width + 14
 
 
@@ -536,20 +533,20 @@ def render_x_hit(hit: HitCard, path: Path | str, others: Sequence[HitCard] = ())
     c = Canvas(*X_SIZE)
     top_bar(c, 96, f"{date_label(hit.date)}の結果")
     left = 56
-    c.text(left, 96 + 40 + 14, "AI予想の的中", "bold", 24, T.BRAND_DEEP)
+    c.text(left, 96 + 40 + 14, "AI予想の的中", "bold", 24, T.BRAND)
     plate(c, left, 96 + 40 + 44, 60, hit.venue, hit.race_number)
     name, size = c.fit(hit.race_name, "disp", 40, 1200 - left * 2 - 76, 28)
-    c.text(left + 76, 96 + 40 + 74, name, "disp", size, T.INK)
+    c.text(left + 76, 96 + 40 + 74, name, "disp", size, T.NIGHT)
     box = (left, 96 + 40 + 132, 1200 - left, 96 + 40 + 132 + 150)
-    c.rect(box, radius=24, fill=T.PANEL, outline=T.LINE, width=1.5)
+    c.rect(box, radius=24, fill=T.BG, outline=T.LINE, width=1.5)
     cy = (box[1] + box[3]) / 2
     tag_w = c.text_width(hit.bet_type, "bold", 26) + 28
-    c.rect((box[0] + 30, cy - 24, box[0] + 30 + tag_w, cy + 24), radius=8, fill=T.NAVY)
+    c.rect((box[0] + 30, cy - 24, box[0] + 30 + tag_w, cy + 24), radius=8, fill=T.NIGHT)
     c.text_center(box[0] + 30 + tag_w / 2, cy, hit.bet_type, "bold", 26, T.WHITE)
-    c.mixed_text(box[0] + 30 + tag_w + 28, cy, hit.winning_numbers, "num", 54, T.INK2)
+    c.mixed_text(box[0] + 30 + tag_w + 28, cy, hit.winning_numbers, "num", 54, T.NIGHT)
     yen_w = c.text_width("円", "bold", 34)
-    c.text(box[2] - 30, cy + 30, "円", "bold", 34, T.NAVY, anchor="rs")
-    c.text(box[2] - 30 - yen_w - 4, cy + 30, f"{hit.payout:,}", "num", 96, T.NAVY, anchor="rs")
+    c.text(box[2] - 30, cy + 30, "円", "bold", 34, T.NIGHT, anchor="rs")
+    c.text(box[2] - 30 - yen_w - 4, cy + 30, f"{hit.payout:,}", "num", 96, T.NIGHT, anchor="rs")
     if others:
         _other_hit_chips(c, left, box[3] + 24, 1200 - left, others)
     footer_bar(c, 72, "当日の全レースのAI偏差値は UMA-FREE で公開", size=21)
@@ -573,7 +570,7 @@ def render_x_race(card: RaceCard, path: Path | str, *, label: str = "AI偏差値
         grade_badge(c, 44, y + 26, card.grade, 20)
     # 右：上位3頭
     x0, width = panel_w + 48, 1200 - panel_w - 96
-    c.text(x0, 40 + 14, label, "bold", 22, T.BRAND_DEEP)
+    c.text(x0, 40 + 14, label, "bold", 22, T.BRAND)
     y = 40 + 36
     for index, row in enumerate(card.scored_rows[:3]):
         y += rank_row(c, x0, y, width, row, index, s=1.0, bar_width=300) + 14
@@ -601,25 +598,25 @@ def render_threads_pick(card: PickCard, path: Path | str) -> str:
     y = 620 + 44
     plate(c, 56, y, 84, race.venue, race.race_number)
     title, title_size = c.fit(race.race_name, "disp", 44, 1080 - 56 - 76 - 300 - 20, 30)
-    c.text(56 + 104, y + 24, title, "disp", title_size, T.INK)
+    c.text(56 + 104, y + 24, title, "disp", title_size, T.NIGHT)
     meta_parts = race.meta_parts()
     if pick.number:
         meta_parts.append(f"{pick.number}番")
     c.text(56 + 104, y + 66, " · ".join(meta_parts), "bold", 26, T.MUTED)
-    c.text(1080 - 56, y + 12, "AI偏差値", "bold", 24, T.AI_DEEP, anchor="rm")
-    c.text(1080 - 56, y + 86, f"{pick.score:.1f}", "num", 112, T.AI_DEEP, anchor="rm")
+    c.text(1080 - 56, y + 12, "AI偏差値", "bold", 24, T.BRAND, anchor="rm")
+    c.text(1080 - 56, y + 86, f"{pick.score:.1f}", "num", 112, T.BRAND, anchor="rm")
     y += 84 + 96
     c.text(56, y + 14, "同じレースのAI偏差値の上位", "bold", 24, T.MUTED)
     y += 40
     for row in [r for r in race.scored_rows if r is not pick][:3]:
-        c.rect((56, y, 1080 - 56, y + 66), radius=16, fill=T.PANEL, outline=T.LINE, width=1.5)
+        c.rect((56, y, 1080 - 56, y + 66), radius=16, fill=T.BG, outline=T.LINE, width=1.5)
         cy = y + 33
         c.text(76, cy, f"{row.ai_rank}位", "bold", 26, T.MUTED)
         mark_glyph(c, 76 + 84, cy, row.mark, 26)
         horse_no(c, 76 + 84 + 44, cy, 38, row.number, row.waku)
         name, size = c.fit(row.name, "disp", 30, 1080 - 56 - 20 - 120 - (76 + 84 + 70), 22)
-        c.text(76 + 84 + 70, cy, name, "disp", size, T.INK)
-        c.text(1080 - 56 - 20, cy, f"{row.score:.1f}", "num", 36, T.INK, anchor="rm")
+        c.text(76 + 84 + 70, cy, name, "disp", size, T.NIGHT)
+        c.text(1080 - 56 - 20, cy, f"{row.score:.1f}", "num", 36, T.NIGHT, anchor="rm")
         y += 66 + 10
     footer_bar(c, 90, "全レースの分析は uma-free.com", size=26)
     return c.save(path, fmt="JPEG")
@@ -629,33 +626,33 @@ def render_threads_hit(hit: HitCard, path: Path | str, others: Sequence[HitCard]
     c = Canvas(*PORTRAIT_SIZE, background=T.BG)
     top_bar(c, 110, f"{date_label(hit.date)}の結果", size=50)
     y = 110 + 60
-    c.text(56, y, "AI予想の的中", "bold", 30, T.BRAND_DEEP)
+    c.text(56, y, "AI予想の的中", "bold", 30, T.BRAND)
     y += 40
     plate(c, 56, y, 84, hit.venue, hit.race_number)
     lines, size = c.wrap(hit.race_name, "disp", (46, 40, 34), 1080 - 56 * 2 - 104, max_lines=2)
     text_y = y + 42 - (len(lines) - 1) * size * 0.6
     for line in lines:
-        c.text(56 + 104, text_y, line, "disp", size, T.INK)
+        c.text(56 + 104, text_y, line, "disp", size, T.NIGHT)
         text_y += size * 1.2
     y += 84 + 50
     box = (56, y, 1080 - 56, y + 360)
     c.rect(box, radius=28, fill=T.WHITE, outline=T.LINE, width=1.5)
     tag_w = c.text_width(hit.bet_type, "bold", 34) + 36
-    c.rect((box[0] + 40, box[1] + 44, box[0] + 40 + tag_w, box[1] + 44 + 60), radius=10, fill=T.NAVY)
+    c.rect((box[0] + 40, box[1] + 44, box[0] + 40 + tag_w, box[1] + 44 + 60), radius=10, fill=T.NIGHT)
     c.text_center(box[0] + 40 + tag_w / 2, box[1] + 44 + 30, hit.bet_type, "bold", 34, T.WHITE)
-    c.mixed_text(box[0] + 40 + tag_w + 28, box[1] + 44 + 30, hit.winning_numbers, "num", 64, T.INK2)
+    c.mixed_text(box[0] + 40 + tag_w + 28, box[1] + 44 + 30, hit.winning_numbers, "num", 64, T.NIGHT)
     yen_w = c.text_width("円", "bold", 44)
-    c.text(box[2] - 40, box[3] - 46, "円", "bold", 44, T.NAVY, anchor="rs")
-    c.text(box[2] - 40 - yen_w - 6, box[3] - 46, f"{hit.payout:,}", "num", 150, T.NAVY, anchor="rs")
+    c.text(box[2] - 40, box[3] - 46, "円", "bold", 44, T.NIGHT, anchor="rs")
+    c.text(box[2] - 40 - yen_w - 6, box[3] - 46, f"{hit.payout:,}", "num", 150, T.NIGHT, anchor="rs")
     y = box[3] + 30
     for other in list(others)[:3]:
         c.rect((56, y, 1080 - 56, y + 84), radius=18, fill=T.WHITE, outline=T.LINE, width=1.5)
         cy = y + 42
         tag_w = c.text_width(other.bet_type, "bold", 26) + 24
-        c.rect((84, cy - 22, 84 + tag_w, cy + 22), radius=8, fill=T.NAVY_SOFT)
-        c.text_center(84 + tag_w / 2, cy, other.bet_type, "bold", 26, T.NAVY)
-        c.mixed_text(84 + tag_w + 24, cy, other.winning_numbers, "num", 40, T.INK2)
-        c.mixed_text(1080 - 56 - 28, cy, f"{other.payout:,}円", "num", 44, T.INK, anchor="rm")
+        c.rect((84, cy - 22, 84 + tag_w, cy + 22), radius=8, fill=T.BG)
+        c.text_center(84 + tag_w / 2, cy, other.bet_type, "bold", 26, T.NIGHT)
+        c.mixed_text(84 + tag_w + 24, cy, other.winning_numbers, "num", 40, T.NIGHT)
+        c.mixed_text(1080 - 56 - 28, cy, f"{other.payout:,}円", "num", 44, T.NIGHT, anchor="rm")
         y += 84 + 14
     footer_bar(c, 90, "全レースの分析は uma-free.com", size=26)
     return c.save(path, fmt="JPEG")
@@ -669,7 +666,7 @@ def race_title(c: Canvas, x: float, y: float, card: RaceCard, *, s: float = 1.0,
     c.text(text_x, y + 18 * s, _race_meta(card), "bold", 20 * s, T.MUTED)
     badge = c.text_width(card.grade or "", "num" if _is_ascii(card.grade or "") else "bold", 22 * s) + 30 * s if card.grade else 0
     name, size = c.fit(card.race_name, "disp", 52 * s, max_width - (text_x - x) - badge - 14 * s, 30 * s)
-    c.text(text_x, y + d - 22 * s, name, "disp", size, T.INK)
+    c.text(text_x, y + d - 22 * s, name, "disp", size, T.NIGHT)
     if card.grade:
         grade_badge(c, text_x + c.text_width(name, "disp", size) + 14 * s, y + d - 22 * s, card.grade, 22 * s)
     return d
@@ -681,13 +678,13 @@ def render_threads_race(card: RaceCard, path: Path | str) -> str:
     x, width = 56, 968
     y = 110 + 48
     y += race_title(c, x, y, card, s=1.2) + 30
-    c.text(x, y + 14, f"AI偏差値 上位{min(5, len(card.scored_rows))}頭", "bold", 26, T.BRAND_DEEP)
+    c.text(x, y + 14, f"AI偏差値 上位{min(5, len(card.scored_rows))}頭", "bold", 26, T.BRAND)
     y += 44
     for index, row in enumerate(card.scored_rows[:5]):
         y += rank_row(c, x, y, width, row, index, s=0.98, bar_width=320) + 12
     if any(row.position for row in card.rows):
         y += 18
-        c.text(x, y + 14, "序盤の位置取り", "bold", 26, T.TURF_DEEP)
+        c.text(x, y + 14, "序盤の位置取り", "bold", 26, T.TURF)
         y += 40
         lanes_block(c, x, y, width, card, size=36, label_width=100)
     runners = f"全{card.runners}頭" if card.runners else "全頭"
@@ -699,7 +696,7 @@ def render_threads_race(card: RaceCard, path: Path | str) -> str:
 # Instagram カルーセル（1080×1350 × 最大6枚）
 # ---------------------------------------------------------------------------
 def _page_number(c: Canvas, number: int, total: int, *, dark: bool = False) -> None:
-    c.text(1080 - 48, 44 + 13, f"{number} / {total}", "num", 26, T.ON_NIGHT_TEXT if dark else T.FAINT, anchor="rm")
+    c.text(1080 - 48, 44 + 13, f"{number} / {total}", "num", 26, T.ON_NIGHT_SUB if dark else T.MUTED, anchor="rm")
 
 
 def _carousel_cover(card: RaceCard, total: int) -> Canvas:
@@ -722,14 +719,14 @@ def _carousel_cover(card: RaceCard, total: int) -> Canvas:
     y += 26
     badge_w = grade_badge(c, 64, y + 32, card.grade, 34) if card.grade else 0
     meta = " · ".join(card.meta_parts(with_grade=False))
-    c.text(64 + badge_w + (18 if badge_w else 0), y + 32, meta, "bold", 34, T.ON_NIGHT_TEXT)
+    c.text(64 + badge_w + (18 if badge_w else 0), y + 32, meta, "bold", 34, T.ON_NIGHT_SUB)
     return c
 
 
 def _carousel_header(c: Canvas, title: str, number: int, total: int) -> float:
     lockup(c, 56, 56 + 23, 46)
     _page_number(c, number, total)
-    c.text(56, 56 + 46 + 40 + 34, title, "disp", 58, T.NAVY)
+    c.text(56, 56 + 46 + 40 + 34, title, "disp", 58, T.NIGHT)
     return 56 + 46 + 40 + 84
 
 
@@ -757,9 +754,9 @@ def _carousel_all(card: RaceCard, number: int, total: int) -> Canvas:
         mark_glyph(c, 56 + 28 + 15, cy, row.mark, 30 * scale)
         horse_no(c, 56 + 28 + 48 + 21 * scale, cy, 42 * scale, row.number, row.waku)
         name, size = c.fit(row.name, "disp", 32 * scale, 968 - 56 - 90 - 330, 20)
-        c.text(56 + 28 + 100, cy, name, "disp", size, T.INK)
+        c.text(56 + 28 + 100, cy, name, "disp", size, T.NIGHT)
         score = f"{row.score:.1f}" if row.score is not None else "--"
-        c.text(1080 - 56 - 28 - 250, cy, score, "num", 34 * scale, T.AI_DEEP if row.ai_rank == 1 else T.INK, anchor="rm")
+        c.text(1080 - 56 - 28 - 250, cy, score, "num", 34 * scale, T.BRAND if row.ai_rank == 1 else T.NIGHT, anchor="rm")
         score_bar(c, 1080 - 56 - 28 - 236, cy, 236, 10 * scale, row.score, highlight=row.ai_rank == 1)
         y += row_h
         if row is not card.rows[-1]:
@@ -770,7 +767,7 @@ def _carousel_all(card: RaceCard, number: int, total: int) -> Canvas:
 def _carousel_lanes(card: RaceCard, number: int, total: int) -> Canvas:
     c = Canvas(*PORTRAIT_SIZE, background=T.BG)
     y = _carousel_header(c, "展開予測", number, total)
-    c.text(56, y + 20, "1コーナーの位置取り予測。", "reg", 30, T.INK2)
+    c.text(56, y + 20, "1コーナーの位置取り予測。", "reg", 30, T.NIGHT)
     y += 80
     # 図の高さを先に測り、見出しの下から下の余白までの真ん中に置く（下に大きな空きを残さない）
     height = lanes_block(Canvas(10, 10), 0, 0, 968, card, size=76, label_width=140, min_lane_height=250)
@@ -793,18 +790,18 @@ def _carousel_advantages(card: RaceCard, number: int, total: int) -> Canvas:
     c.rect(box, radius=28, fill=T.WHITE, outline=T.LINE, width=1.5)
     axis = y + 36 + chart_h
     # 説明の文の代わりに、図の左に「有利」（上）・「不利」（下）の目印（サイトと同じ。2026-09-26）
-    c.text(box[0] + 24, y + 36 + 14, "有利", "bold", 26, T.BRAND_DEEP)
-    c.text(box[0] + 24, axis + chart_h - 14, "不利", "bold", 26, T.BAD)
+    c.text(box[0] + 24, y + 36 + 14, "有利", "bold", 26, T.BRAND)
+    c.text(box[0] + 24, axis + chart_h - 14, "不利", "bold", 26, T.GOAL)
     label_w = 24 + c.text_width("有利", "bold", 26) + 14
-    c.line((box[0] + label_w, axis, box[2] - 20, axis), T.LINE2, 2)
+    c.line((box[0] + label_w, axis, box[2] - 20, axis), T.LINE, 2)
     slot = (box[2] - box[0] - label_w - 20) / len(values)
     waku = {row.number: row.waku for row in card.rows}
     for index, (horse_number, value) in enumerate(values):
         cx = box[0] + label_w + slot * index + slot / 2
         bar_h = abs(value) / peak * chart_h
         bar_w = min(40, slot * 0.6)
-        color = T.BRAND if horse_number == best else T.BAD if horse_number == worst else (
-            _mix(T.BRAND, T.WHITE, 0.5) if value >= 0 else _mix(T.BAD, T.WHITE, 0.45)
+        color = T.BRAND if horse_number == best else T.GOAL if horse_number == worst else (
+            _mix(T.BRAND, T.WHITE, 0.5) if value >= 0 else _mix(T.GOAL, T.WHITE, 0.45)
         )
         if value >= 0:
             c.rect((cx - bar_w / 2, axis - bar_h, cx + bar_w / 2, axis), radius=min(8, bar_h / 2), fill=color)
@@ -821,8 +818,8 @@ def _carousel_closing(number: int, total: int) -> Canvas:
     c.text_center(540, 560, "対戦成績・馬番の傾向も", "disp", 60, T.WHITE)
     c.text_center(540, 560 + 80, "全レースで公開中", "disp", 60, T.WHITE)
     view_strip(c, 70, 750, 1080 - 140, visual=150, label_size=32, gap=18, dark=True)
-    c.text_center(540, 1010, "全レースの分析は", "bold", 34, T.ON_NIGHT_TEXT)
-    c.text_center(540, 1010 + 54, "プロフィールのリンクから", "bold", 34, T.ON_NIGHT_TEXT)
+    c.text_center(540, 1010, "全レースの分析は", "bold", 34, T.ON_NIGHT_SUB)
+    c.text_center(540, 1010 + 54, "プロフィールのリンクから", "bold", 34, T.ON_NIGHT_SUB)
     width = 56 + 56 * 0.28 + c.text_width("UMA-FREE", "brand", 56 * 0.56)
     lockup(c, 540 - width / 2, 1190, 56, dark=True)
     return c

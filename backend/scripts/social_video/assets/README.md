@@ -40,7 +40,7 @@ images/surfaces/dirt/vertical/sns-dirt.jpg      Shorts の背景（ダートの�
 
 - 横はホームの写真（`reference/UIdesign/uma-free-assets/hero-*-pc.png`）を右端に寄せて 16:9 に切り、芝は緑へ補正して 1920×1080 に。縦は SNS 画像の写真（`backend/assets/sns/`）を 1080×1920 に。
 - 書き出しは `.local/design-portfolio/impl/export_video_assets.py`（git の対象外）。
-- `courses/` のコースPNGは旧デザイン用で、新しい動画はサイトと同じコース図（`frontend/lib/course-shapes.ts`）を描きます。
+- `courses/` のコースPNGは旧デザイン用で、新しい動画はサイトと同じコース図（`frontend/lib/course-maps.ts`）を描きます。
 
 ## Broadcast Editorial用動画素材
 

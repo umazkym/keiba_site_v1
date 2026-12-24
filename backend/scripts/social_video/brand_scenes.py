@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from dataclasses import dataclass
@@ -19,7 +20,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Callable, Optional, Sequence
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 from .. import brand_tokens as T
 from ..sns_content import JRA_VENUES, WEEKDAYS, HorseRow, RaceCard, date_label, parse_date, race_card_from_api
@@ -31,7 +32,7 @@ from .visual_assets import VideoAsset, VisualAsset
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 VIDEO_ASSET_DIR = BACKEND_DIR / "assets" / "video"
 # サイトのコース図（CourseGlyph）と同じデータを読む。GitHub Actions でもリポジトリ全体を取得している。
-COURSE_SHAPES_PATH = BACKEND_DIR.parent / "frontend" / "lib" / "course-shapes.ts"
+COURSE_SHAPES_PATH = BACKEND_DIR.parent / "frontend" / "lib" / "course-maps.ts"
 
 LONG_SIZE = (1920, 1080)
 SHORT_SIZE = (1080, 1920)
@@ -251,78 +252,88 @@ def video_asset(name: str) -> Image.Image:
 
 @lru_cache(maxsize=1)
 def course_shapes() -> dict[str, dict]:
-    """frontend/lib/course-shapes.ts の24場。bbox は [左, 上, 右, 下]。"""
+    """frontend/lib/course-maps.ts の COURSE_GLYPHS（24場の小さいコース図）。座標は横100・高さ h。"""
     text = COURSE_SHAPES_PATH.read_text(encoding="utf-8")
-    pattern = re.compile(r'"([^"]+)": \{ bbox: \[([^\]]+)\], turf: (null|"[^"]*"), dirt: (null|"[^"]*") \}')
-    shapes: dict[str, dict] = {}
-    for name, bbox, turf, dirt in pattern.findall(text):
-        shapes[name] = {
-            "bbox": [float(value) for value in bbox.split(",")],
-            "turf": None if turf == "null" else turf.strip('"'),
-            "dirt": None if dirt == "null" else dirt.strip('"'),
-        }
-    return shapes
+    body = text.split("export const COURSE_GLYPHS", 1)[1]
+    return {
+        name: json.loads(value)
+        for name, value in re.findall(r'^  "([^"]+)": (\{.*\}),?$', body, flags=re.MULTILINE)
+    }
 
 
-def _subpaths(path_data: str) -> list[list[tuple[float, float]]]:
-    """「M… L… Z」だけの輪郭を多角形の並びにする。"""
-    polygons: list[list[tuple[float, float]]] = []
-    current: list[tuple[float, float]] = []
-    for command, body in re.findall(r"([MLZ])([^MLZ]*)", path_data):
+def _track_points(path_data: str, steps: int = 8) -> list[tuple[float, float]]:
+    """「M… Q… Z」の1周を点の並びにする（Q は2次の曲線）。"""
+    points: list[tuple[float, float]] = []
+    for command, body in re.findall(r"([MQZ])([^MQZ]*)", path_data):
         numbers = [float(value) for value in re.findall(r"-?\d+(?:\.\d+)?", body)]
-        points = list(zip(numbers[0::2], numbers[1::2]))
+        pairs = list(zip(numbers[0::2], numbers[1::2]))
         if command == "M":
-            if len(current) >= 3:
-                polygons.append(current)
-            current = points
-        elif command == "L":
-            current.extend(points)
+            points.extend(pairs)
+        elif command == "Q":
+            for (cx, cy), (ex, ey) in zip(pairs[0::2], pairs[1::2]):
+                sx, sy = points[-1]
+                for index in range(1, steps + 1):
+                    t = index / steps
+                    u = 1 - t
+                    points.append((u * u * sx + 2 * u * t * cx + t * t * ex, u * u * sy + 2 * u * t * cy + t * t * ey))
         else:
-            if len(current) >= 3:
-                polygons.append(current)
-            current = []
-    if len(current) >= 3:
-        polygons.append(current)
-    return polygons
+            points.append(points[0])
+    return points
+
+
+# サイトの CourseGlyph と同じ太さと余白（横100の座標）
+GLYPH_STROKE = 7
+GLYPH_PAD = 5
 
 
 def course_glyph_size(venue: str, max_width: float, max_height: float) -> Optional[tuple[float, float]]:
     shape = course_shapes().get(venue)
     if not shape:
         return None
-    left, top, right, bottom = shape["bbox"]
-    view_w, view_h = right - left + 28, bottom - top + 28
+    view_w, view_h = 100 + GLYPH_PAD * 2, shape["h"] + GLYPH_PAD * 2
     scale = min(max_width / view_w, max_height / view_h)
     return view_w * scale, view_h * scale
 
 
 def course_glyph(c: VideoCanvas, venue: str, x: float, y: float, width: float, *, active: Optional[str] = None) -> float:
-    """サイトの CourseGlyph と同じ塗り（芝＝緑、ダート＝茶、今回のコース以外は淡く）。高さを返す。"""
+    """サイトの CourseGlyph と同じ1本の線（芝＝緑、ダート＝茶、今回走らない方は灰、赤い点＝決勝線）。夜の面に置く。高さを返す。"""
     shape = course_shapes().get(venue)
     if not shape:
         return 0
-    left, top, right, bottom = shape["bbox"]
-    pad = 14
-    view_w, view_h = right - left + pad * 2, bottom - top + pad * 2
+    view_w, view_h = 100 + GLYPH_PAD * 2, shape["h"] + GLYPH_PAD * 2
     scale = c._s(width) / view_w
     height = width * view_h / view_w
-    turf_on = not active or active == "turf"
-    dirt_on = not active or active == "dirt"
-    fills = (("turf", T.TURF if turf_on else T.hex_to_rgb("#BCD9C6")), ("dirt", T.DIRT if dirt_on else T.hex_to_rgb("#E3CDB5")))
     origin_x, origin_y = c._s(x), c._s(y)
     size = (max(1, math.ceil(c._s(width))), max(1, math.ceil(c._s(height))))
-    for key, color in fills:
-        data = shape[key]
-        if not data:
-            continue
+
+    def dot(draw: ImageDraw.ImageDraw, px: float, py: float, radius: float) -> None:
+        cx, cy, r = (px + GLYPH_PAD) * scale, (py + GLYPH_PAD) * scale, radius * scale
+        draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+
+    colors = {"turf": T.TURF, "dirt": T.DIRT}
+    tracks = [key for key in ("turf", "dirt") if shape.get(key)]
+    # 走らない方を先に灰で、走る方をその上に色で描く
+    for key in sorted(tracks, key=lambda item: item == active):
+        color = colors[key] if not active or active == key else T.ON_NIGHT_LINE
         mask = Image.new("L", size, 0)
-        for polygon in _subpaths(data):
-            piece = Image.new("L", size, 0)
-            ImageDraw.Draw(piece).polygon(
-                [((px - left + pad) * scale, (py - top + pad) * scale) for px, py in polygon], fill=255
-            )
-            mask = ImageChops.difference(mask, piece)  # 塗りの規則 evenodd（内側の穴を抜く）
+        draw = ImageDraw.Draw(mask)
+        points = _track_points(shape[key]["d"])
+        draw.line(
+            [((px + GLYPH_PAD) * scale, (py + GLYPH_PAD) * scale) for px, py in points],
+            fill=255,
+            width=max(1, round(GLYPH_STROKE * scale)),
+        )
+        for px, py in points:
+            dot(draw, px, py, GLYPH_STROKE / 2)
         c._apply_mask(origin_x, origin_y, mask, color)
+
+    goal_track = shape.get("dirt") if active == "dirt" else shape.get("turf") or shape.get("dirt")
+    if goal_track:
+        goal_x, goal_y = goal_track["goal"]
+        for radius, color in ((GLYPH_STROKE * 0.86 + 1, T.NIGHT), (GLYPH_STROKE * 0.86 - 1, T.GOAL)):
+            mask = Image.new("L", size, 0)
+            dot(ImageDraw.Draw(mask), goal_x, goal_y, radius)
+            c._apply_mask(origin_x, origin_y, mask, color)
     return height
 
 
@@ -387,7 +398,7 @@ def long_date(value: str) -> str:
 
 def r_box(c: VideoCanvas, x: float, y: float, size: float, number: int, *, light: bool = False) -> None:
     """R番号の札（ポートフォリオの rBox）。"""
-    background, foreground = (T.WHITE, T.NAVY) if light else (T.NAVY, T.WHITE)
+    background, foreground = (T.WHITE, T.NIGHT) if light else (T.NIGHT, T.WHITE)
     c.rect((x, y, x + size, y + size), radius=size * 0.24, fill=background)
     number_text = str(number)
     number_size, r_size = size * 0.5, size * 0.28
@@ -403,7 +414,7 @@ def score_bar_dark(c: VideoCanvas, x: float, cy: float, width: float, height: fl
     if score is None:
         return
     ratio = max(0.04, min(1.0, (score - 30) / 50))
-    c.rect((x, cy - height / 2, x + width * ratio, cy + height / 2), radius=height / 2, fill=T.AI if highlight else T.BRAND)
+    c.rect((x, cy - height / 2, x + width * ratio, cy + height / 2), radius=height / 2, fill=T.BRAND if highlight else T.MUTED)
 
 
 def rank_row_dark(
@@ -427,13 +438,13 @@ def rank_row_dark(
     c.rect(
         (x, y, x + width, y + height),
         radius=16 * s,
-        fill=tint(T.AI, 0.16) if highlight else white(0.07),
-        outline=T.AI if highlight else white(0.14),
+        fill=white(0.12) if highlight else white(0.07),
+        outline=T.BRAND if highlight else white(0.14),
         width=2 if highlight else 1,
     )
     cy = y + height / 2
     cursor = x + 18 * s
-    c.text(cursor, cy, str(index + 1), "num", 30 * s, T.AI if highlight else T.ON_NIGHT_FAINT)
+    c.text(cursor, cy, str(index + 1), "num", 30 * s, T.WHITE if highlight else T.ON_NIGHT_SUB)
     cursor += 52 * s
     mark_glyph(c, cursor + 14 * s, cy, row.mark, 28 * s, dark=True)
     cursor += 46 * s
@@ -444,7 +455,7 @@ def rank_row_dark(
     name, name_size = c.fit(row.name, "disp", 32 * s, right - bar - 18 * s - cursor, 22 * s)
     c.text(cursor, cy, name, "disp", name_size, T.WHITE)
     score_text = f"{row.score:.1f}" if row.score is not None else "--"
-    c.text(right, cy - 6 * s, score_text, "num", 40 * s, T.AI if highlight else T.WHITE, anchor="rm")
+    c.text(right, cy - 6 * s, score_text, "num", 40 * s, T.WHITE, anchor="rm")
     score_bar_dark(c, right - bar, cy + 22 * s, bar, 7 * s, row.score, highlight=highlight)
     return height
 
@@ -489,7 +500,7 @@ def plan_lanes(
 
 
 def lanes_footer_height(size: float) -> float:
-    # 以前は凡例（琥珀の輪は…）と進行方向の行だった。説明書きを置かないため、下の余白だけ（2026-09-26）
+    # 以前は凡例（輪は…）と進行方向の行だった。説明書きを置かないため、下の余白だけ（2026-09-26）
     return 6.0
 
 
@@ -508,11 +519,11 @@ def stretch_lanes(plan: LanePlan, height: float) -> LanePlan:
 
 
 def draw_lanes(c: VideoCanvas, x: float, y: float, width: float, plan: LanePlan, *, dark: bool = False) -> float:
-    """位置取りの図。AI偏差値の上位3頭に琥珀の輪。凡例・進行方向などの説明書きは置かない（2026-09-26）。高さを返す。"""
+    """位置取りの図。AI偏差値の上位3頭にインディゴの輪。凡例・進行方向などの説明書きは置かない（2026-09-26）。高さを返す。"""
     size = plan.size
-    background = white(0.06) if dark else T.TURF_SOFT
-    label_color = T.ON_NIGHT_TEXT if dark else T.TURF_DEEP
-    separator = white(0.10) if dark else tint(T.TURF_DEEP, 0.18)
+    background = white(0.06) if dark else T.BG
+    label_color = T.ON_NIGHT_SUB if dark else T.TURF
+    separator = white(0.10) if dark else T.LINE
     c.rect((x, y, x + width, y + plan.height), radius=size * 0.5, fill=background)
     cursor = y + 6
     for index, (lane, placed, lane_height, rows) in enumerate(plan.lanes):
@@ -522,7 +533,7 @@ def draw_lanes(c: VideoCanvas, x: float, y: float, width: float, plan: LanePlan,
             cx = x + px + size / 2
             cy = top + slot * (size + 8) + size / 2
             if row.ai_rank and row.ai_rank <= 3:
-                c.circle(cx, cy, size / 2 + 5, outline=T.AI, width=size * 0.1)
+                c.circle(cx, cy, size / 2 + 5, outline=T.BRAND, width=size * 0.1)
             horse_no(c, cx, cy, size, row.number, row.waku)
         cursor += lane_height
         if index < len(plan.lanes) - 1:
@@ -559,11 +570,11 @@ def search_bar(c: VideoCanvas, x: float, cy: float, height: float, *, dark: bool
     """白い検索の窓に SEARCH_WORD、その右に「で検索」。サイトへの入り口を、動画の中の言葉で示す。幅を返す。"""
     word_size, box_width, tail_size, total = _search_parts(c, height)
     top = cy - height / 2
-    c.rect((x, top, x + box_width, top + height), radius=height / 2, fill=T.WHITE, outline=None if dark else T.LINE2, width=0 if dark else 2)
+    c.rect((x, top, x + box_width, top + height), radius=height / 2, fill=T.WHITE, outline=None if dark else T.LINE, width=0 if dark else 2)
     icon = height * 0.5
     magnifier(c, x + height * 0.36 + icon / 2, cy, icon, T.BRAND)
-    c.text(x + height * 0.36 + icon + height * 0.2, cy, SEARCH_WORD, "num", word_size, T.INK)
-    c.text(x + box_width + height * 0.22, cy, "で検索", "bold", tail_size, T.WHITE if dark else T.INK)
+    c.text(x + height * 0.36 + icon + height * 0.2, cy, SEARCH_WORD, "num", word_size, T.NIGHT)
+    c.text(x + box_width + height * 0.22, cy, "で検索", "bold", tail_size, T.WHITE if dark else T.NIGHT)
     return total
 
 
@@ -775,16 +786,16 @@ def build_long_intro(
     brand = element(directory / f"{prefix}_brand.png", (640, 90), lambda c: lockup(c, 0, 45, 72, dark=True))
 
     def title(c: VideoCanvas) -> None:
-        c.text(0, 30, long_date(target_date), "bold", 44, T.ON_NIGHT_TEXT)
+        c.text(0, 30, long_date(target_date), "bold", 44, T.ON_NIGHT_SUB)
         c.text(0, 160, f"全{race_count}レース", "brand", 150, T.WHITE)
-        c.text(0, 318, "AI分析", "brand", 150, T.AI)
+        c.text(0, 318, "AI分析", "brand", 150, T.WHITE)
 
     title_path = element(directory / f"{prefix}_title.png", (1700, 420), title)
     scope_text = "・".join(venue_names) + "の順に収録"
 
     def scope(c: VideoCanvas) -> None:
         fitted, size = c.fit(scope_text, "bold", 44, 1700, 30)
-        c.text(0, 32, fitted, "bold", size, T.ON_NIGHT_TEXT)
+        c.text(0, 32, fitted, "bold", size, T.ON_NIGHT_SUB)
 
     scope_path = element(directory / f"{prefix}_scope.png", (1700, 64), scope)
     bar = _progress_bar(directory / f"{prefix}_progress.png", 1700, 10, T.BRAND)
@@ -829,11 +840,11 @@ def build_long_chapter(
     top = round(area_top + (area_bottom - area_top - block_height) / 2)
 
     def heading(c: VideoCanvas) -> None:
-        c.text(0, 32, f"{chapter_index}場目 · {race_type}競馬", "bold", 44, T.ON_NIGHT_FAINT)
+        c.text(0, 32, f"{chapter_index}場目 · {race_type}競馬", "bold", 44, T.ON_NIGHT_SUB)
         name, size = c.fit(venue_name, "disp", 200, 860, 120)
         c.text(0, 64 + 110, name, "disp", size, T.WHITE)
         fitted, scope_size = c.fit(scope_text, "bold", 48, 860, 32)
-        c.text(0, 64 + 220 + 32, fitted, "bold", scope_size, T.ON_NIGHT_TEXT)
+        c.text(0, 64 + 220 + 32, fitted, "bold", scope_size, T.ON_NIGHT_SUB)
 
     heading_path = element(directory / f"{prefix}_heading.png", (860, 64 + 220 + 64), heading)
 
@@ -869,7 +880,7 @@ def build_long_chapter(
 
     def featured_card(c: VideoCanvas) -> None:
         c.rect((0, 0, card_width, 118), radius=24, fill=white(0.08), outline=white(0.14), width=2)
-        c.text(30, 59, label, "bold", 30, T.ON_NIGHT_FAINT)
+        c.text(30, 59, label, "bold", 30, T.ON_NIGHT_SUB)
         r_box(c, 30 + label_width, 24, 70, card.race_number, light=True)
         text_x = 30 + label_width + 70 + 22
         c.text(text_x, 59, name, "disp", name_size, T.WHITE)
@@ -920,9 +931,9 @@ def build_long_race(
     card = race_card(race)
     base_canvas = VideoCanvas(*LONG_SIZE, background=T.BG)
     base_canvas.rect((0, 0, 1920, 150), fill=T.NIGHT)
-    base_canvas.rect((0, 984, 1920, 1080), fill=T.PANEL)
+    base_canvas.rect((0, 984, 1920, 1080), fill=T.BG)
     base_canvas.line((0, 985, 1920, 985), T.LINE, 2)
-    base_canvas.text(90, 1032, LONG_FOOTER_TEXT, "bold", 32, T.INK2)
+    base_canvas.text(90, 1032, LONG_FOOTER_TEXT, "bold", 32, T.NIGHT)
     base_canvas.paste_logo(1920 - 90 - 54, 1032 - 27, 54)
     pill_height = 56
     search_bar(base_canvas, 1920 - 90 - 54 - 36 - search_bar_width(base_canvas, pill_height), 1032, pill_height, dark=False)
@@ -932,7 +943,7 @@ def build_long_race(
 
     def header(c: VideoCanvas) -> None:
         plate(c, 0, 33, 84, card.venue, card.race_number, tone="white")
-        counter_width = c.text(1740, 75, counter, "num", 40, T.ON_NIGHT_FAINT, anchor="rm")
+        counter_width = c.text(1740, 75, counter, "num", 40, T.ON_NIGHT_SUB, anchor="rm")
         c.text(114, 52, meta_line(card, date_label(card.date)), "bold", 28, T.ON_NIGHT_SUB)
         badge_width = (c.text_width(card.grade, "num" if card.grade.isascii() else "bold", 28) + 28 * 1.2 + 18) if card.grade else 0
         name, size = c.fit(card.race_name, "disp", 62, 1740 - 114 - counter_width - 60 - badge_width, 40)
@@ -946,7 +957,7 @@ def build_long_race(
     left_title = element(
         directory / f"{prefix}_top_title.png",
         (860, 40),
-        lambda c: c.text(0, 20, f"AI偏差値 上位{len(top)}頭", "bold", 32, T.BRAND_DEEP),
+        lambda c: c.text(0, 20, f"AI偏差値 上位{len(top)}頭", "bold", 32, T.BRAND),
     )
     placed = [
         # 見出しは切り替えの瞬間から出す（レースごとに白い面が一瞬空になると、44回のくり返しでちらつく）
@@ -976,7 +987,7 @@ def build_long_race(
     right_title = element(
         directory / f"{prefix}_lanes_title.png",
         (830, 40),
-        lambda c: c.text(0, 20, "展開予測（序盤の位置取り）", "bold", 32, T.TURF_DEEP),
+        lambda c: c.text(0, 20, "展開予測（序盤の位置取り）", "bold", 32, T.TURF),
     )
     placed.append(Placed(right_title, 1000, LONG_TITLE_TOP, 0.0, duration, enter=0.0))
     placed.append(_long_lanes(directory / f"{prefix}_lanes.png", plan, 0.34, duration))
@@ -1003,10 +1014,10 @@ def _long_rest_card(path: Path, rest: Sequence[HorseRow], first_hidden: int, hei
     text = rest_text(first_hidden, len(rest))
 
     def draw(c: VideoCanvas) -> None:
-        c.rect((0, 0, width, height), radius=20, fill=T.PANEL, outline=T.LINE, width=2)
+        c.rect((0, 0, width, height), radius=20, fill=T.BG, outline=T.LINE, width=2)
         top = (height - block) / 2
         line, size = c.fit(text, "bold", 34, inner, 26)
-        c.text(LONG_REST_PAD, top + 24, line, "bold", size, T.INK)
+        c.text(LONG_REST_PAD, top + 24, line, "bold", size, T.NIGHT)
         rest_chips(c, LONG_REST_PAD, top + 48 + 16, inner, rest, size=chip)
 
     return element(path, (width, height), draw)
@@ -1015,8 +1026,8 @@ def _long_rest_card(path: Path, rest: Sequence[HorseRow], first_hidden: int, hei
 def _long_lanes(path: Path, plan: Optional[LanePlan], start: float, duration: float) -> Placed:
     if plan is None:
         def empty(c: VideoCanvas) -> None:
-            c.rect((0, 0, 830, LONG_BODY_HEIGHT), radius=25, fill=T.TURF_SOFT)
-            c.text_center(415, LONG_BODY_HEIGHT / 2, "このレースは位置取りの予測がありません", "bold", 30, T.TURF_DEEP)
+            c.rect((0, 0, 830, LONG_BODY_HEIGHT), radius=25, fill=T.BG)
+            c.text_center(415, LONG_BODY_HEIGHT / 2, "このレースは位置取りの予測がありません", "bold", 30, T.TURF)
 
         return Placed(element(path, (830, LONG_BODY_HEIGHT), empty), 1000, LONG_BODY_TOP, start, duration, enter=0.3, dx=50)
 
@@ -1064,7 +1075,7 @@ def build_long_outro(directory: Path, *, duration: float, prefix: str = "999_out
     note = element(
         directory / f"{prefix}_note.png",
         (1920, 52),
-        lambda c: c.text_center(960, 26, f"{SITE_DOMAIN} · 登録不要 · 概要欄のリンクから", "bold", 34, T.ON_NIGHT_TEXT),
+        lambda c: c.text_center(960, 26, f"{SITE_DOMAIN} · 登録不要 · 概要欄のリンクから", "bold", 34, T.ON_NIGHT_SUB),
     )
     placed = [
         Placed(horse, 845, y_horse, 0.0, duration, enter=0.3, dy=24),
@@ -1296,12 +1307,12 @@ def draw_thumbnail(
         card = race_card(featured)
         main, note, badge = thumbnail_name_parts(card.race_name, card.grade)
         meta = f"{card.venue}{card.race_number}R"
-        aside = [(headline, T.WHITE), (accent, T.AI)]
+        aside = [(headline, T.WHITE), (accent, T.WHITE)]
         if not main:
             main, meta = meta, ""
     else:
         main, note, badge, meta = headline, "", "", ""
-        aside = [(accent, T.AI)]
+        aside = [(accent, T.WHITE)]
 
     # 下の行：日付 ＋「全Nレース」＋「AI分析」
     number, weekday = short_date(target_date).split("(", 1)
@@ -1326,13 +1337,13 @@ def draw_thumbnail(
         if badge:
             x += thumbnail_badge(c, x, y + meta_height / 2, badge, 46) + 18
         if meta:
-            c.text(x, y + meta_height / 2, meta, "bold", 48, T.ON_NIGHT_TEXT)
+            c.text(x, y + meta_height / 2, meta, "bold", 48, T.ON_NIGHT_SUB)
         y += meta_height + 14
     for index, line in enumerate(lines):
         cy = y + name_size * THUMBNAIL_NAME_PITCH * (index + 0.5)
         line_width = c.text(left, cy, line, "brand", name_size, T.WHITE)
         if note and index == len(lines) - 1:
-            c.text(left + line_width + name_size * 0.1, cy + name_size * 0.18, note, "bold", name_size * THUMBNAIL_NOTE_RATIO, T.ON_NIGHT_TEXT)
+            c.text(left + line_width + name_size * 0.1, cy + name_size * 0.18, note, "bold", name_size * THUMBNAIL_NOTE_RATIO, T.ON_NIGHT_SUB)
     y += name_height
     if others_text:
         c.text(left, y + 12 + others_height / 2, others_text, "brand", others_size, T.ON_NIGHT_SUB)
@@ -1379,12 +1390,12 @@ def draw_short_thumbnail(
         card = race_card(featured)
         main, note, badge = thumbnail_name_parts(card.race_name, card.grade)
         meta = f"{card.venue}{card.race_number}R"
-        aside = [(headline, T.WHITE), (accent, T.AI)]
+        aside = [(headline, T.WHITE), (accent, T.WHITE)]
         if not main:
             main, meta = meta, ""
     else:
         main, note, badge, meta = headline, "", "", ""
-        aside = [(accent, T.AI)]
+        aside = [(accent, T.WHITE)]
 
     lines, name_size = thumbnail_name_layout(
         c,
@@ -1433,14 +1444,14 @@ def draw_short_thumbnail(
         if badge:
             x += thumbnail_badge(c, x, y + meta_height / 2, badge, 56) + 24
         if meta:
-            c.text(x, y + meta_height / 2, meta, "bold", 60, T.ON_NIGHT_TEXT)
+            c.text(x, y + meta_height / 2, meta, "bold", 60, T.ON_NIGHT_SUB)
         y += meta_height
     y += 8
     for index, line in enumerate(lines):
         cy = y + name_size * THUMBNAIL_NAME_PITCH * (index + 0.5)
         line_width = c.text(left, cy, line, "brand", name_size, T.WHITE)
         if note and index == len(lines) - 1:
-            c.text(left + line_width + name_size * 0.1, cy + name_size * 0.18, note, "bold", name_size * THUMBNAIL_NOTE_RATIO, T.ON_NIGHT_TEXT)
+            c.text(left + line_width + name_size * 0.1, cy + name_size * 0.18, note, "bold", name_size * THUMBNAIL_NOTE_RATIO, T.ON_NIGHT_SUB)
     y += name_height
     if others_text:
         y += 12
@@ -1635,12 +1646,12 @@ def _short_header(path: Path, card: RaceCard, race_index: int, race_total: int) 
         meta, meta_size = c.fit(meta_line(card, short_date(card.date)), "bold", 32, SHORT_NAME_WIDTH - x - counter_width, 24)
         c.text(x, row_center, meta, "bold", meta_size, T.ON_NIGHT_SUB)
         if counter:
-            c.text(SHORT_NAME_WIDTH, row_center, counter, "num", 34, T.ON_NIGHT_FAINT, anchor="rm")
+            c.text(SHORT_NAME_WIDTH, row_center, counter, "num", 34, T.ON_NIGHT_SUB, anchor="rm")
         for index, line in enumerate(lines):
             cy = SHORT_NAME_TOP + line_height * (index + 0.5)
             line_width = c.text(0, cy, line, "brand", size, T.WHITE)
             if note and index == len(lines) - 1:
-                c.text(line_width + size * 0.1, cy + size * 0.18, note, "bold", size * THUMBNAIL_NOTE_RATIO, T.ON_NIGHT_TEXT)
+                c.text(line_width + size * 0.1, cy + size * 0.18, note, "bold", size * THUMBNAIL_NOTE_RATIO, T.ON_NIGHT_SUB)
 
     return element(path, (SHORT_WIDTH, height), draw), height
 
@@ -1654,9 +1665,9 @@ def position_dots(c: VideoCanvas, x: float, cy: float, position: Optional[str], 
     radius = size * 0.24
     active = {"後方": 0, "中団": 1, "先行": 2}.get(position or "")
     for index in range(3):
-        c.circle(x + radius + index * radius * 2.8, cy, radius, fill=T.NAVY if index == active else T.LINE2)
+        c.circle(x + radius + index * radius * 2.8, cy, radius, fill=T.NIGHT if index == active else T.LINE)
     text_x = x + radius * 2 + 2 * radius * 2.8 + size * 0.36
-    width = c.text(text_x, cy, position or "予測なし", "bold", size, T.INK)
+    width = c.text(text_x, cy, position or "予測なし", "bold", size, T.NIGHT)
     return text_x - x + width
 
 
@@ -1664,7 +1675,7 @@ def _short_cover(directory: Path, card: RaceCard) -> list[tuple[Path, int, float
     """表紙：最初の1.2秒でレース名と AI偏差値1位が分かる。2位との差と序盤の位置取りも添える。"""
     leader = card.scored_rows[0] if card.scored_rows else None
     items: list[tuple[Path, int, float]] = [
-        (_short_label(directory / "010_cover_label.png", "AI偏差値 1位", T.AI), SHORT_LEFT, 0)
+        (_short_label(directory / "010_cover_label.png", "AI偏差値 1位", T.WHITE), SHORT_LEFT, 0)
     ]
     if leader is None:
         return items
@@ -1675,17 +1686,17 @@ def _short_cover(directory: Path, card: RaceCard) -> list[tuple[Path, int, float
 
     def leader_card(c: VideoCanvas) -> None:
         c.rect((0, 0, SHORT_WIDTH, card_height), radius=36, fill=T.WHITE)
-        c.rect((0, 0, SHORT_WIDTH, card_height), radius=36, outline=T.AI, width=4)
+        c.rect((0, 0, SHORT_WIDTH, card_height), radius=36, outline=T.BRAND, width=4)
         horse_no(c, 48 + 60, 48 + 60, 120, leader.number, leader.waku)
         name, size = c.fit(leader.name, "disp", 96, inner_right - (48 + 120 + 28), 52)
-        c.text(48 + 120 + 28, 108, name, "disp", size, T.INK)
+        c.text(48 + 120 + 28, 108, name, "disp", size, T.NIGHT)
         c.line((48, 220, inner_right, 220), T.LINE, 2)
-        c.text(48, 290, "AI偏差値", "bold", 40, T.AI_DEEP)
-        c.text(40, 440, f"{leader.score:.1f}", "num", 210, T.AI_DEEP)
+        c.text(48, 290, "AI偏差値", "bold", 40, T.BRAND)
+        c.text(40, 440, f"{leader.score:.1f}", "num", 210, T.BRAND)
         column = 520
         if runner_up is not None:
             c.text(column, 290, "2位との差", "bold", 38, T.MUTED)
-            c.text(column, 368, f"+{leader.score - runner_up.score:.1f}", "num", 84, T.INK)
+            c.text(column, 368, f"+{leader.score - runner_up.score:.1f}", "num", 84, T.NIGHT)
         c.text(column, 466, "序盤の位置取り", "bold", 38, T.MUTED)
         position_dots(c, column, 536, leader.position, size=46)
         score_bar(c, 48, 628, inner_right - 48, 20, leader.score, highlight=True)
@@ -1700,7 +1711,7 @@ def _short_top5(directory: Path, card: RaceCard, *, branded: bool) -> list[tuple
     s = 1.8
     row_height = 80 * s
     items: list[tuple[Path, int, float]] = [
-        (_short_label(directory / "020_top5_label.png", f"AI偏差値 上位{len(rows)}頭", T.ON_NIGHT_TEXT), SHORT_LEFT, 0)
+        (_short_label(directory / "020_top5_label.png", f"AI偏差値 上位{len(rows)}頭", T.ON_NIGHT_SUB), SHORT_LEFT, 0)
     ]
     cursor = 72.0
     for index, row in enumerate(rows):
@@ -1741,7 +1752,7 @@ def _short_lanes(directory: Path, plan: Optional[LanePlan]) -> list[tuple[Path, 
     if plan is None:
         return []
     stretched = stretch_lanes(plan, SHORT_LANES_MIN_HEIGHT)
-    label = _short_label(directory / "030_lanes_label.png", "序盤の位置取り", T.ON_NIGHT_TEXT)
+    label = _short_label(directory / "030_lanes_label.png", "序盤の位置取り", T.ON_NIGHT_SUB)
     lanes_path = element(directory / "031_lanes.png", (SHORT_WIDTH, stretched.height), lambda c: draw_lanes(c, 0, 0, SHORT_WIDTH, stretched, dark=True))
     return [(label, SHORT_LEFT, 0), (lanes_path, SHORT_LEFT, 72)]
 
@@ -1798,7 +1809,7 @@ def _short_closing(directory: Path, *, branded: bool) -> list[tuple[Path, int, f
     if not branded:
         note = "過去データをもとにした参考情報です"
         items.append((
-            element(directory / "043_closing_note.png", (SHORT_WIDTH, 60), lambda c: c.text_center(SHORT_WIDTH / 2, 30, note, "bold", 40, T.ON_NIGHT_TEXT)),
+            element(directory / "043_closing_note.png", (SHORT_WIDTH, 60), lambda c: c.text_center(SHORT_WIDTH / 2, 30, note, "bold", 40, T.ON_NIGHT_SUB)),
             SHORT_LEFT,
             cursor,
         ))
@@ -1810,7 +1821,7 @@ def _short_closing(directory: Path, *, branded: bool) -> list[tuple[Path, int, f
     def search(c: VideoCanvas) -> None:
         width = search_bar_width(c, bar_height)
         search_bar(c, (SHORT_WIDTH - width) / 2, bar_height / 2, bar_height, dark=True)
-        c.text_center(SHORT_WIDTH / 2, bar_height + 24 + 26, f"{SITE_DOMAIN} · 登録不要", "bold", 38, T.ON_NIGHT_TEXT)
+        c.text_center(SHORT_WIDTH / 2, bar_height + 24 + 26, f"{SITE_DOMAIN} · 登録不要", "bold", 38, T.ON_NIGHT_SUB)
 
     items.append((element(directory / "043_closing_search.png", (SHORT_WIDTH, search_height), search), SHORT_LEFT, cursor))
     return items

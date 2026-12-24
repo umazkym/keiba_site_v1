@@ -48,19 +48,19 @@ const RecordBar = ({ summary }: { summary: RateSummary | null | undefined }) => 
     const { sample_size: starts, wins, places } = summary;
     const width = (count: number) => `${Math.min(100, Math.max(0, (count / starts) * 100))}%`;
     return (
-        <span className="flex min-w-0 flex-col gap-[3px]">
-            <span className="flex h-[7px] overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_1px_#CDD2E2]" aria-hidden="true">
+        <span className="flex min-w-0 flex-col gap-1">
+            <span className="flex h-[7px] overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_1px_#E2E5EF]" aria-hidden="true">
                 <span className="h-full bg-navy" style={{ width: width(wins) }} />
                 <span className="h-full bg-brand-300" style={{ width: width(places - wins) }} />
             </span>
-            <span className="whitespace-nowrap text-[12px] leading-tight text-slate-700">
+            <span className="whitespace-nowrap text-[12px] leading-snug text-slate-700">
                 <Num>{starts}</Num>走 <Num>{wins}</Num>勝・3着内<Num>{places}</Num>
             </span>
         </span>
     );
 };
 
-const ROW_CLASS = 'flex min-h-10 items-center gap-2.5 border-t border-slate-300 py-1 text-[13px] text-slate-900';
+const ROW_CLASS = 'flex min-h-10 items-center gap-2 border-t border-slate-300 py-1 text-[14px] text-slate-900';
 
 const DetailRow = ({
     label,
@@ -78,9 +78,9 @@ const DetailRow = ({
     const isLinked = Boolean(href || onClick);
     const content = (
         <>
-            <span className={`w-[96px] shrink-0 break-words font-bold leading-[1.3] ${isLinked ? 'text-brand-700' : ''}`}>
+            <span className={`w-[96px] shrink-0 break-words font-bold leading-snug ${isLinked ? 'text-brand-700' : ''}`}>
                 {label}
-                {note && <small className="block text-[11px] font-normal leading-[1.3] text-slate-500">{note}</small>}
+                {note && <small className="block text-[12px] font-normal leading-snug text-slate-500">{note}</small>}
             </span>
             <span className="min-w-0 flex-1">{children}</span>
         </>
@@ -171,7 +171,7 @@ export const RunnerDetailPanel = ({
     const renderRecord = (summary: RateSummary | undefined) => (features ? <RecordBar summary={summary} /> : <Placeholder />);
 
     return (
-        <div className="runner-detail px-3 pb-1.5 md:grid md:grid-cols-2 md:gap-x-8 md:px-5 md:pb-3">
+        <div className="runner-detail px-3 pb-2 md:grid md:grid-cols-2 md:gap-x-8 md:px-6 md:pb-3">
             {state.status === 'error' ? (
                 <div className={ROW_CLASS}>
                     <RetryNote text="成績を読み込めませんでした。" onRetry={retry} />

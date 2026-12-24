@@ -22,22 +22,22 @@ export function EntityArticleSection({
   articles,
   archiveHref,
   archiveLabel = "記事",
-  spacingClass = "mt-10",
+  spacingClass = "mt-8",
 }: EntityArticleSectionProps) {
   if (articles.length === 0) {
     return null;
   }
 
   return (
-    <section className={`${spacingClass} rounded-[14px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:p-6`}>
+    <section className={`${spacingClass} rounded-xl bg-white p-3 ring-1 ring-inset ring-slate-200 sm:p-6`}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h2 className="font-display text-[19px] font-bold leading-snug text-slate-900 sm:text-[21px]">{title}</h2>
+          <h2 className="font-display text-[20px] font-bold leading-snug text-slate-900">{title}</h2>
           {description && (
-            <p className="mt-1.5 max-w-3xl text-[14px] leading-[1.75] text-slate-700">{description}</p>
+            <p className="mt-1 max-w-3xl text-[14px] leading-relaxed text-slate-700">{description}</p>
           )}
         </div>
-        <div className="flex items-center gap-3 text-[13px] text-slate-500">
+        <div className="flex items-center gap-3 text-[14px] text-slate-500">
           <span>{articles.length}件</span>
           {archiveHref && (
             <Link
@@ -46,7 +46,7 @@ export function EntityArticleSection({
               className="inline-flex min-h-8 items-center gap-1 font-bold text-brand-700 transition-colors duration-150 hover:text-brand-600"
             >
               {archiveLabel}
-              <LineIcon name="chevR" size={15} className="block" />
+              <LineIcon name="chevR" size={16} className="block" />
             </Link>
           )}
         </div>
@@ -58,9 +58,9 @@ export function EntityArticleSection({
             <Link
               prefetch={false}
               href={`/articles/${article.slug}`}
-              className="group flex h-full flex-col gap-1.5 py-3.5"
+              className="group flex h-full flex-col gap-2 py-3"
             >
-              <span className="flex flex-wrap items-center gap-2 text-[12.5px] text-slate-500">
+              <span className="flex flex-wrap items-center gap-2 text-[12px] text-slate-500">
                 <ArticleCategoryTag category={article.category} />
                 <time dateTime={new Date(article.date).toISOString()}>{formatArticleDate(article.date)}</time>
                 {article.contentTarget && (
@@ -69,11 +69,11 @@ export function EntityArticleSection({
                   </span>
                 )}
               </span>
-              <span className="line-clamp-2 text-balance text-[15px] font-bold leading-[1.55] text-slate-900 transition-colors duration-150 [overflow-wrap:anywhere] [word-break:keep-all] group-hover:text-brand-700">
+              <span className="line-clamp-2 text-balance text-[14px] font-bold leading-relaxed text-slate-900 transition-colors duration-150 [overflow-wrap:anywhere] [word-break:keep-all] group-hover:text-brand-700">
                 <PhraseText phrases={splitJaPhrases(article.title)} />
               </span>
               {article.description && (
-                <span className="line-clamp-2 text-[13.5px] leading-[1.7] text-slate-600">{article.description}</span>
+                <span className="line-clamp-2 text-[14px] leading-relaxed text-slate-600">{article.description}</span>
               )}
             </Link>
           </li>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { LineIcon } from '@/components/LineIcon';
 
 // 記事の本文を読み終えた所に置く、レースのページへの1行の枠。
 // クリックは ArticleEngagementTracker が <article> の中の /races/ へのリンクとして拾う
@@ -47,13 +47,13 @@ export function ArticleEndRaceLink({ race }: ArticleEndRaceLinkProps) {
         data-race-name={race?.raceName}
         data-race-date={race?.raceDate}
         data-preview-state={race ? 'available' : 'generic'}
-        className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-brand-200 bg-slate-50 px-3 py-2.5 transition-colors duration-150 hover:border-brand-300 hover:bg-brand-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:px-4 sm:py-3"
+        className="flex min-h-10 items-center justify-between gap-3 rounded-xl border border-brand-200 bg-slate-50 px-3 py-2 transition-colors duration-150 hover:border-brand-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:px-4 sm:py-3"
       >
         <span className="min-w-0">
-          <span className="block text-sm font-bold leading-tight text-slate-950 sm:text-base">{title}</span>
+          <span className="block text-sm font-bold leading-snug text-slate-950 sm:text-base">{title}</span>
           <span className="mt-1 block text-xs font-semibold text-slate-600">{description}</span>
         </span>
-        <ArrowRight className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
+        <LineIcon name="arrowR" size={16} className="block shrink-0 text-brand-700" />
       </Link>
     </div>
   );

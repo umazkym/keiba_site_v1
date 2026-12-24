@@ -13,7 +13,7 @@ import { resolveWaku } from '@/lib/race-display';
 const getWakuColorClasses = (waku: number | null): string => getWakuClasses(waku);
 
 const HorseNumberCircle = ({ number, waku, compact = false }: { number: number, waku: number | null, compact?: boolean }) => (
-    <div className={`${compact ? 'h-5 w-5 text-[10px] border' : 'h-7 w-7 text-sm border-2'} rounded-full flex items-center justify-center font-bold shadow-sm shrink-0 ${getWakuColorClasses(waku)}`}>
+    <div className={`${compact ? 'h-5 w-5 text-[12px] border' : 'h-6 w-6 text-sm border-2'} rounded-full flex items-center justify-center font-bold shrink-0 ${getWakuColorClasses(waku)}`}>
         {number}
     </div>
 );
@@ -29,11 +29,11 @@ const MatchupMatrixSkeleton = ({ runnerCount }: { runnerCount: number }) => {
     const compact = runnerCount >= 16;
     return (
         <div className="overflow-hidden bg-white" aria-hidden="true">
-            <div className={`${compact ? 'h-[42px]' : 'h-[50px]'} border-b border-slate-200 bg-slate-50`} />
+            <div className={`${compact ? 'h-10' : 'h-[50px]'} border-b border-slate-200 bg-slate-50`} />
             {Array.from({ length: rows }).map((_, index) => (
                 <div
                     key={index}
-                    className={`${compact ? 'h-[21px]' : 'h-[28px]'} border-b border-slate-100 ${index % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}`}
+                    className={`${compact ? 'h-6' : 'h-8'} border-b border-slate-100 ${index % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}`}
                 >
                     <div className="h-full w-[18%] border-r border-slate-100 bg-slate-100/70" />
                 </div>
@@ -46,7 +46,7 @@ const MatchupMatrixSkeleton = ({ runnerCount }: { runnerCount: number }) => {
 const MOBILE_MATRIX_HEIGHT = 'calc(100vw - 60px)';
 
 const MobileMatrixSkeleton = () => (
-    <div className="px-2 pb-2.5 pt-1" aria-hidden="true">
+    <div className="px-2 pb-2 pt-1" aria-hidden="true">
         <div className="rounded-lg bg-slate-50" style={{ height: MOBILE_MATRIX_HEIGHT }} />
     </div>
 );
@@ -60,10 +60,10 @@ type MatchupSelection = {
 const MatchupDetails = ({ rowHorse, colHorse, record }: MatchupSelection) => (
     <div className="max-w-xl text-left text-slate-700">
         <h4 className="font-bold border-b border-slate-200 pb-1 mb-2">{rowHorse.horse_name} vs {colHorse.horse_name}</h4>
-        <div className="mb-2 text-center text-[15px] font-semibold sm:text-lg">
-            <span className="text-green-500">{record.win}</span>
+        <div className="mb-2 text-center text-[14px] font-semibold sm:text-lg">
+            <span className="text-turf">{record.win}</span>
             <span className="text-slate-500 mx-1">-</span>
-            <span className="text-red-500">{record.loss}</span>
+            <span className="text-goal">{record.loss}</span>
             <span className="text-slate-500 mx-1">-</span>
             <span className="text-slate-500">{record.draw}</span>
         </div>
@@ -78,7 +78,7 @@ const MatchupDetails = ({ rowHorse, colHorse, record }: MatchupSelection) => (
                             <div className="font-semibold">{new Date(h.race_date).toLocaleDateString()} {h.venue_name}</div>
                             <div>
                                 {rowRank}着 vs {colRank}着
-                                <span className={`ml-2 font-bold ${isWin ? 'text-green-500' : 'text-red-500'}`}>
+                                <span className={`ml-2 font-bold ${isWin ? 'text-turf' : 'text-goal'}`}>
                                     {isWin ? '勝利' : '敗北'}
                                 </span>
                             </div>
@@ -94,6 +94,8 @@ const TableView = ({ predictions, matchupData, onSelect }: { predictions: HorseP
     const { matchup_data } = matchupData;
     const sortedHorses = [...predictions].sort((a, b) => a.horse_number - b.horse_number);
     const isCompact = sortedHorses.length >= 16;
+    // 2行（勝ち越し数と 勝-負-分）が入る高さ。12px＋4px＋12px が切れないように 32px 取る
+    const cellHeight = isCompact ? 'h-6' : 'h-8';
     const firstColPercent = isCompact ? 24 : 20;
     const horseColPercent = (100 - firstColPercent) / Math.max(sortedHorses.length, 1);
 
@@ -108,13 +110,13 @@ const TableView = ({ predictions, matchupData, onSelect }: { predictions: HorseP
                 </colgroup>
                 <thead>
                     <tr className="border-b border-slate-200 bg-slate-50">
-                        <th className="px-1 py-2 text-left text-[11px] font-bold text-slate-500">馬名</th>
+                        <th className="px-1 py-2 text-left text-[12px] font-bold text-slate-500">馬名</th>
                         {sortedHorses.map(horse => {
                             const resolvedWaku = (horse.waku_number && horse.waku_number >= 1 && horse.waku_number <= 8)
                                 ? horse.waku_number
                                 : getWakuNumber(horse.horse_number, sortedHorses.length);
                             return (
-                                <th key={horse.horse_id} className="px-0.5 py-1" title={horse.horse_name}>
+                                <th key={horse.horse_id} className="px-1 py-1" title={horse.horse_name}>
                                     <div className='flex items-center justify-center'>
                                         <HorseNumberCircle number={horse.horse_number} waku={resolvedWaku} compact={isCompact} />
                                     </div>
@@ -131,35 +133,35 @@ const TableView = ({ predictions, matchupData, onSelect }: { predictions: HorseP
                         return (
                             <tr key={rowHorse.horse_id} className={rowIndex % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}>
                                 <th className="border-b border-slate-100 px-1 py-1 text-left sticky-col">
-                                    <div className='flex min-w-0 items-center gap-1.5'>
+                                    <div className='flex min-w-0 items-center gap-2'>
                                         <HorseNumberCircle number={rowHorse.horse_number} waku={resolvedWaku} compact={isCompact} />
-                                        <span className='min-w-0 break-words text-[11px] font-semibold text-slate-700'>{rowHorse.horse_name}</span>
+                                        <span className='min-w-0 break-words text-[12px] font-semibold text-slate-700'>{rowHorse.horse_name}</span>
                                     </div>
                                 </th>
                                 {sortedHorses.map((colHorse) => {
                                     if (colHorse.horse_id === rowHorse.horse_id) return <td key={colHorse.horse_id} className="border-b border-slate-100 bg-slate-100"></td>;
                                     const record = matchup_data[`${rowHorse.horse_id}_vs_${colHorse.horse_id}`];
-                                    let content = <div className="flex h-7 items-center justify-center"><span className="text-[11px] text-slate-300">-</span></div>;
+                                    let content = <div className={`flex ${cellHeight} items-center justify-center`}><span className="text-xs text-slate-500">-</span></div>;
                                     let cellClass = 'bg-white';
                                     let textColorClass = 'text-slate-500';
 
                                     if (record && (record.win > 0 || record.loss > 0 || record.draw > 0)) {
                                         const netWins = record.win - record.loss;
                                         if (netWins > 0) {
-                                            cellClass = 'bg-emerald-50';
-                                            textColorClass = 'text-green-700';
+                                            cellClass = 'bg-turf/10';
+                                            textColorClass = 'text-turf';
                                         } else if (netWins < 0) {
-                                            cellClass = 'bg-rose-50';
-                                            textColorClass = 'text-red-700';
+                                            cellClass = 'bg-goal/10';
+                                            textColorClass = 'text-goal';
                                         } else {
                                             cellClass = 'bg-slate-100';
                                             textColorClass = 'text-slate-700';
                                         }
                                         content = (
-                                            <div className="flex h-7 flex-col items-center justify-center leading-none">
-                                                <span className={`font-bold ${isCompact ? 'text-[11px]' : 'text-xs'} ${textColorClass}`}>{netWins > 0 ? `+${netWins}` : netWins}</span>
+                                            <div className={`flex ${cellHeight} flex-col items-center justify-center gap-1 leading-none`}>
+                                                <span className={`text-xs font-bold leading-none ${textColorClass}`}>{netWins > 0 ? `+${netWins}` : netWins}</span>
                                                 {!isCompact && (
-                                                    <span className="mt-0.5 w-full truncate text-center text-[9px] tracking-tighter text-slate-500">{record.win}-{record.loss}-{record.draw}</span>
+                                                    <span className="w-full overflow-hidden whitespace-nowrap text-center text-xs leading-none text-slate-500">{record.win}-{record.loss}-{record.draw}</span>
                                                 )}
                                             </div>
                                         );
@@ -190,8 +192,8 @@ const TableView = ({ predictions, matchupData, onSelect }: { predictions: HorseP
 
 const getCellTone = (record: MatchupRecord) => {
     const diff = record.win - record.loss;
-    if (diff > 0) return 'bg-turf-soft text-turf-deep';
-    if (diff < 0) return 'bg-[#FCE4E8] text-[#C8364A]';
+    if (diff > 0) return 'bg-turf/10 text-turf';
+    if (diff < 0) return 'bg-goal/10 text-goal';
     return 'bg-slate-50 text-slate-500';
 };
 
@@ -212,7 +214,7 @@ const MobileMatrixView = ({ predictions, matchupData, onSelect }: { predictions:
     const horses = [...predictions].sort((a, b) => a.horse_number - b.horse_number);
     const runnerCount = predictions.length;
     if (horses.length < 2) {
-        return <p className="px-3.5 py-5 text-center text-sm text-slate-500">出走馬が2頭未満のため、対戦成績を出せません。</p>;
+        return <p className="px-3 py-4 text-center text-sm text-slate-500">出走馬が2頭未満のため、対戦成績を出せません。</p>;
     }
     const scale = mobileScale(horses.length);
     const gridStyle = {
@@ -221,10 +223,10 @@ const MobileMatrixView = ({ predictions, matchupData, onSelect }: { predictions:
     } satisfies CSSProperties;
 
     return (
-        <div className="grid gap-px px-2 pb-2.5 pt-1" style={gridStyle}>
+        <div className="grid gap-px px-2 pb-2 pt-1" style={gridStyle}>
             <span aria-hidden="true" />
             {horses.map((horse) => (
-                <span key={`head-${horse.horse_id}`} className="flex items-center justify-center pb-0.5" title={horse.horse_name} aria-hidden="true">
+                <span key={`head-${horse.horse_id}`} className="flex items-center justify-center pb-1" title={horse.horse_name} aria-hidden="true">
                     <HorseNumber number={horse.horse_number} waku={resolveWaku(horse, runnerCount)} size={scale.badge} />
                 </span>
             ))}
@@ -236,18 +238,18 @@ const MobileMatrixView = ({ predictions, matchupData, onSelect }: { predictions:
                     {horses.map((colHorse) => {
                         const key = `${rowHorse.horse_id}-${colHorse.horse_id}`;
                         if (colHorse.horse_id === rowHorse.horse_id) {
-                            return <span key={key} className="aspect-square rounded-[3px] bg-slate-200" aria-hidden="true" />;
+                            return <span key={key} className="aspect-square rounded-sm bg-slate-200" aria-hidden="true" />;
                         }
                         const record = matchup_data[`${rowHorse.horse_id}_vs_${colHorse.horse_id}`];
                         if (!record || (record.win === 0 && record.loss === 0 && record.draw === 0)) {
-                            return <span key={key} className="aspect-square rounded-[3px] bg-slate-50" aria-label={`${rowHorse.horse_name}と${colHorse.horse_name}の対戦はありません`} />;
+                            return <span key={key} className="aspect-square rounded-sm bg-slate-50" aria-label={`${rowHorse.horse_name}と${colHorse.horse_name}の対戦はありません`} />;
                         }
                         return (
                             <button
                                 key={key}
                                 type="button"
                                 onClick={() => onSelect({ rowHorse, colHorse, record })}
-                                className={`flex aspect-square min-w-0 cursor-pointer items-center justify-center rounded-[3px] font-num font-bold leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 ${getCellTone(record)}`}
+                                className={`flex aspect-square min-w-0 cursor-pointer items-center justify-center rounded-sm font-num font-bold leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 ${getCellTone(record)}`}
                                 aria-label={`${rowHorse.horse_name}から見た${colHorse.horse_name}との対戦 ${record.win}勝${record.loss}敗${record.draw > 0 ? `${record.draw}分` : ''}。詳細を表示`}
                             >
                                 {formatNet(record)}
@@ -333,12 +335,12 @@ export const MatchupTable = ({ race }: { race: RacePrediction }) => {
 
     return (
         <div className="race-panel overflow-hidden">
-            <div className="race-section-toolbar flex flex-col gap-1 px-3.5 pt-1.5 md:flex-row md:items-center md:justify-between md:gap-2 md:border-b md:border-slate-200 md:px-5 md:py-4">
+            <div className="race-section-toolbar flex flex-col gap-1 px-3 pt-2 md:flex-row md:items-center md:justify-between md:gap-2 md:border-b md:border-slate-200 md:px-6 md:py-4">
                 <div className='flex min-h-10 items-center gap-2 md:min-h-0'>
                     <h2 id="race-matchup-heading" className="race-section-heading race-section-heading--flush !mb-0 whitespace-nowrap">対戦成績</h2>
                     <AccessibleInfo
                         label="過去対決成績の説明を表示"
-                        buttonClassName="hit-44 after:-inset-x-2.5 h-6 w-6 bg-slate-200 text-xs font-bold text-slate-700 transition-colors duration-150 hover:bg-slate-300"
+                        buttonClassName="hit-44 after:-inset-x-2 h-6 w-6 bg-slate-200 text-xs font-bold text-slate-700 transition-colors duration-150 hover:bg-slate-300"
                     >
                         <span className="mb-1 block font-bold text-slate-900">過去対決成績とは？</span>
                         <span className="block">出走馬同士が過去に同じレースで直接対決した際の成績です。</span>
@@ -361,17 +363,17 @@ export const MatchupTable = ({ race }: { race: RacePrediction }) => {
                 </div>
                 {isPeriodOpen && (
                     <div id="matchup-period-panel" className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-2 md:hidden">
-                        <input aria-label="集計開始日" type="date" value={startDate} onChange={e => setDateRange(current => ({ ...current, startDate: e.target.value }))} className="min-h-9 min-w-0 rounded border border-slate-300 bg-white px-2 text-[11px]" />
+                        <input aria-label="集計開始日" type="date" value={startDate} onChange={e => setDateRange(current => ({ ...current, startDate: e.target.value }))} className="min-h-8 min-w-0 rounded border border-slate-300 bg-white px-2 text-[12px]" />
                         <span className="shrink-0 text-slate-400">–</span>
-                        <input aria-label="集計終了日" type="date" value={endDate} onChange={e => setDateRange(current => ({ ...current, endDate: e.target.value }))} className="min-h-9 min-w-0 rounded border border-slate-300 bg-white px-2 text-[11px]" />
+                        <input aria-label="集計終了日" type="date" value={endDate} onChange={e => setDateRange(current => ({ ...current, endDate: e.target.value }))} className="min-h-8 min-w-0 rounded border border-slate-300 bg-white px-2 text-[12px]" />
                     </div>
                 )}
-                <div className="hidden w-full flex-col gap-1 text-[11px] md:flex md:w-auto md:flex-row md:items-center md:gap-2 md:text-sm">
+                <div className="hidden w-full flex-col gap-1 text-[12px] md:flex md:w-auto md:flex-row md:items-center md:gap-2 md:text-sm">
                     <label htmlFor="start-date" className="shrink-0 font-semibold text-slate-500 md:font-medium">期間</label>
                     <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1 md:flex md:w-auto">
-                        <input id="start-date" type="date" value={startDate} onChange={e => setDateRange(current => ({ ...current, startDate: e.target.value }))} className="min-w-0 rounded border border-slate-300 p-1 text-[11px] md:w-auto md:text-sm" />
+                        <input id="start-date" type="date" value={startDate} onChange={e => setDateRange(current => ({ ...current, startDate: e.target.value }))} className="min-w-0 rounded border border-slate-300 p-1 text-[12px] md:w-auto md:text-sm" />
                         <span className="shrink-0 text-slate-400">-</span>
-                        <input aria-label="集計終了日" type="date" value={endDate} onChange={e => setDateRange(current => ({ ...current, endDate: e.target.value }))} className="min-w-0 rounded border border-slate-300 p-1 text-[11px] md:w-auto md:text-sm" />
+                        <input aria-label="集計終了日" type="date" value={endDate} onChange={e => setDateRange(current => ({ ...current, endDate: e.target.value }))} className="min-w-0 rounded border border-slate-300 p-1 text-[12px] md:w-auto md:text-sm" />
                     </div>
                 </div>
             </div>
@@ -392,7 +394,7 @@ export const MatchupTable = ({ race }: { race: RacePrediction }) => {
                     </div>
                 )}
                 {!showLoadingState && error && (
-                    <div className="flex min-h-[inherit] items-center justify-center p-6 text-center text-sm text-red-600">
+                    <div className="flex min-h-[inherit] items-center justify-center p-6 text-center text-sm text-goal">
                         {error}
                     </div>
                 )}

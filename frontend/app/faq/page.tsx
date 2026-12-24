@@ -41,7 +41,7 @@ export default function FAQPage() {
                 <FAQClient showTopAd={shouldRenderAds} questionPhrases={faqItems.map((item) => splitJaPhrases(item.question))} />
                 {/* 広告: FAQコンテンツ後。スマホは下の余白をフッターの余白だけにする（2026-09-25） */}
                 {shouldRenderAds && (
-                    <div className="mx-auto w-full max-w-[840px] sm:px-4 sm:pb-8">
+                    <div className="page-col page-col-text sm:pb-8">
                         <AdUnit slot="9407670747" placement="inline" />
                     </div>
                 )}

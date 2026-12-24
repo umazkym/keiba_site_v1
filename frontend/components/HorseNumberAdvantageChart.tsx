@@ -19,10 +19,10 @@ const MAX_RUNNERS_FOR_BADGES = 14;
 
 const getBarColor = (value: number, isBest: boolean, isWorst: boolean) => {
     if (isBest) return 'bg-brand-600';
-    if (isWorst) return 'bg-rose-600';
-    if (value > 0) return 'bg-brand-300';
-    if (value < 0) return 'bg-rose-300';
-    return 'bg-slate-400';
+    if (isWorst) return 'bg-goal';
+    if (value > 0) return 'bg-slate-300';
+    if (value < 0) return 'bg-slate-300';
+    return 'bg-slate-300';
 };
 
 const getInterpretation = (value: number) => {
@@ -36,7 +36,7 @@ export const HorseNumberAdvantageChart = ({ advantages, courseType, distance, ru
     const runnerAdvantages = runnerSet ? (advantages ?? []).filter((item) => runnerSet.has(item.horse_number)) : advantages;
     if (!runnerAdvantages || runnerAdvantages.length === 0) {
         return (
-            <div className="rounded-lg bg-slate-100 p-4 text-center text-sm text-slate-600">
+            <div className="rounded-xl bg-slate-100 p-4 text-center text-sm text-slate-600">
                 <p>データ不足のため表示できません</p>
             </div>
         );
@@ -64,10 +64,10 @@ export const HorseNumberAdvantageChart = ({ advantages, courseType, distance, ru
     return (
         <div className="flex h-full flex-col" aria-label={chartLabel}>
             {/* 左に「有利（上）・不利（下）」の目印。説明文の代わり（2026-09-26 利用者の指定） */}
-            <div className="flex min-h-0 flex-1 gap-1.5">
-            <div className="flex w-6 shrink-0 flex-col justify-between text-[11px] font-bold leading-none" aria-hidden="true">
+            <div className="flex min-h-0 flex-1 gap-2">
+            <div className="flex w-6 shrink-0 flex-col justify-between text-[12px] font-bold leading-none" aria-hidden="true">
                 <span className="text-brand-700">有利</span>
-                <span className="text-rose-600">不利</span>
+                <span className="text-goal">不利</span>
             </div>
             <div className="relative min-h-0 flex-1" role="img" aria-label={`${chartLabel}（上ほど有利、下ほど不利）`}>
                 <div className="absolute inset-x-0 border-t border-slate-400" style={{ top: `${zeroTop}%` }} />
@@ -100,7 +100,7 @@ export const HorseNumberAdvantageChart = ({ advantages, courseType, distance, ru
                 </ul>
             </div>
             </div>
-            <div className="mt-1.5 flex shrink-0 gap-1.5" aria-hidden="true">
+            <div className="mt-1 flex shrink-0 gap-2" aria-hidden="true">
             <span className="w-6 shrink-0" />
             <div className="grid min-w-0 flex-1 gap-px sm:gap-1" style={gridStyle}>
                 {sortedAdvantages.map((entry) => (
@@ -109,7 +109,7 @@ export const HorseNumberAdvantageChart = ({ advantages, courseType, distance, ru
                             <HorseNumber number={entry.horse_number} waku={runnerWaku?.[entry.horse_number]} size={20} />
                         </span>
                     ) : (
-                        <span key={entry.horse_number} className="truncate text-center font-num text-[12px] font-bold text-slate-700 md:text-[13px]">
+                        <span key={entry.horse_number} className="truncate text-center font-num text-[12px] font-bold text-slate-700 md:text-[14px]">
                             {entry.horse_number}
                         </span>
                     )

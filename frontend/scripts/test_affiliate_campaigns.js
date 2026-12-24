@@ -160,7 +160,7 @@ assert.match(slotSource, /rel="sponsored nofollow noopener noreferrer"/);
 // 1行の帯：帯そのものが44px以上のリンク・PR の表示・年齢の注記
 assert.match(slotSource, /if \(variant === 'line'\)/);
 assert.match(slotSource, /className="flex min-h-11 items-center/);
-assert.match(slotSource, /campaign\.attention && \(\s*<span className="block truncate text-\[11px\]/);
+assert.match(slotSource, /campaign\.attention && \(\s*<span className="block truncate text-\[12px\]/);
 const raceTabsSource = fs.readFileSync(
     path.join(frontendRoot, 'components', 'RaceTabs.tsx'),
     'utf8',

@@ -263,13 +263,13 @@ export const AdUnit = ({
                     {/* スクロール中の再描画負荷を抑えるため、広告待機面は静止表示にする。 */}
                     {!adLoaded && !adUnfilled && (
                         <div className="ad-reserve-stripes absolute inset-0 z-0 flex items-center justify-center rounded-lg pointer-events-none">
-                            <span className="text-[10px] font-semibold tracking-wider text-slate-400">広告</span>
+                            <span className="text-[12px] font-semibold text-slate-400">広告</span>
                         </div>
                     )}
                     <div className={`ad-highlight relative z-10 w-full ${!adLoaded ? 'opacity-0 pointer-events-none' : 'opacity-100 transition-opacity duration-500'}`}>
                         {/* 広告がロードされた場合のみラベルを表示 */}
                         {label && adLoaded && (
-                            <div className="mb-1 select-none text-center text-[10px] tracking-wider text-slate-400">
+                            <div className="mb-1 select-none text-center text-[12px] text-slate-400">
                                 {label}
                             </div>
                         )}

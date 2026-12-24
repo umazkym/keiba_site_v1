@@ -52,7 +52,7 @@ export function AccessibleInfo({ label, children, buttonClassName = '', trigger 
                 <span
                     id={tooltipId}
                     role="tooltip"
-                    className="absolute right-0 top-full z-40 mt-1.5 w-[min(18rem,calc(100vw-2rem))] rounded-lg border border-slate-200 bg-white p-3 text-left text-xs font-normal leading-5 text-slate-700 shadow-lg"
+                    className="absolute right-0 top-full z-40 mt-1 w-[min(18rem,calc(100vw-2rem))] rounded-lg border border-slate-200 bg-white p-3 text-left text-xs font-normal leading-snug text-slate-700 shadow-elevated"
                 >
                     {children}
                 </span>

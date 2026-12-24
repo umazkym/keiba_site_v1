@@ -22,7 +22,7 @@ type SegmentedControlProps<T extends string> = {
 
 export function SegmentedControl<T extends string>({ options, value, onChange, ariaLabel, full = false, className = '' }: SegmentedControlProps<T>) {
     return (
-        <div role="group" aria-label={ariaLabel} className={`${full ? 'flex w-full' : 'inline-flex'} rounded-[10px] bg-slate-100 p-0.5 ${className}`}>
+        <div role="group" aria-label={ariaLabel} className={`${full ? 'flex w-full' : 'inline-flex'} rounded-md bg-slate-100 p-1 ring-1 ring-inset ring-slate-200 ${className}`}>
             {options.map((option) => {
                 const active = option.value === value;
                 return (
@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
                         aria-pressed={active}
                         disabled={option.disabled}
                         onClick={() => onChange(option.value)}
-                        className={`inline-flex h-7 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-[8px] text-[12.5px] font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:cursor-default disabled:opacity-50 ${full ? 'flex-1 px-1.5' : 'px-3'} ${active ? 'bg-white text-navy shadow-[0_1px_2px_rgba(20,26,61,0.16)]' : 'text-slate-500 hover:text-navy'}`}
+                        className={`inline-flex h-6 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-md text-[12px] font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:cursor-default disabled:opacity-50 ${full ? 'flex-1 px-2' : 'px-3'} ${active ? 'bg-white text-navy' : 'text-slate-500 hover:text-navy'}`}
                     >
                         {option.label}
                     </button>

@@ -166,7 +166,7 @@ export const InFeedAd = ({
     return (
         <div
             ref={containerRef}
-            className={`ad-reserve-stripes overflow-hidden rounded-xl border border-slate-200 relative w-full p-1.5 sm:p-3 sm:mt-2 sm:mb-2 ${adUnfilled ? 'invisible pointer-events-none' : ''} ${className}`}
+            className={`ad-reserve-stripes overflow-hidden rounded-xl border border-slate-200 relative w-full p-2 sm:p-3 sm:mt-2 sm:mb-2 ${adUnfilled ? 'invisible pointer-events-none' : ''} ${className}`}
             style={{ minHeight: '220px' }}
             data-ad-state={adLoaded ? 'filled' : adUnfilled ? 'unfilled' : 'loading'}
             data-ad-variant={analyticsVariant}
@@ -174,7 +174,7 @@ export const InFeedAd = ({
         >
 
             {/* 広告ラベル: コンテンツとの誤認を防ぐための表示 */}
-            <div className="absolute top-0 right-0 max-w-fit px-2 py-0.5 rounded-bl text-[9px] text-slate-400 font-medium tracking-wider bg-slate-100/80 z-10 pointer-events-none">
+            <div className="absolute top-0 right-0 max-w-fit px-2 py-0.5 rounded-bl text-[12px] text-slate-400 font-medium bg-slate-100/80 z-10 pointer-events-none">
                 広告
             </div>
 

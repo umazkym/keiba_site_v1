@@ -1,4 +1,4 @@
-import { BRAND_COLORS, LOGO_DOTS, LOGO_OUTER, LOGO_STROKES, LOGO_STROKE_WIDTH, LOGO_VIEWBOX } from '@/lib/brand';
+import { BRAND_COLORS, LOGO_DOTS, LOGO_LINE_COLOR, LOGO_OUTER, LOGO_STROKES, LOGO_STROKE_WIDTH, LOGO_VIEWBOX } from '@/lib/brand';
 
 type BrandMarkProps = {
     size: number;
@@ -22,12 +22,12 @@ export function BrandMark({ size, variant = 'auto', className }: BrandMarkProps)
             style={{ flexShrink: 0 }}
         >
             <circle cx="512" cy="512" r="405" fill={BRAND_COLORS.brand} />
-            <path d={LOGO_OUTER} fill="#FFFFFF" stroke={BRAND_COLORS.navy} strokeWidth={strokeWidth} strokeLinejoin="round" />
+            <path d={LOGO_OUTER} fill="#FFFFFF" stroke={LOGO_LINE_COLOR} strokeWidth={strokeWidth} strokeLinejoin="round" />
             {!small && LOGO_STROKES.map((d) => (
-                <path key={d.slice(0, 16)} d={d} fill="none" stroke={BRAND_COLORS.navy} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+                <path key={d.slice(0, 16)} d={d} fill="none" stroke={LOGO_LINE_COLOR} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
             ))}
             {LOGO_DOTS.map((dot) => (
-                <ellipse key={dot.cx} cx={dot.cx} cy={dot.cy} rx={dot.rx} ry={dot.ry} fill={BRAND_COLORS.navy} />
+                <ellipse key={dot.cx} cx={dot.cx} cy={dot.cy} rx={dot.rx} ry={dot.ry} fill={LOGO_LINE_COLOR} />
             ))}
         </svg>
     );
@@ -56,7 +56,7 @@ export function BrandLockup({ size = 40, tagline, tone = 'default', className = 
                 {tagline ? (
                     <span
                         className={`font-medium whitespace-nowrap ${inverse ? 'text-night-sub' : 'text-slate-500'}`}
-                        style={{ fontSize: Math.max(11, Math.round(size * 0.27)) }}
+                        style={{ fontSize: Math.max(12, Math.round(size * 0.27)) }}
                     >
                         {tagline}
                     </span>
@@ -80,7 +80,7 @@ type GuideHorseProps = {
 export function GuideHorse({ size, mood = 'normal', className }: GuideHorseProps) {
     const [eye, nostril] = LOGO_DOTS;
     const width = LOGO_STROKE_WIDTH;
-    const navy = BRAND_COLORS.navy;
+    const navy = LOGO_LINE_COLOR;
     return (
         <svg
             width={size}
@@ -91,7 +91,7 @@ export function GuideHorse({ size, mood = 'normal', className }: GuideHorseProps
             className={className ?? 'block'}
             style={{ flexShrink: 0, overflow: 'visible' }}
         >
-            <circle cx="512" cy="512" r="405" fill={BRAND_COLORS.brandTint} />
+            <circle cx="512" cy="512" r="405" fill={BRAND_COLORS.bg} />
             <path d={LOGO_OUTER} fill="#FFFFFF" stroke={navy} strokeWidth={width} strokeLinejoin="round" />
             {LOGO_STROKES.map((d) => (
                 <path key={d.slice(0, 16)} d={d} fill="none" stroke={navy} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
@@ -116,9 +116,9 @@ export function GuideHorse({ size, mood = 'normal', className }: GuideHorseProps
             <ellipse cx={nostril.cx} cy={nostril.cy} rx={nostril.rx} ry={nostril.ry} fill={navy} />
             {mood === 'look' && (
                 <>
-                    <circle cx="760" cy="250" r="18" fill={BRAND_COLORS.brandSoft} />
-                    <circle cx="815" cy="200" r="26" fill={BRAND_COLORS.brandSoft} />
-                    <circle cx="880" cy="140" r="36" fill={BRAND_COLORS.brandSoft} />
+                    <circle cx="760" cy="250" r="18" fill={BRAND_COLORS.line} />
+                    <circle cx="815" cy="200" r="26" fill={BRAND_COLORS.line} />
+                    <circle cx="880" cy="140" r="36" fill={BRAND_COLORS.line} />
                 </>
             )}
             {mood === 'sleep' && (

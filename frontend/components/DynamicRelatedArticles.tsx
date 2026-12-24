@@ -73,7 +73,7 @@ export function DynamicRelatedArticles({ venueName, courseType, distance, count 
 
     const thumbs = pickArticleThumbs(relatedArticles);
     return (
-        <div className="my-3 sm:my-5">
+        <div className="my-3 sm:my-6">
             <RelatedArticleList
                 headingId="race-related-articles-heading"
                 title="関連する分析記事"

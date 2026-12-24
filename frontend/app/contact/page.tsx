@@ -51,7 +51,7 @@ export default function ContactPage() {
             href={googleFormUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-soft transition-colors hover:bg-primary-light"
+            className="inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-800"
             aria-label="お問い合わせフォームを新しいタブで開く"
           >
             お問い合わせフォームを開く
@@ -69,7 +69,7 @@ export default function ContactPage() {
         <InfoSection title="主なお問い合わせ内容">
           <ul className="grid gap-3 md:grid-cols-2">
             {inquiryTypes.map((type) => (
-              <li key={type} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700">
+              <li key={type} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-bold text-slate-700">
                 {type}
               </li>
             ))}

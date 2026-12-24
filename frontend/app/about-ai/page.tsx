@@ -48,7 +48,7 @@ const TICKS = [30, 40, 50, 60, 70, 80];
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5">
+    <section className="rounded-xl border border-slate-200 bg-white p-3 sm:p-6">
       <h2 className="text-[18px] font-bold leading-snug text-slate-900 [overflow-wrap:anywhere] [word-break:keep-all] sm:text-[20px]"><PhraseText phrases={splitJaPhrases(title)} /></h2>
       {children}
     </section>
@@ -65,10 +65,10 @@ function ScoreScale() {
     >
       <div className="relative h-3 rounded-full bg-slate-100">
         <div className="absolute inset-y-0 left-[40%] right-0 rounded-r-full bg-brand-600" />
-        <div className="absolute inset-y-0 left-[70%] right-0 rounded-r-full bg-ai" />
+        <div className="absolute inset-y-0 left-[70%] right-0 rounded-r-full bg-brand-600" />
         <span className="absolute -top-1.5 left-[40%] h-6 w-[3px] -translate-x-1/2 rounded-full bg-navy" />
       </div>
-      <div className="relative mt-2.5 h-5 font-num text-[14px] font-semibold text-slate-500">
+      <div className="relative mt-2 h-5 font-num text-[14px] font-semibold text-slate-500">
         {TICKS.map((tick) => (
           <span
             key={tick}
@@ -79,9 +79,9 @@ function ScoreScale() {
           </span>
         ))}
       </div>
-      <div className="relative h-6 text-[12.5px] font-bold">
+      <div className="relative h-6 text-[12px] font-bold">
         <span className="absolute left-[40%] -translate-x-1/2 whitespace-nowrap text-navy">レースの平均</span>
-        <span className="absolute right-0 whitespace-nowrap text-ai-deep">評価が高い</span>
+        <span className="absolute right-0 whitespace-nowrap text-brand-600">評価が高い</span>
       </div>
     </div>
   );
@@ -99,7 +99,7 @@ export default function AboutAiPage() {
         ]}
       />
       <Breadcrumb />
-      <main className="mx-auto flex w-full max-w-[840px] flex-col gap-3 px-1 pb-8 pt-2 sm:gap-4 sm:px-4 sm:pb-14">
+      <main className="page-col page-col-text flex flex-col gap-3 pb-8 pt-2 sm:gap-4 sm:pb-12">
         <DataPageHead
           title="AI偏差値について"
           description="同じレースの出走馬どうしを比べるための数字です。"
@@ -108,7 +108,7 @@ export default function AboutAiPage() {
 
         <Panel title="50が、そのレースの平均">
           <ScoreScale />
-          <p className="mt-2 text-[14px] leading-[1.8] text-slate-700 sm:text-[15px]">
+          <p className="mt-2 text-[14px] leading-relaxed text-slate-700 sm:text-[16px]">
             比べられるのは同じレースの中だけです。別のレースの60と60は、同じ強さを表しません。
           </p>
         </Panel>
@@ -119,15 +119,15 @@ export default function AboutAiPage() {
               <li key={feature.key} className="flex items-center gap-4 border-t border-slate-200 py-3 first:border-t-0 sm:[&:nth-child(2)]:border-t-0">
                 <span className="flex h-[30px] w-[74px] shrink-0 items-center"><RaceAnalysisFeatureVisual type={feature.visual} /></span>
                 <span className="min-w-0">
-                  <span className="block text-[15px] font-bold text-slate-900">{feature.title}</span>
-                  <span className="mt-0.5 block text-[13px] text-slate-600 [overflow-wrap:anywhere] [word-break:keep-all]"><PhraseText phrases={splitJaPhrases(feature.description)} /></span>
+                  <span className="block text-[14px] font-bold text-slate-900">{feature.title}</span>
+                  <span className="mt-1 block text-[14px] text-slate-600 [overflow-wrap:anywhere] [word-break:keep-all]"><PhraseText phrases={splitJaPhrases(feature.description)} /></span>
                 </span>
               </li>
             ))}
           </ul>
           <Link prefetch={false} href="/races/today" className="ui-btn ui-btn--primary mt-3">
             今日のレースで見る
-            <LineIcon name="arrowR" size={18} className="block shrink-0" />
+            <LineIcon name="arrowR" size={16} className="block shrink-0" />
           </Link>
         </Panel>
 
@@ -136,16 +136,16 @@ export default function AboutAiPage() {
         <Panel title="計算のしかた">
           <ol className="mt-2 divide-y divide-slate-200">
             {steps.map((step, index) => (
-              <li key={step.label} className="flex gap-3.5 py-2.5">
-                <span className="w-4 shrink-0 font-num text-[18px] font-semibold leading-[1.4] text-brand-700" aria-hidden="true">{index + 1}</span>
+              <li key={step.label} className="flex gap-3 py-2">
+                <span className="w-4 shrink-0 font-num text-[18px] font-semibold leading-snug text-brand-700" aria-hidden="true">{index + 1}</span>
                 <div className="min-w-0 sm:grid sm:flex-1 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-4">
-                  <h3 className="text-[14.5px] font-bold text-slate-900 sm:text-[15px]">{step.label}</h3>
-                  <p className="mt-0.5 text-[13.5px] leading-[1.7] text-slate-700 sm:mt-0 sm:text-[15px]">{step.body}</p>
+                  <h3 className="text-[14px] font-bold text-slate-900 sm:text-[16px]">{step.label}</h3>
+                  <p className="mt-1 text-[14px] leading-relaxed text-slate-700 sm:mt-0 sm:text-[16px]">{step.body}</p>
                 </div>
               </li>
             ))}
           </ol>
-          <p className="mt-1.5 border-t border-slate-200 pt-3 text-[13.5px] leading-[1.7] text-slate-700 sm:text-[15px]">
+          <p className="mt-1 border-t border-slate-200 pt-3 text-[14px] leading-relaxed text-slate-700 sm:text-[16px]">
             過去1年に平地で走ったことがない馬と、新馬戦・障害戦には、AI偏差値がつきません。
           </p>
         </Panel>
@@ -156,7 +156,7 @@ export default function AboutAiPage() {
               <li key={item} className="inline-flex h-8 items-center rounded-lg bg-slate-100 px-3 text-[14px] font-bold text-slate-700">{item}</li>
             ))}
           </ul>
-          <p className="mt-3 text-[14px] leading-[1.8] text-slate-700 sm:text-[15px]">
+          <p className="mt-3 text-[14px] leading-relaxed text-slate-700 sm:text-[16px]">
             騎手の成績と、同じ条件での成績は、出走表の馬の行を開くと見られます。{""}
             AI偏差値は結果を保証するものではなく、対戦成績や展開予測と合わせて見る参考の数字です。
           </p>
@@ -170,9 +170,9 @@ export default function AboutAiPage() {
             { href: "/articles", label: "データ分析記事" },
             { href: "/about", label: "運営者情報" },
           ].map((link) => (
-            <Link key={link.href} prefetch={false} href={link.href} className="flex min-h-12 items-center px-4 text-[14.5px] font-bold text-slate-900 transition-colors duration-150 hover:bg-slate-50 sm:px-6">
+            <Link key={link.href} prefetch={false} href={link.href} className="flex min-h-12 items-center px-4 text-[14px] font-bold text-slate-900 transition-colors duration-150 hover:bg-slate-50 sm:px-6">
               <span className="flex-1">{link.label}</span>
-              <LineIcon name="chevR" size={18} className="block shrink-0 text-slate-400" />
+              <LineIcon name="chevR" size={16} className="block shrink-0 text-slate-400" />
             </Link>
           ))}
         </nav>

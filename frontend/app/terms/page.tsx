@@ -224,13 +224,13 @@ function TermsContentSection({ section }: { section: Section }) {
             {section.intro && <p>{section.intro}</p>}
 
             {section.subsections?.map((subsection) => (
-                <div key={subsection.title} className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <div key={subsection.title} className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
                     <h3 className="text-base font-bold text-slate-900 sm:text-lg">{subsection.title}</h3>
-                    {subsection.intro && <p className="mt-2">{subsection.intro}</p>}
+                    {subsection.intro && <p>{subsection.intro}</p>}
                     {Array.isArray(subsection.content) &&
                         subsection.content.map((p) => <HtmlText key={p} html={p} />)}
                     {subsection.items && (
-                        <ul className="mt-3 list-disc space-y-2 pl-5">
+                        <ul className="list-disc space-y-2 pl-6">
                             {subsection.items.map((item) => (
                                 <li key={item}>{item}</li>
                             ))}
@@ -241,13 +241,13 @@ function TermsContentSection({ section }: { section: Section }) {
 
             {section.items && (
                 section.isOrdered ? (
-                    <ol className="list-decimal space-y-2 pl-5">
+                    <ol className="list-decimal space-y-2 pl-6">
                         {section.items.map((item) => (
                             <li key={item}>{item}</li>
                         ))}
                     </ol>
                 ) : (
-                    <ul className="list-disc space-y-2 pl-5">
+                    <ul className="list-disc space-y-2 pl-6">
                         {section.items.map((item) => (
                             <li key={item}>{item}</li>
                         ))}
@@ -256,7 +256,7 @@ function TermsContentSection({ section }: { section: Section }) {
             )}
 
             {section.contactInfo && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
                     <p><strong>運営者: </strong>{section.contactInfo.operator}</p>
                     <p><strong>サイト名: </strong>{section.contactInfo.siteName}</p>
                     <p><strong>お問い合わせフォーム: </strong><span dangerouslySetInnerHTML={{ __html: section.contactInfo.formLink }} /></p>

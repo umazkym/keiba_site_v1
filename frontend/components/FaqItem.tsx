@@ -6,12 +6,12 @@ import { LineIcon } from '@/components/LineIcon';
 export function FaqItem({ question, children, id }: { question: ReactNode; children: ReactNode; id?: string }) {
     return (
         <details id={id} className="group border-b border-slate-200 last:border-b-0">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-1.5 text-[14.5px] font-bold text-slate-900 md:min-h-[52px] md:text-[15.5px] [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-3 py-1 text-[14px] font-bold text-slate-900 md:min-h-12 md:text-[16px] [&::-webkit-details-marker]:hidden">
                 <span className="text-[18px] font-bold text-brand-600" aria-hidden="true">Q</span>
                 <span className="flex-1 [text-wrap:balance] [word-break:auto-phrase]">{question}</span>
-                <LineIcon name="chevD" size={18} className="block shrink-0 text-slate-500 transition-transform duration-150 group-open:rotate-180" />
+                <LineIcon name="chevD" size={16} className="block shrink-0 text-slate-500 transition-transform duration-150 group-open:rotate-180" />
             </summary>
-            <div className="mb-3 ml-[30px] text-pretty text-[13.5px] leading-[1.85] text-slate-700 md:text-[14.5px]">{children}</div>
+            <div className="mb-3 ml-8 text-pretty text-[14px] leading-loose text-slate-700">{children}</div>
         </details>
     );
 }

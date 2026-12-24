@@ -81,26 +81,8 @@ function getResultLabel(type: SearchIndexItem['type']) {
     }
 }
 
-function getBadgeClass(type: SearchIndexItem['type']) {
-    switch (type) {
-        case 'article':
-            return 'bg-brand-50 text-brand-700 border-brand-200';
-        case 'course':
-            return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-        case 'horse':
-            return 'bg-cyan-50 text-cyan-800 border-cyan-200';
-        case 'jockey':
-            return 'bg-purple-50 text-purple-700 border-purple-200';
-        case 'trainer':
-            return 'bg-indigo-50 text-indigo-800 border-indigo-200';
-        case 'grade':
-            return 'bg-amber-50 text-amber-700 border-amber-200';
-        case 'race':
-            return 'bg-orange-50 text-orange-700 border-orange-200';
-        default:
-            return 'bg-slate-100 text-slate-700 border-slate-200';
-    }
-}
+// 種類の札は1つの色にそろえる（種類は文字で読める。2026-12-24）
+const BADGE_CLASS = 'border-slate-200 bg-slate-50 text-slate-700';
 
 function isDataEntityType(type: SearchIndexItem['type']): type is DataEntityEventType {
     return ['course', 'horse', 'jockey', 'trainer', 'grade'].includes(type);
@@ -191,26 +173,26 @@ export default function SearchPageClient({ searchIndex }: { searchIndex: SearchI
     };
 
     return (
-        <div className="mx-auto w-full max-w-5xl px-2 pb-6 pt-2 sm:px-4 sm:pb-16">
-            <header className="rounded-[16px] bg-white p-4 ring-1 ring-inset ring-slate-200 sm:p-8">
-                <h1 className="font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[34px]">
+        <div className="page-col pb-6 pt-2 sm:pb-16">
+            <header className="rounded-xl bg-white p-3 ring-1 ring-inset ring-slate-200 sm:p-6">
+                <h1 className="font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[32px]">
                     サイト内検索
                 </h1>
-                <p className="mt-1.5 max-w-3xl text-[11.5px] leading-relaxed text-slate-600 sm:text-base">
+                <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600">
                     記事、レース関連ページ、運営情報をキーワードで探せます。レース名、騎手名、コース名などで検索してください。
                 </p>
-                <form onSubmit={handleSearchChange} className="mt-2.5">
-                    <div className="flex gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+                <form onSubmit={handleSearchChange} className="mt-2">
+                    <div className="flex gap-2">
                         <input
                             type="text"
                             name="q"
                             defaultValue={query}
-                            placeholder="例: 宝塚記念、東京芝2000m、騎手"
-                            className="min-w-0 flex-1 rounded-lg border border-transparent bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-800 outline-none focus:border-primary sm:px-4"
+                            placeholder="例: 東京芝2000m"
+                            className="h-10 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-base text-slate-900 outline-none focus:border-brand-600"
                         />
                         <button
                             type="submit"
-                            className="shrink-0 rounded-lg bg-slate-950 px-3 py-1.5 text-[11.5px] font-bold text-white transition-colors hover:bg-primary sm:px-6"
+                            className="ui-btn ui-btn--primary shrink-0"
                         >
                             検索
                         </button>
@@ -218,9 +200,9 @@ export default function SearchPageClient({ searchIndex }: { searchIndex: SearchI
                 </form>
             </header>
 
-            <main className="mt-2.5">
+            <main className="mt-2">
                 {query && (
-                    <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <p className="text-xs font-bold text-slate-600">
                             「<span className="text-slate-950">{query}</span>」の検索結果
                         </p>
@@ -233,15 +215,15 @@ export default function SearchPageClient({ searchIndex }: { searchIndex: SearchI
                 )}
 
                 {isLoading && (
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-soft">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
                         <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
                     </div>
                 )}
 
                 {searchPerformed && !isLoading && results.length === 0 && (
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-soft">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
                         <p className="text-xs font-bold text-slate-950">該当する項目が見つかりませんでした。</p>
-                        <p className="mt-1 text-[11px] text-slate-500">条件を少し広げるか、単語を変えて再検索してください。</p>
+                        <p className="mt-1 text-[12px] text-slate-500">条件を少し広げるか、単語を変えて再検索してください。</p>
                     </div>
                 )}
 
@@ -262,16 +244,16 @@ export default function SearchPageClient({ searchIndex }: { searchIndex: SearchI
                                         sample_size_bucket: sampleSizeBucket(result.sampleSize ?? 0),
                                     });
                                 }}
-                                className="group rounded-xl border border-slate-200 bg-white p-2.5 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50"
+                                className="group rounded-xl border border-slate-200 bg-white p-2 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50"
                             >
-                                <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11.5px] font-bold ${getBadgeClass(result.type)}`}>
+                                <span className={`inline-flex rounded-full border px-2 py-0.5 text-[12px] font-bold ${BADGE_CLASS}`}>
                                     {getResultLabel(result.type)}
                                 </span>
-                                <h2 className="mt-1.5 line-clamp-2 text-xs font-bold leading-snug text-slate-950 group-hover:text-primary">
+                                <h2 className="mt-1 line-clamp-2 text-xs font-bold leading-snug text-slate-950 group-hover:text-primary">
                                     {result.title}
                                 </h2>
-                                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-600">{result.description}</p>
-                                <p className="mt-1.5 truncate text-[12px] text-slate-500">{result.url}</p>
+                                <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-slate-600">{result.description}</p>
+                                <p className="mt-1 truncate text-[12px] text-slate-500">{result.url}</p>
                             </Link>
                         ))}
                     </div>

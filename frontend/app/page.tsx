@@ -110,7 +110,7 @@ const pickHeroPhoto = (venues: HomeVenueSummary[], jstHour: number): HomeHeroPho
 
 function Panel({ children, className = '', labelledBy }: { children: ReactNode; className?: string; labelledBy?: string }) {
     return (
-        <section aria-labelledby={labelledBy} className={`rounded-xl border border-slate-200 bg-white px-4 py-3.5 md:p-6 ${className}`}>
+        <section aria-labelledby={labelledBy} className={`rounded-xl border border-slate-200 bg-white p-3 md:p-6 ${className}`}>
             {children}
         </section>
     );
@@ -195,8 +195,8 @@ export default async function HomePage() {
             {/* ── 1. 写真の入口と前回の続き（PCは日付の行の右に前回の続き） ── */}
             <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-4">
                 <p className="hidden items-baseline gap-3 lg:order-1 lg:flex">
-                    <span className="font-display text-[22px] font-bold text-slate-900">{dateLabel}</span>
-                    <span className="text-[13.5px] font-bold text-slate-500">7:00ごろ更新{venueMeta ? ` · ${venueMeta}` : ''}</span>
+                    <span className="font-display text-[20px] font-bold text-slate-900">{dateLabel}</span>
+                    <span className="text-[14px] font-bold text-slate-500">7:00ごろ更新{venueMeta ? ` · ${venueMeta}` : ''}</span>
                 </p>
                 <div className="lg:order-3 lg:col-span-2">
                     <HomeHero
@@ -225,7 +225,7 @@ export default async function HomePage() {
                                 href={`/races/${todayStr}`}
                                 raceDate={todayStr}
                                 entryMethod="board_link"
-                                className="inline-flex items-center gap-1 whitespace-nowrap text-[13.5px] font-bold text-brand-700 transition-colors duration-150 hover:text-brand-600"
+                                className="inline-flex items-center gap-1 whitespace-nowrap text-[14px] font-bold text-brand-700 transition-colors duration-150 hover:text-brand-600"
                             >
                                 開催日のボード
                                 <LineIcon name="chevR" size={16} className="block" />
@@ -258,7 +258,7 @@ export default async function HomePage() {
                         {/* 本日の分析注目馬（注目馬が無い日は出さない） */}
                         {homeSpecialPicks.favored && (
                             <Panel labelledBy="home-pick-heading">
-                                <SectionHeader id="home-pick-heading" title="本日の分析注目馬" className="!mb-2.5 md:!mb-3" compact />
+                                <SectionHeader id="home-pick-heading" title="本日の分析注目馬" className="!mb-2 md:!mb-3" compact />
                                 <SpecialPickCard pick={specialPick} date={todayStr} precomputedPicks={homeSpecialPicks} />
                             </Panel>
                         )}
@@ -287,7 +287,7 @@ export default async function HomePage() {
                                 id="home-articles-heading"
                                 title="最新の分析記事"
                                 action={(
-                                    <Link prefetch={false} href="/articles" className="inline-flex items-center gap-1 whitespace-nowrap text-[13.5px] font-bold text-brand-700 transition-colors duration-150 hover:text-brand-600">
+                                    <Link prefetch={false} href="/articles" className="inline-flex items-center gap-1 whitespace-nowrap text-[14px] font-bold text-brand-700 transition-colors duration-150 hover:text-brand-600">
                                         すべて見る
                                         <LineIcon name="chevR" size={16} className="block" />
                                     </Link>
@@ -295,25 +295,25 @@ export default async function HomePage() {
                                 className="!mb-1 md:!mb-4"
                                 compact
                             />
-                            <ul className="flex flex-col md:grid md:grid-cols-3 md:gap-5">
+                            <ul className="flex flex-col md:grid md:grid-cols-3 md:gap-6">
                                 {latestArticles.map((article, index) => {
                                     return (
                                         <li key={article.slug} className={`border-b border-slate-200 last:border-b-0 md:border-b-0 ${index >= 3 ? 'md:hidden' : ''}`}>
                                             <Link
                                                 prefetch={false}
                                                 href={`/articles/${article.slug}`}
-                                                className="group flex gap-3 py-2.5 md:flex-col md:gap-2.5 md:py-0"
+                                                className="group flex gap-3 py-2 md:flex-col md:gap-2 md:py-0"
                                             >
                                                 <ArticleThumb
                                                     thumb={articleThumbs[index]}
                                                     sizes="(min-width: 1024px) 260px, (min-width: 768px) 30vw, 90px"
-                                                    className="h-[60px] w-[90px] shrink-0 rounded-[10px] max-[359px]:h-[48px] max-[359px]:w-[72px] md:aspect-[16/9] md:h-auto md:w-full md:rounded-xl"
+                                                    className="h-[60px] w-[90px] shrink-0 rounded-lg max-[359px]:h-[48px] max-[359px]:w-[72px] md:aspect-[16/9] md:h-auto md:w-full md:rounded-xl"
                                                 />
                                                 <span className="flex min-w-0 flex-col gap-1 md:contents">
-                                                    <span className="line-clamp-2 text-[14px] font-bold leading-normal text-slate-900 group-hover:text-brand-700 md:order-2 md:text-[15px] md:leading-[1.55]">
+                                                    <span className="line-clamp-2 text-[14px] font-bold leading-snug text-slate-900 group-hover:text-brand-700 md:order-2 md:leading-relaxed">
                                                         {article.title}
                                                     </span>
-                                                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-500 max-[359px]:gap-x-1.5 max-[359px]:text-[11.5px] md:order-1">
+                                                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-500 max-[359px]:gap-x-1 max-[359px]:text-[12px] md:order-1">
                                                         <ArticleCategoryTag category={article.category} />
                                                         <span className="inline-flex items-center gap-x-2 whitespace-nowrap max-[359px]:gap-x-1">
                                                             <ArticleCourseLabel thumb={articleThumbs[index]} />
@@ -327,7 +327,7 @@ export default async function HomePage() {
                                 })}
                             </ul>
                             {!shouldSuppressAdsInDevelopment && (
-                                <div className="mt-1 md:mt-5">
+                                <div className="mt-1 md:mt-6">
                                     <NativeCardAd slot="1489598374" variant="article" className="h-full" analyticsPlacement="home_article_feed_1" />
                                 </div>
                             )}
@@ -355,11 +355,11 @@ export default async function HomePage() {
 
                         <WeeklyGradeRaces variant="list" races={weeklyGradeRaces} topHorses={gradeRaceTopHorses} />
 
-                        <section aria-labelledby="home-search-heading" className="rounded-xl border border-slate-200 bg-white p-5">
-                            <h2 id="home-search-heading" className="text-[17px] font-bold text-slate-900">サイト内を探す</h2>
-                            <form action="/search" method="get" role="search" className="mt-3.5">
-                                <label className="flex h-12 items-center gap-2.5 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 transition-colors duration-150 focus-within:border-brand-600">
-                                    <LineIcon name="search" size={18} className="block shrink-0 text-slate-500" />
+                        <section aria-labelledby="home-search-heading" className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+                            <h2 id="home-search-heading" className="text-[18px] font-bold text-slate-900">サイト内を探す</h2>
+                            <form action="/search" method="get" role="search" className="mt-3">
+                                <label className="flex h-12 items-center gap-2 rounded-md border border-slate-300 bg-white px-3 transition-colors duration-150 focus-within:border-brand-600">
+                                    <LineIcon name="search" size={20} className="block shrink-0 text-slate-500" />
                                     <span className="sr-only">サイト内を検索</span>
                                     <input
                                         type="search"
@@ -370,7 +370,7 @@ export default async function HomePage() {
                                 </label>
                             </form>
                             {searchExamples.length > 0 && (
-                                <div className="mt-3 flex flex-wrap gap-1.5">
+                                <div className="mt-3 flex flex-wrap gap-2">
                                     {searchExamples.map((example) => (
                                         <Link
                                             key={example}
@@ -386,17 +386,17 @@ export default async function HomePage() {
                         </section>
 
                         {categoryCounts.length > 0 && (
-                            <section aria-labelledby="home-categories-heading" className="rounded-xl border border-slate-200 bg-white p-5">
-                                <h2 id="home-categories-heading" className="text-[17px] font-bold text-slate-900">記事のカテゴリ</h2>
-                                <ul className="mt-2.5">
+                            <section aria-labelledby="home-categories-heading" className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+                                <h2 id="home-categories-heading" className="text-[18px] font-bold text-slate-900">記事のカテゴリ</h2>
+                                <ul className="mt-2">
                                     {categoryCounts.map(([category, count]) => (
                                         <li key={category}>
                                             <Link
                                                 prefetch={false}
                                                 href={`/articles/category/${encodeURIComponent(category)}`}
-                                                className="flex min-h-[44px] items-center gap-2.5 border-b border-slate-200 text-[14px] font-bold text-slate-900 transition-colors duration-150 hover:text-brand-700"
+                                                className="flex min-h-10 items-center gap-2 border-b border-slate-200 text-[14px] font-bold text-slate-900 transition-colors duration-150 hover:text-brand-700"
                                             >
-                                                <span className={`h-2.5 w-2.5 rounded-[3px] ${getArticleCategoryStyle(category).fillClass}`} aria-hidden="true" />
+                                                <span className={`h-2 w-2 rounded-sm ${getArticleCategoryStyle(category).fillClass}`} aria-hidden="true" />
                                                 <span className="flex-1">{category}</span>
                                                 <span className="font-num font-semibold text-slate-500">{count}</span>
                                             </Link>

@@ -64,12 +64,12 @@ export const Footer = ({ todayString }: FooterProps) => {
     ];
 
     return (
-        <footer className="site-footer relative z-0 mt-4 bg-night pb-8 pt-5 text-night-sub sm:mt-12 sm:pb-16 sm:pt-12">
+        <footer className="site-footer relative z-0 mt-4 bg-night pb-8 pt-4 text-night-sub sm:mt-12 sm:pb-16 sm:pt-12">
             <div className="site-shell-wide px-4 sm:px-6">
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] lg:gap-10">
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] lg:gap-12">
                     <div className="max-w-sm">
                         <BrandLockup size={36} tone="inverse" tagline="完全無料のAI競馬分析" />
-                        <p className="mt-4 hidden text-sm leading-7 text-night-sub lg:block">
+                        <p className="mt-4 hidden text-sm leading-relaxed text-night-sub lg:block">
                             過去のレースデータをもとに、中央・地方の全レースのAI偏差値・対戦成績・展開・馬番の傾向を毎日公開しています。
                         </p>
                     </div>
@@ -92,14 +92,14 @@ export const Footer = ({ todayString }: FooterProps) => {
 
                     {groups.map((group) => (
                         <nav key={group.title} aria-label={group.title} className="hidden lg:block">
-                            <p className="text-[13px] font-bold tracking-[0.06em] text-white">{group.title}</p>
+                            <p className="text-[14px] font-bold text-white">{group.title}</p>
                             <ul className="mt-2 grid grid-cols-2 gap-x-4 lg:mt-3 lg:grid-cols-1">
                                 {group.links.map((link) => (
                                     <li key={link.href}>
                                         <Link
                                             href={link.href}
                                             prefetch={false}
-                                            className="flex min-h-10 items-center text-sm text-night-sub transition-colors duration-150 hover:text-white lg:min-h-9"
+                                            className="flex min-h-10 items-center text-sm text-night-sub transition-colors duration-150 hover:text-white lg:min-h-8"
                                         >
                                             {link.label}
                                         </Link>
@@ -110,7 +110,7 @@ export const Footer = ({ todayString }: FooterProps) => {
                     ))}
                 </div>
 
-                <div className="mt-3 flex flex-col gap-1.5 border-t border-white/[0.12] pt-4 text-xs leading-relaxed text-night-faint sm:mt-10 sm:gap-3 sm:pt-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+                <div className="mt-3 flex flex-col gap-1 border-t border-white/[0.12] pt-4 text-xs leading-relaxed text-night-faint sm:mt-12 sm:gap-3 sm:pt-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
                     <p className="text-night-faint">本サイトは統計情報の提供を目的としており、投票の推奨ではありません。馬券の購入は<span className="whitespace-nowrap">20歳になってから。</span></p>
                     {/* SNS のリンクは、見える間隔をそろえたまま、押せる範囲を左右に広げる（X は1文字なので箱を広げると間が不ぞろいになる） */}
                     <div className="flex flex-wrap items-center gap-x-8 gap-y-1">

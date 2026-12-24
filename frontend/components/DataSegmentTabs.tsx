@@ -52,11 +52,11 @@ export function DataSegmentTabs({
     };
 
     return (
-        <section className={`overflow-hidden rounded-[14px] border border-slate-200 bg-white sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent ${className}`.trim()}>
-            <div className="px-4 pb-2.5 pt-3.5 sm:hidden">
+        <section className={`overflow-hidden rounded-lg border border-slate-200 bg-white sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent ${className}`.trim()}>
+            <div className="px-3 pb-2 pt-3 sm:hidden">
                 <SectionHeader title={title} />
                 {/* 淡い面の中で選んだものだけ白く浮く。390pxでは1行に収まり、狭い画面では折り返さずに面の中を横に動かす */}
-                <div role="tablist" aria-label={title} className="mt-2.5 flex overflow-x-auto rounded-[10px] bg-slate-100 p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div role="tablist" aria-label={title} className="mt-2 flex overflow-x-auto rounded-lg bg-slate-100 p-1 ring-1 ring-inset ring-slate-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {tabs.map((tab, index) => {
                         const selected = index === current;
                         return (
@@ -70,9 +70,9 @@ export function DataSegmentTabs({
                                 tabIndex={selected ? 0 : -1}
                                 onClick={() => setActive(index)}
                                 onKeyDown={(event) => handleKeyDown(event, index)}
-                                className={`inline-flex h-7 flex-[1_0_auto] items-center justify-center whitespace-nowrap rounded-[8px] px-2.5 text-[12.5px] font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 ${
+                                className={`inline-flex h-6 flex-[1_0_auto] items-center justify-center whitespace-nowrap rounded-md px-3 text-[12px] font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 ${
                                     selected
-                                        ? 'bg-white text-navy shadow-[0_1px_2px_rgba(20,26,61,0.16)]'
+                                        ? 'bg-white text-navy'
                                         : 'text-slate-500 hover:text-navy'
                                 }`}
                             >
@@ -82,7 +82,7 @@ export function DataSegmentTabs({
                     })}
                 </div>
             </div>
-            <div className={`sm:grid sm:gap-5 ${gridClassName}`}>
+            <div className={`sm:grid sm:gap-6 ${gridClassName}`}>
                 {tabs.map((tab, index) => (
                     <div
                         key={tab.key}

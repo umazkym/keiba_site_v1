@@ -32,7 +32,7 @@ export const FAQClient = ({ showTopAd = true, questionPhrases }: { showTopAd?: b
         }
     }
 
-    const chipClass = (active: boolean) => `inline-flex h-8 items-center rounded-full px-4 text-[13.5px] font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:text-[14px] ${active
+    const chipClass = (active: boolean) => `inline-flex h-8 items-center rounded-full px-4 text-[14px] font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${active
         ? 'bg-navy text-white'
         : 'bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50'}`;
 
@@ -40,7 +40,7 @@ export const FAQClient = ({ showTopAd = true, questionPhrases }: { showTopAd?: b
         <div key={group.category} className="flex flex-col gap-3 sm:gap-6">
             <section
                 aria-labelledby={`faq-group-${groupIndex}`}
-                className="rounded-[16px] bg-white px-4 pb-1 pt-3.5 ring-1 ring-inset ring-slate-200 sm:px-6 sm:pt-5"
+                className="rounded-xl bg-white px-3 pb-1 pt-3 ring-1 ring-inset ring-slate-200 sm:px-6 sm:pt-6"
             >
                 <h2 id={`faq-group-${groupIndex}`} className="font-display text-[18px] font-bold text-navy sm:text-[20px]">
                     {group.category}
@@ -64,12 +64,12 @@ export const FAQClient = ({ showTopAd = true, questionPhrases }: { showTopAd?: b
     );
 
     return (
-        <div className="mx-auto flex w-full max-w-[840px] flex-col gap-3 pb-4 pt-1 sm:gap-6 sm:px-4 sm:pb-16 sm:pt-4">
+        <div className="page-col page-col-text flex flex-col gap-3 pb-4 pt-1 sm:gap-6 sm:pb-16 sm:pt-4">
             <header className="flex flex-col gap-2">
-                <h1 className="font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[34px]">
+                <h1 className="font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[32px]">
                     よくある質問
                 </h1>
-                <p className="text-[14px] leading-[1.75] text-slate-700 sm:text-[15px]">
+                <p className="text-[14px] leading-relaxed text-slate-700 sm:text-[16px]">
                     UMA-FREEの使い方、データの更新、AI偏差値の見方をまとめています。
                 </p>
             </header>
@@ -97,10 +97,10 @@ export const FAQClient = ({ showTopAd = true, questionPhrases }: { showTopAd?: b
             {groups.slice(1).map((group, index) => renderGroup(group, index + 1))}
 
             {/* 見本：左に馬、右に見出しとボタン。枠線は付けず淡い面だけ */}
-            <section className="flex items-center gap-3.5 rounded-[16px] bg-brand-50/70 p-4 sm:gap-4 sm:p-5">
+            <section className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 sm:gap-4 sm:p-6">
                 <GuideHorse size={68} mood="look" className="block h-14 w-14 shrink-0 sm:h-[68px] sm:w-[68px]" />
                 <div className="flex flex-1 flex-col gap-3">
-                    <p className="text-[15.5px] font-bold text-slate-900">解決しないときは</p>
+                    <p className="text-[16px] font-bold text-slate-900">解決しないときは</p>
                     <div className="flex flex-wrap gap-2">
                         <Link prefetch={false} href="/contact" className="ui-btn ui-btn--secondary gap-1">
                             お問い合わせ

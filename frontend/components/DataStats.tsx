@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { isClosedDataPath, linkableDataHref } from '@/lib/closed-data-pages';
 import { FrameNumberBadge, RaceNumberBadge } from '@/components/RaceNumberBadge';
-import { FinishBadge } from '@/components/RaceParts';
+import { FinishBadge, RaceNameText } from '@/components/RaceParts';
 import { LineIcon } from '@/components/LineIcon';
 import { ResponsiveDataTable } from '@/components/ResponsiveDataTable';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -68,13 +68,13 @@ export function StatTiles({ items, label }: { items: StatTileItem[]; label: stri
         <section aria-label={label}>
             <dl className={`grid ${gridClass} gap-2 sm:gap-3`}>
                 {items.map((item) => (
-                    <div key={item.label} className="flex flex-col gap-1 rounded-[14px] bg-white px-3 py-2.5 ring-1 ring-inset ring-slate-200 sm:px-4 sm:py-4">
-                        <dt className="text-[12px] font-bold text-slate-500 sm:text-[12.5px]">{item.label}</dt>
-                        <dd className="flex items-baseline gap-0.5 whitespace-nowrap font-num text-[24px] font-bold leading-none tabular-nums text-slate-900 sm:text-[30px]">
+                    <div key={item.label} className="flex flex-col gap-1 rounded-lg bg-white px-3 py-2 ring-1 ring-inset ring-slate-200 sm:px-4 sm:py-4">
+                        <dt className="text-[12px] font-bold text-slate-500">{item.label}</dt>
+                        <dd className="flex items-baseline gap-1 whitespace-nowrap font-num text-[24px] font-bold leading-none tabular-nums text-slate-900 sm:text-[32px]">
                             {item.value}
-                            {item.unit && <span className="font-sans text-[12px] font-bold text-slate-600 sm:text-[13px]">{item.unit}</span>}
+                            {item.unit && <span className="font-sans text-[12px] font-bold text-slate-600 sm:text-[14px]">{item.unit}</span>}
                         </dd>
-                        {item.note && <dd className="font-num text-[11.5px] font-semibold text-slate-500">{item.note}</dd>}
+                        {item.note && <dd className="font-num text-[12px] font-semibold text-slate-500">{item.note}</dd>}
                     </div>
                 ))}
             </dl>
@@ -132,37 +132,37 @@ export function SegmentStatsTable({
     if (items.length === 0) return null;
 
     const sectionClass = inTabs
-        ? 'sm:overflow-hidden sm:rounded-[14px] sm:border sm:border-slate-200 sm:bg-white'
-        : 'overflow-hidden rounded-[14px] border border-slate-200 bg-white';
+        ? 'sm:overflow-hidden sm:rounded-xl sm:border sm:border-slate-200 sm:bg-white'
+        : 'overflow-hidden rounded-xl border border-slate-200 bg-white';
 
     return (
         <section aria-labelledby={headingId} className={`${sectionClass} ${className}`.trim()}>
             <SectionHeader
                 id={headingId}
                 title={title}
-                className={inTabs ? 'sr-only sm:not-sr-only sm:mx-5 sm:pt-4' : 'mx-4 pt-3.5 sm:mx-5 sm:pt-4'}
+                className={inTabs ? 'sr-only sm:not-sr-only sm:mx-6 sm:pt-4' : 'mx-3 pt-3 sm:mx-6 sm:pt-4'}
             />
             <ResponsiveDataTable
                 label={`${title}の条件別成績`}
                 firstColumnDivider={false}
-                className={inTabs ? 'sm:mt-3' : 'mt-2.5 sm:mt-3'}
+                className={inTabs ? 'sm:mt-3' : 'mt-2 sm:mt-3'}
             >
                 {/* スマホは4列を画面幅に収める（以前は最小480pxで、3着以内率が右で切れていた）。平均人気は640px以上で出す */}
                 <table className="w-full text-[14px] sm:min-w-[480px]">
-                    <thead className="bg-slate-50 text-[12.5px] text-slate-500">
+                    <thead className="bg-slate-50 text-[12px] text-slate-500">
                         <tr>
-                            <th className="px-4 py-2.5 text-left font-bold">{firstLabel}</th>
-                            <th className="px-2 py-2.5 text-right font-bold sm:px-3">対象</th>
-                            <th className="px-2 py-2.5 text-right font-bold sm:px-3">勝率</th>
-                            <th className="py-2.5 pl-2 pr-4 text-right font-bold sm:px-3">3着以内率</th>
-                            <th className="hidden px-4 py-2.5 text-right font-bold sm:table-cell">平均人気</th>
+                            <th className="px-3 py-2 text-left font-bold sm:px-6">{firstLabel}</th>
+                            <th className="whitespace-nowrap px-1 py-2 text-right font-bold sm:px-3">対象</th>
+                            <th className="whitespace-nowrap px-1 py-2 text-right font-bold sm:px-3">勝率</th>
+                            <th className="whitespace-nowrap py-2 pl-1 pr-3 text-right font-bold sm:px-3">3着以内率</th>
+                            <th className="hidden whitespace-nowrap py-2 pl-3 pr-6 text-right font-bold sm:table-cell">平均人気</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
                         {items.map((item) => {
                             return (
                                 <tr key={item.key}>
-                                    <th className="px-4 py-2 text-left font-bold text-slate-900 sm:py-3">
+                                    <th className="px-3 py-2 text-left font-bold text-slate-900 sm:px-6 sm:py-3">
                                         {labelKind === 'frame' && Number.isInteger(Number(item.key)) ? (
                                             <span className="inline-flex items-center gap-2">
                                                 <FrameNumberBadge frameNumber={Number(item.key)} />
@@ -179,16 +179,16 @@ export function SegmentStatsTable({
                                             </Link>
                                         ) : item.label}
                                     </th>
-                                    <td className="px-2 py-2 text-right font-num text-[15px] tabular-nums text-slate-600 sm:px-3 sm:py-3">
+                                    <td className="whitespace-nowrap px-1 py-2 text-right font-num text-[14px] tabular-nums text-slate-600 sm:px-3 sm:py-3">
                                         {item.sample_size.toLocaleString('ja-JP')}
                                     </td>
-                                    <td className="px-2 py-2 text-right font-num text-[15.5px] font-semibold tabular-nums text-slate-900 sm:px-3 sm:py-3">
+                                    <td className="whitespace-nowrap px-1 py-2 text-right font-num text-[16px] font-semibold tabular-nums text-slate-900 sm:px-3 sm:py-3">
                                         {formatRate(item.win_rate)}
                                     </td>
-                                    <td className="py-2 pl-2 pr-4 text-right font-num text-[15.5px] font-semibold tabular-nums text-navy sm:px-3 sm:py-3">
+                                    <td className="whitespace-nowrap py-2 pl-1 pr-3 text-right font-num text-[16px] font-semibold tabular-nums text-navy sm:px-3 sm:py-3">
                                         {formatRate(item.place_rate)}
                                     </td>
-                                    <td className="hidden px-4 py-3 text-right font-num text-[15px] tabular-nums text-slate-600 sm:table-cell">
+                                    <td className="hidden py-3 pl-3 pr-6 text-right font-num text-[14px] tabular-nums text-slate-600 sm:table-cell">
                                         {item.average_popularity == null ? '—' : item.average_popularity.toFixed(1)}
                                     </td>
                                 </tr>
@@ -206,30 +206,43 @@ function RecentRunRow({
     run,
     showHorse,
     showOdds,
+    sameCourse,
 }: {
     run: DataRecentRun;
     showHorse: boolean;
     showOdds: boolean;
+    sameCourse: boolean;
 }) {
     const date = run.race_date.slice(5, 10).replace('-', '/');
-    const raceLabel = `${date} ${run.venue_name}${run.race_number}R`;
+    const raceLabel = `${date} ${sameCourse ? '' : run.venue_name}${run.race_number}R`;
     const primary = showHorse ? (run.horse_name ?? '—') : run.race_name;
-    const secondary = showHorse
-        ? `${raceLabel} ${run.race_name} · ${run.course_label}`
-        : `${raceLabel} · ${run.course_label}`;
+    // レース名とコースはそれぞれ1つの箱にして、語の途中で折らない（「オールカマ／ー」「ダー／ト1400m」になっていた）
+    const secondary = showHorse ? (
+        <>
+            <span className="whitespace-nowrap">{raceLabel}</span>{' '}
+            <span className="inline-block max-w-full"><RaceNameText name={run.race_name} /></span>
+            {!sameCourse && <>{' '}<span className="inline-block whitespace-nowrap">{run.course_label}</span></>}
+        </>
+    ) : (
+        <>
+            <span className="whitespace-nowrap">{raceLabel}</span>{' '}
+            <span className="inline-block whitespace-nowrap">{run.course_label}</span>
+        </>
+    );
     const popularity = run.popularity == null ? '—' : `${run.popularity}番人気`;
-    const odds = showOdds && run.odds != null ? ` · ${run.odds.toFixed(1)}倍` : '';
+    const odds = showOdds && run.odds != null ? `${run.odds.toFixed(1)}倍` : '';
     const body = (
         <>
-            <span className="flex w-7 shrink-0 justify-center">
+            <span className="flex w-6 shrink-0 justify-center">
                 <FinishBadge rank={run.rank} size={28} />
             </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-[14.5px] font-bold text-slate-900">{primary}</span>
-                <span className="truncate text-[12.5px] text-slate-500">{secondary}</span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="break-words text-[14px] font-bold text-slate-900">{primary}</span>
+                <span className="text-[12px] text-slate-500">{secondary}</span>
             </span>
-            <span className="shrink-0 whitespace-nowrap font-num text-[14px] tabular-nums text-slate-700">
-                {popularity}{odds}
+            <span className="flex shrink-0 flex-col items-end gap-1 whitespace-nowrap font-num text-[14px] tabular-nums text-slate-700">
+                <span>{popularity}</span>
+                {odds && <span className="text-[12px] text-slate-500">{odds}</span>}
             </span>
         </>
     );
@@ -254,6 +267,7 @@ export function RecentRunsTable({
     runs,
     showHorse = false,
     showOdds = false,
+    sameCourse = false,
     mobileLimit = 5,
     className = '',
 }: {
@@ -262,6 +276,8 @@ export function RecentRunsTable({
     showHorse?: boolean;
     /** スマホの1行に単勝オッズも出す（コースの最近の勝ち馬） */
     showOdds?: boolean;
+    /** 全部が同じコースのレース（コースのページ）。スマホの1行で競馬場と距離をくり返さない */
+    sameCourse?: boolean;
     /** スマホで最初に見せる件数。残りは「もっと見る」の中に入れる（HTML には全件残る） */
     mobileLimit?: number;
     className?: string;
@@ -271,25 +287,25 @@ export function RecentRunsTable({
     const restRuns = runs.slice(mobileLimit);
     const rowKey = (run: DataRecentRun) => `${run.race_id}-${run.horse_id ?? ''}`;
     return (
-        <section className={`overflow-hidden rounded-[14px] border border-slate-200 bg-white ${className}`.trim()}>
-            <SectionHeader title={title} className="mx-4 pt-3.5 sm:mx-5 sm:pt-4" />
+        <section className={`overflow-hidden rounded-xl border border-slate-200 bg-white ${className}`.trim()}>
+            <SectionHeader title={title} className="mx-3 pt-3 sm:mx-6 sm:pt-4" />
             {/* スマホ：見本の1行リスト。表（幅720px）は横にはみ出し、着順と人気が画面の外に出ていた */}
-            <div className="mt-1 px-4 sm:hidden">
+            <div className="mt-1 px-3 sm:hidden">
                 <div className="divide-y divide-slate-200">
                     {firstRuns.map((run) => (
-                        <RecentRunRow key={rowKey(run)} run={run} showHorse={showHorse} showOdds={showOdds} />
+                        <RecentRunRow key={rowKey(run)} run={run} showHorse={showHorse} showOdds={showOdds} sameCourse={sameCourse} />
                     ))}
                 </div>
                 {restRuns.length > 0 && (
                     <details className="group border-t border-slate-200">
-                        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-center gap-1 text-[13.5px] font-bold text-brand-700 [&::-webkit-details-marker]:hidden">
+                        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-center gap-1 text-[14px] font-bold text-brand-700 [&::-webkit-details-marker]:hidden">
                             <span className="group-open:hidden">もっと見る（{restRuns.length}件）</span>
                             <span className="hidden group-open:inline">閉じる</span>
                             <LineIcon name="chevD" size={16} className="block transition-transform duration-150 group-open:rotate-180" />
                         </summary>
                         <div className="divide-y divide-slate-200 border-t border-slate-200">
                             {restRuns.map((run) => (
-                                <RecentRunRow key={rowKey(run)} run={run} showHorse={showHorse} showOdds={showOdds} />
+                                <RecentRunRow key={rowKey(run)} run={run} showHorse={showHorse} showOdds={showOdds} sameCourse={sameCourse} />
                             ))}
                         </div>
                     </details>
@@ -298,15 +314,15 @@ export function RecentRunsTable({
             <div className="mt-3 hidden sm:block">
                 <ResponsiveDataTable label={`${title}の一覧`}>
                     <table className="w-full min-w-[720px] text-[14px]">
-                        <thead className="bg-slate-50 text-[12.5px] text-slate-500">
+                        <thead className="bg-slate-50 text-[12px] text-slate-500">
                             <tr>
-                                <th className="px-4 py-2.5 text-left font-bold">日付・レース</th>
-                                {showHorse && <th className="px-3 py-2.5 text-left font-bold">競走馬</th>}
-                                <th className="px-3 py-2.5 text-center font-bold">枠・馬番</th>
-                                <th className="px-3 py-2.5 text-left font-bold">コース・条件</th>
-                                <th className="px-3 py-2.5 text-center font-bold">着順</th>
-                                <th className="px-3 py-2.5 text-right font-bold">人気</th>
-                                <th className="px-4 py-2.5 text-right font-bold">馬体重</th>
+                                <th className="py-2 pl-6 pr-3 text-left font-bold">日付・レース</th>
+                                {showHorse && <th className="px-3 py-2 text-left font-bold">競走馬</th>}
+                                <th className="px-3 py-2 text-center font-bold">枠・馬番</th>
+                                <th className="px-3 py-2 text-left font-bold">コース・条件</th>
+                                <th className="px-3 py-2 text-center font-bold">着順</th>
+                                <th className="px-3 py-2 text-right font-bold">人気</th>
+                                <th className="py-2 pl-3 pr-6 text-right font-bold">馬体重</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200">
@@ -314,17 +330,17 @@ export function RecentRunsTable({
                                 // レースページを提供していない期間はリンクにせず、文字だけ残す。
                                 const raceLabel = (
                                     <>
-                                        <span className="block text-[12.5px] font-semibold text-slate-500">
+                                        <span className="block text-[12px] font-semibold text-slate-500">
                                             {run.race_date} {run.venue_name}{run.race_number}R
                                         </span>
-                                        <span className="mt-0.5 block max-w-[240px] truncate text-[14.5px] font-bold" title={run.race_name}>
+                                        <span className="mt-1 block max-w-[240px] truncate text-[14px] font-bold" title={run.race_name}>
                                             {run.race_name}
                                         </span>
                                     </>
                                 );
                                 return (
                                 <tr key={rowKey(run)} className="hover:bg-slate-50/60">
-                                    <td className="px-4 py-3">
+                                    <td className="py-3 pl-6 pr-3">
                                         {run.url ? (
                                             <Link
                                                 prefetch={false}
@@ -350,16 +366,16 @@ export function RecentRunsTable({
                                             frameNumber={run.waku_number}
                                         />
                                     </td>
-                                    <td className="max-w-[180px] truncate px-3 py-3 text-[13.5px] font-bold text-slate-700" title={run.course_label}>
+                                    <td className="max-w-[180px] truncate px-3 py-3 text-[14px] font-bold text-slate-700" title={run.course_label}>
                                         {run.course_label}
                                     </td>
                                     <td className="px-3 py-3 text-center">
                                         <FinishBadge rank={run.rank} size={28} />
                                     </td>
-                                    <td className="px-3 py-3 text-right font-num text-[15px] tabular-nums text-slate-700">
+                                    <td className="px-3 py-3 text-right font-num text-[14px] tabular-nums text-slate-700">
                                         {run.popularity == null ? '—' : `${run.popularity}番人気`}
                                     </td>
-                                    <td className="px-4 py-3 text-right font-num text-[14.5px] tabular-nums text-slate-600">
+                                    <td className="py-3 pl-3 pr-6 text-right font-num text-[14px] tabular-nums text-slate-600">
                                         {run.horse_weight == null
                                             ? '—'
                                             : `${run.horse_weight}kg${run.horse_weight_diff == null ? '' : ` (${run.horse_weight_diff >= 0 ? '+' : ''}${run.horse_weight_diff})`}`}

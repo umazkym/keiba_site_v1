@@ -37,28 +37,28 @@ export default function GlobalError({
                     minHeight: '100vh',
                     padding: '0 16px',
                     textAlign: 'center',
-                    color: '#151A3D',
+                    color: '#0E1440',
                     backgroundColor: '#F3F5FA',
                     fontFamily: '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", system-ui, sans-serif'
                 }}>
-                    {/* 幅 320px でも1行に収める（22px のままだと最後の1文字だけ次の行に落ちる） */}
-                    <h2 style={{ margin: 0, fontSize: 'clamp(18px, 5.6vw, 22px)', lineHeight: 1.4 }}>ページを表示できませんでした</h2>
-                    <p style={{ margin: '12px 0 0', fontSize: '14px', lineHeight: 2 }}>
+                    {/* 幅 320px でも1行に収める（20px のままだと最後の1文字だけ次の行に落ちる） */}
+                    <h2 style={{ margin: 0, fontSize: 'clamp(18px, 5.6vw, 20px)', lineHeight: 1.4 }}>ページを表示できませんでした</h2>
+                    <p style={{ margin: '12px 0 0', fontSize: '14px', lineHeight: 1.9 }}>
                         <span style={{ display: 'inline-block' }}>読み込みの途中で問題が起きました。</span>
                         <span style={{ display: 'inline-block' }}>時間をおいて、もう一度お試しください。</span>
                     </p>
                     <button
                         onClick={() => reset()}
                         style={{
-                            marginTop: '20px',
-                            minHeight: '44px',
-                            padding: '0 20px',
+                            marginTop: '24px',
+                            minHeight: '48px',
+                            padding: '0 24px',
                             backgroundColor: '#4C4EFF',
                             color: 'white',
                             border: 'none',
-                            borderRadius: '11px',
+                            borderRadius: '12px',
                             fontWeight: 700,
-                            fontSize: '15px',
+                            fontSize: '16px',
                             cursor: 'pointer'
                         }}
                     >

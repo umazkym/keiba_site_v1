@@ -87,9 +87,9 @@ export const PredictionTable = ({
     // 印の凡例は出さない（2026-09-26 利用者の指定）。印の意味は読み上げ用の名前（MarkGlyph）に残る
 
     const heading = (
-        <div className="flex flex-col gap-1.5 border-b border-slate-200 px-3 pb-2 pt-2.5 md:gap-2 md:px-5 md:pb-3.5 md:pt-4">
+        <div className="flex flex-col gap-2 border-b border-slate-200 px-3 pb-2 pt-2 md:px-6 md:pb-3 md:pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5">
+                <span className="flex items-center gap-2">
                     <h2 id="race-prediction-heading" className="race-section-heading race-section-heading--flush race-prediction-heading !m-0">
                         AI偏差値
                     </h2>
@@ -120,7 +120,7 @@ export const PredictionTable = ({
     );
 
     const unpredictableNote = unpredictableReason && (
-        <p className="mx-3 mt-3 rounded-lg bg-slate-100 px-3 py-2.5 text-[13px] leading-relaxed text-slate-700 md:mx-5">
+        <p className="mx-3 mt-3 rounded-lg bg-slate-100 px-3 py-2 text-[14px] leading-relaxed text-slate-700 md:mx-6">
             {unpredictableReason.endsWith('ため') ? `${unpredictableReason}、このレースはAI偏差値を算出していません。` : unpredictableReason}
         </p>
     );
@@ -161,7 +161,7 @@ export const PredictionTable = ({
                                     <span className="hidden md:inline">
                                     <AccessibleInfo
                                         label="AI偏差値の説明を表示"
-                                        buttonClassName="h-8 gap-1 whitespace-nowrap text-[11px] font-bold text-slate-500 md:h-10 md:text-xs"
+                                        buttonClassName="h-8 gap-1 whitespace-nowrap text-[12px] font-bold text-slate-500 md:h-10 md:text-xs"
                                         trigger={(
                                             <>
                                                 AI偏差値
@@ -207,22 +207,22 @@ export const PredictionTable = ({
                                         <HorseNumber number={p.horse_number} waku={resolveWaku(p, race.predictions.length)} size={28} />
                                     </td>
                                     <td className="min-w-0">
-                                        <span className="flex min-w-0 flex-col gap-0.5 leading-[1.3] md:gap-1 md:leading-normal">
+                                        <span className="flex min-w-0 flex-col gap-1 leading-snug">
                                             {/* 10字を超える海外の馬などで折れるときも、「ー」や小さいカナを行の頭に置かない */}
                                             <button
                                                 type="button"
                                                 aria-expanded={isOpen}
                                                 aria-controls={isOpen ? detailId : undefined}
-                                                className="break-words text-left text-[15px] font-bold text-slate-900 [line-break:strict] md:text-base"
+                                                className="break-words text-left text-[14px] font-bold text-slate-900 [line-break:strict] md:text-base"
                                             >
                                                 {p.horse_name}
                                             </button>
                                             <span className="flex min-w-0 items-center gap-2">
                                                 <span className="flex shrink-0 md:hidden">
-                                                    <PositionChip label={position} className="text-[11.5px] leading-[1.3]" />
+                                                    <PositionChip label={position} className="text-[12px] leading-snug" />
                                                 </span>
                                                 {p.jockey_name && (
-                                                    <span className="min-w-0 truncate text-[11.5px] font-normal leading-[1.3] text-slate-600 md:text-[13px]">{p.jockey_name}</span>
+                                                    <span className="min-w-0 truncate text-[12px] font-normal leading-snug text-slate-600 md:text-[14px]">{p.jockey_name}</span>
                                                 )}
                                             </span>
                                         </span>
@@ -230,7 +230,7 @@ export const PredictionTable = ({
                                     <td className="text-right md:text-left">
                                         {unpredictableReason ? (
                                             <span className="flex items-center justify-end gap-1 md:justify-start">
-                                                <span className="font-num text-[17px] font-semibold text-slate-400" aria-label="算出なし">—</span>
+                                                <span className="font-num text-[18px] font-semibold text-slate-400" aria-label="算出なし">—</span>
                                                 <span className="flex md:hidden">{chevron}</span>
                                             </span>
                                         ) : (
@@ -253,7 +253,7 @@ export const PredictionTable = ({
                                     </td>
                                     <td className="hidden md:table-cell">
                                         <span className="flex items-center justify-between gap-2">
-                                            <PositionChip label={position} className="text-[13px]" />
+                                            <PositionChip label={position} className="text-[14px]" />
                                             {chevron}
                                         </span>
                                     </td>

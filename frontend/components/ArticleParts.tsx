@@ -23,9 +23,9 @@ export const formatArticleShortDate = (value: string) => (isValidDate(value) ? J
 
 export function ArticleCategoryTag({ category, size = 'sm' }: { category: string; size?: 'sm' | 'md' }) {
     const style = getArticleCategoryStyle(category);
-    const sizeClass = size === 'md' ? 'px-2 py-0.5 text-[12.5px]' : 'px-1.5 py-px text-[11.5px]';
+    const sizeClass = size === 'md' ? 'px-2 py-0.5 text-[12px]' : 'px-2 py-px text-[12px]';
     return (
-        <span className={`inline-flex shrink-0 items-center rounded-[5px] bg-white font-bold leading-normal ring-1 ring-inset ${sizeClass} ${style.tagClass}`}>
+        <span className={`inline-flex shrink-0 items-center rounded bg-white font-bold leading-snug ring-1 ring-inset ${sizeClass} ${style.tagClass}`}>
             {category}
         </span>
     );
@@ -34,7 +34,7 @@ export function ArticleCategoryTag({ category, size = 'sm' }: { category: string
 // 一覧の行の「丸＋芝2400m」。コースの札の記事で、距離まで分かるときだけ出す（2026-12-22）。
 export function ArticleCourseLabel({ thumb }: { thumb: ArticleThumbData }) {
     if (thumb.kind !== 'course' || !thumb.distance) return null;
-    return <SurfaceLabel courseType={thumb.courseType} distance={thumb.distance} className="text-[12.5px] max-[359px]:text-[11.5px]" />;
+    return <SurfaceLabel courseType={thumb.courseType} distance={thumb.distance} className="text-[12px] max-[359px]:text-[12px]" />;
 }
 
 // 見出しの下に置く「カテゴリ・公開日」。更新日が公開日と別の日なら「更新」を添える。
@@ -52,12 +52,12 @@ export function ArticleMetaRow({
     const updated = isValidDate(lastUpdated) ? toDate(lastUpdated) : null;
     const showUpdated = Boolean(published && updated && JST_DAY_KEY.format(updated) > JST_DAY_KEY.format(published));
     return (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-slate-500 sm:text-[13.5px]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-slate-500">
             {/* 札は見た目23pxのまま、押せる範囲だけ広げる（hit-44） */}
             <Link
                 prefetch={false}
                 href={`/articles/category/${encodeURIComponent(category)}`}
-                className="hit-44 rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                className="hit-44 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
             >
                 <ArticleCategoryTag category={category} size="md" />
             </Link>
@@ -75,7 +75,7 @@ export function ArticleCover({ cover, title }: { cover: ArticlePhoto | null; tit
     const position = isPhoto ? cover.position : undefined;
     const gradeFallback = !position && cover.src.includes('/images/photos/grade-') ? ' object-[50%_70%]' : '';
     return (
-        <div className="overflow-hidden rounded-[14px] bg-slate-100 ring-1 ring-inset ring-slate-200">
+        <div className="overflow-hidden rounded-lg bg-slate-100 ring-1 ring-inset ring-slate-200">
             {/* eslint-disable-next-line @next/next/no-img-element -- 事前に書き出した画像を直接配信し、サーバーの画像最適化を使わない */}
             <img
                 src={cover.src}
@@ -101,12 +101,12 @@ export function ArticleValueGuide({ headingId }: { headingId: string }) {
             data-analytics-placement="article_value_guide"
             data-analytics-variant="compact_four"
             data-preview-state="generic"
-            className="flex cursor-pointer flex-col gap-2 rounded-xl bg-white px-2 pb-2 pt-2.5 ring-1 ring-inset ring-slate-200 transition-colors duration-150 hover:ring-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:px-4 sm:pt-3"
+            className="flex cursor-pointer flex-col gap-2 rounded-xl bg-white px-2 pb-2 pt-2 ring-1 ring-inset ring-slate-200 transition-colors duration-150 hover:ring-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:px-4 sm:pt-3"
             aria-label="今日の全レース分析を見る。AI偏差値、対戦成績、展開予測、馬番の傾向を確認できます"
         >
             <RaceAnalysisValueGrid variant="strip" />
             <span className="flex items-center justify-center gap-1 border-t border-slate-100 pt-2 text-brand-700">
-                <h2 id={headingId} className="font-sans text-[13.5px] font-bold leading-snug text-brand-700 sm:text-[14.5px]">
+                <h2 id={headingId} className="font-sans text-[14px] font-bold leading-snug text-brand-700">
                     今日の全レースを4つの視点で確認する
                 </h2>
                 <LineIcon name="arrowR" size={16} className="block shrink-0" />
@@ -123,18 +123,18 @@ export function ArticleToc({ toc, headingId }: { toc: ArticleTocItem[]; headingI
         <nav
             aria-labelledby={headingId}
             data-analytics-placement="article_toc"
-            className="rounded-[14px] bg-white px-4 py-3.5 ring-1 ring-inset ring-slate-200 sm:px-6 sm:py-5"
+            className="rounded-xl bg-white p-3 ring-1 ring-inset ring-slate-200 sm:p-6"
         >
-            <p id={headingId} className="flex items-center gap-2 text-[14.5px] font-bold text-navy">
-                <LineIcon name="list" size={18} className="block text-navy" />
+            <p id={headingId} className="flex items-center gap-2 text-[14px] font-bold text-navy">
+                <LineIcon name="list" size={20} className="block text-navy" />
                 この記事で確認できること
             </p>
-            <ol className="mt-1.5 list-decimal pl-[22px] marker:font-num marker:font-bold marker:text-slate-500">
+            <ol className="mt-1 list-decimal pl-6 marker:font-num marker:font-bold marker:text-slate-500">
                 {toc.map((item) => (
                     <li key={item.id} className="pl-1">
                         <a
                             href={`#${item.id}`}
-                            className="flex min-h-9 items-center py-1 text-[14.5px] leading-[1.55] text-slate-700 transition-colors duration-150 text-balance [overflow-wrap:anywhere] [word-break:keep-all] hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:min-h-[36px] sm:text-[15px]"
+                            className="flex min-h-8 items-center py-1 text-[14px] leading-relaxed text-slate-700 transition-colors duration-150 text-balance [overflow-wrap:anywhere] [word-break:keep-all] hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                         >
                             <span><PhraseText phrases={item.phrases} /></span>
                         </a>
@@ -160,28 +160,28 @@ export function RelatedArticleList({ items, headingId, title = '次に読む分�
     if (items.length === 0) return null;
     return (
         // 見出しは18px。スマホの行はホームの記事一覧と同じ90×60の写真と上下10px（2026-09-26 縦の高さの見直し）
-        <section aria-labelledby={headingId} className="rounded-[14px] bg-white px-4 pb-1 pt-3.5 ring-1 ring-inset ring-slate-200 sm:p-6">
-            <h2 id={headingId} className="font-display text-[18px] font-bold leading-snug text-slate-900 sm:text-[21px]">
+        <section aria-labelledby={headingId} className="rounded-xl bg-white px-3 pb-1 pt-3 ring-1 ring-inset ring-slate-200 sm:p-6">
+            <h2 id={headingId} className="font-display text-[18px] font-bold leading-snug text-slate-900 sm:text-[20px]">
                 {title}
             </h2>
-            <ul className="mt-1 flex flex-col sm:mt-4 sm:grid sm:grid-cols-3 sm:gap-5">
+            <ul className="mt-1 flex flex-col sm:mt-4 sm:grid sm:grid-cols-3 sm:gap-6">
                 {items.map((item) => (
                     <li key={item.slug} className="border-b border-slate-200 last:border-b-0 sm:border-b-0">
                         <Link
                             prefetch={false}
                             href={`/articles/${item.slug}`}
-                            className="group flex gap-3 py-2.5 sm:flex-col sm:gap-2.5 sm:py-0"
+                            className="group flex gap-3 py-2 sm:flex-col sm:gap-2 sm:py-0"
                         >
                             <ArticleThumb
                                 thumb={item.thumb}
                                 sizes="(min-width: 1080px) 300px, (min-width: 640px) 30vw, 90px"
-                                className="h-[60px] w-[90px] shrink-0 rounded-[10px] max-[359px]:h-[48px] max-[359px]:w-[72px] sm:aspect-[16/9] sm:h-auto sm:w-full sm:rounded-xl"
+                                className="h-[60px] w-[90px] shrink-0 rounded-lg max-[359px]:h-[48px] max-[359px]:w-[72px] sm:aspect-[16/9] sm:h-auto sm:w-full sm:rounded-xl"
                             />
                             <span className="flex min-w-0 flex-col gap-1 sm:contents">
-                                <span className={`line-clamp-2 text-[14.5px] font-bold leading-normal text-slate-900 group-hover:text-brand-700 sm:order-2 sm:text-[15px] sm:leading-[1.55] ${item.titlePhrases ? '[overflow-wrap:anywhere] [word-break:keep-all]' : ''}`}>
+                                <span className={`line-clamp-2 text-[14px] font-bold leading-snug text-slate-900 group-hover:text-brand-700 sm:order-2 sm:leading-relaxed ${item.titlePhrases ? '[overflow-wrap:anywhere] [word-break:keep-all]' : ''}`}>
                                     <PhraseText phrases={item.titlePhrases} />
                                 </span>
-                                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-slate-500 max-[359px]:gap-x-1.5 max-[359px]:text-[11.5px] sm:order-1">
+                                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-500 max-[359px]:gap-x-1 max-[359px]:text-[12px] sm:order-1">
                                     <ArticleCategoryTag category={item.category} />
                                     {/* 入りきらないときに日付だけが次の行へ落ちないよう、コースと日付をひとまとまりにする */}
                                     <span className="inline-flex items-center gap-x-2 whitespace-nowrap max-[359px]:gap-x-1">

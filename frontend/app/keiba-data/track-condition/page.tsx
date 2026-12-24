@@ -58,53 +58,53 @@ export default function TrackConditionPage() {
         ]}
       />
       <Breadcrumb />
-      <article className="mx-auto w-full max-w-[840px] px-1 pb-10 pt-2 sm:px-4 sm:pb-14">
+      <article className="page-col page-col-text pb-8 pt-2 sm:pb-12">
         <header>
           <h1 className="font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[32px]">
             馬場状態とは？良・稍重・重・不良の違い
           </h1>
-          <p className="mt-1.5 text-[14px] leading-[1.8] text-slate-700 sm:text-[15px]">
+          <p className="mt-1 text-[14px] leading-relaxed text-slate-700 sm:text-[16px]">
             馬場状態が変われば、当然ながら「走れる馬」も変わります。良馬場の能力序列をそのまま信じるのか、それとも道悪適性を重く見るのか。馬場の特性を理解することで、人気馬の信頼度や人気薄の見直し材料を整理しやすくなります。
           </p>
         </header>
 
-        <section className="mt-5 sm:mt-7">
-          <h2 className="text-[18px] font-bold text-slate-900 sm:text-[21px]">4つの馬場状態の見方</h2>
+        <section className="mt-4 sm:mt-8">
+          <h2 className="text-[18px] font-bold text-slate-900 sm:text-[20px]">4つの馬場状態の見方</h2>
           <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white sm:mt-3">
             {conditionRows.map((row) => (
-              <div key={row.name} className="grid gap-0.5 border-b border-slate-200 px-4 py-3 sm:gap-2 last:border-b-0 sm:grid-cols-[80px_1fr_1.6fr]">
-                <div className="text-[17px] font-bold text-navy">{row.name}</div>
+              <div key={row.name} className="grid gap-1 border-b border-slate-200 px-3 py-3 sm:px-6 sm:gap-2 last:border-b-0 sm:grid-cols-[80px_1fr_1.6fr]">
+                <div className="text-[18px] font-bold text-navy">{row.name}</div>
                 <div className="text-sm font-bold text-slate-700">{row.point}</div>
-                <div className="text-[14px] leading-[1.75] text-slate-700">{row.read}</div>
+                <div className="text-[14px] leading-relaxed text-slate-700">{row.read}</div>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-4 sm:mt-4 md:grid md:grid-cols-3 md:divide-x md:divide-y-0 md:px-0">
-          <div className="py-3.5 md:p-5">
+        <section className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-3 sm:mt-4 md:grid md:grid-cols-3 md:divide-x md:divide-y-0 md:px-0">
+          <div className="py-3 md:p-6">
             <h3 className="text-[16px] font-bold text-slate-900">時計を見る</h3>
-            <p className="mt-1 text-[14px] leading-[1.75] text-slate-700">
+            <p className="mt-1 text-[14px] leading-relaxed text-slate-700">
               高速決着で好走した馬が、時計のかかる馬場でも同じ力を出せるとは限りません。道悪で大きく着順を落とした経験がないかは必ず見ておきたいポイントです。
             </p>
           </div>
-          <div className="py-3.5 md:p-5">
+          <div className="py-3 md:p-6">
             <h3 className="text-[16px] font-bold text-slate-900">脚質を見る</h3>
-            <p className="mt-1 text-[14px] leading-[1.75] text-slate-700">
+            <p className="mt-1 text-[14px] leading-relaxed text-slate-700">
               道悪で前が粘るか差しが届くかは、含水率やコース形態で変わります。同日の他レースで前後どちらが有利かを掴んでから対象レースに臨むのが定石です。
             </p>
           </div>
-          <div className="py-3.5 md:p-5">
+          <div className="py-3 md:p-6">
             <h3 className="text-[16px] font-bold text-slate-900">実績を見る</h3>
-            <p className="mt-1 text-[14px] leading-[1.75] text-slate-700">
+            <p className="mt-1 text-[14px] leading-relaxed text-slate-700">
               過去に重・不良で馬券圏内に入った実績は、道悪適性の裏付けとして強い材料です。逆に初めての道悪で人気を集めている馬は、過信を避けたいところです。
             </p>
           </div>
         </section>
 
-        <section className="mt-5 sm:mt-7">
-          <h2 className="text-[18px] font-bold text-slate-900 sm:text-[21px]">予想に使う順番</h2>
-          <ol className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-4 text-[14px] leading-[1.75] text-slate-700 sm:mt-3 sm:px-5 sm:text-[15px]">
+        <section className="mt-4 sm:mt-8">
+          <h2 className="text-[18px] font-bold text-slate-900 sm:text-[20px]">予想に使う順番</h2>
+          <ol className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-3 text-[14px] leading-relaxed text-slate-700 sm:mt-3 sm:px-6 sm:text-[16px]">
             <li className="py-3">
               <strong className="block text-slate-900">1. 能力順を土台にする。</strong>
               AI偏差値と近走の着差・上がりから基本の序列を作ります。
@@ -121,7 +121,7 @@ export default function TrackConditionPage() {
         </section>
 
         {/* 構造化データ（FAQPage）と同じ質問を、画面にも閉じた一覧で出す。ホームのよくある質問と同じ形（2026-09-26） */}
-        <section aria-labelledby="page-faq-heading" className="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 sm:mt-7 md:p-6">
+        <section aria-labelledby="page-faq-heading" className="mt-4 rounded-xl border border-slate-200 bg-white p-3 sm:mt-8 sm:p-6">
           <h2 id="page-faq-heading" className="text-[18px] font-bold text-slate-900">よくある質問</h2>
           <div className="mt-1 flex flex-col">
             {FAQ_ITEMS.map((item) => (
@@ -130,7 +130,7 @@ export default function TrackConditionPage() {
           </div>
         </section>
 
-        <section className="mt-5 sm:mt-7" aria-label="関連するページ">
+        <section className="mt-4 sm:mt-8" aria-label="関連するページ">
           <div className="flex flex-wrap gap-2">
             <Link prefetch={false} href="/keiba-data/horse-weight" className="ui-btn ui-btn--secondary">
               馬体重の増減

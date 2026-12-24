@@ -40,17 +40,17 @@ export function HomeStickyRaceCta({ raceDate, raceCount }: HomeStickyRaceCtaProp
             {/* Safariタブ変色防止: ビューポート最下端にサイト背景色の物理シールドを配置し
                 Safariの色サンプリングが青色ボタンを検出しないようにする */}
             <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[6px]" style={{ background: '#F3F5FA' }} aria-hidden="true" />
-            <div className="relative mx-auto flex max-w-[1600px] items-center justify-center px-3 pb-[8px] pt-[2px] sm:px-4 md:px-6">
+            <div className="relative mx-auto flex max-w-[1600px] items-center justify-center px-3 pb-2 pt-0.5 sm:px-4 md:px-6">
                 <HomeRaceEntryLink
                     href={`/races/${raceDate}`}
                     raceDate={raceDate}
                     entryMethod="sticky_cta"
-                    className="flex h-[52px] w-full items-center gap-2.5 rounded-[14px] bg-brand-600 pl-2.5 pr-2 text-white shadow-[0_10px_24px_rgba(76,78,255,0.32)] transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 sm:max-w-md"
+                    className="flex h-12 w-full items-center gap-2 rounded-lg bg-brand-600 pl-2 pr-2 text-white transition-colors duration-150 hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 sm:max-w-md"
                 >
                     {raceCount > 0 && (
-                        <span className="shrink-0 rounded-[9px] bg-white/[0.18] px-2.5 py-1.5 font-num text-[15px] font-bold leading-none">本日 {raceCount}R</span>
+                        <span className="shrink-0 rounded-md bg-white/[0.18] px-2 py-2 font-num text-[14px] font-bold leading-none">本日 {raceCount}R</span>
                     )}
-                    <span className="min-w-0 flex-1 text-center text-[15px] font-bold">
+                    <span className="min-w-0 flex-1 text-center text-[14px] font-bold">
                         <span className="min-[360px]:hidden">全レースを確認する</span>
                         <span className="hidden min-[360px]:inline">今日の全レースを確認する</span>
                     </span>

@@ -169,13 +169,13 @@ function AdvertisingContentSection({ section }: { section: Section }) {
             {section.intro && <p>{section.intro}</p>}
 
             {section.subsections?.map((subsection) => (
-                <div key={subsection.title} className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <div key={subsection.title} className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
                     <h3 className="text-base font-bold text-slate-900 sm:text-lg">{subsection.title}</h3>
-                    {subsection.intro && <p className="mt-2">{subsection.intro}</p>}
+                    {subsection.intro && <p>{subsection.intro}</p>}
                     {Array.isArray(subsection.content) &&
                         subsection.content.map((p) => <HtmlText key={p} html={p} />)}
                     {subsection.items && (
-                        <ul className="mt-3 list-disc space-y-2 pl-5">
+                        <ul className="list-disc space-y-2 pl-6">
                             {subsection.items.map((item) => (
                                 <li key={item}>{item}</li>
                             ))}
@@ -185,7 +185,7 @@ function AdvertisingContentSection({ section }: { section: Section }) {
             ))}
 
             {section.items && (
-                <ul className="list-disc space-y-2 pl-5">
+                <ul className="list-disc space-y-2 pl-6">
                     {section.items.map((item) => (
                         <li key={item}>{item}</li>
                     ))}

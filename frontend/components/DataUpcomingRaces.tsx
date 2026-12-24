@@ -65,13 +65,13 @@ export function DataUpcomingRaces({
     if (visibleRaces.length === 0) {
         if (entityType === 'horse') return null;
         return (
-            <section className={`rounded-[14px] border border-slate-200 bg-white px-4 py-3.5 sm:px-5 sm:py-4 ${className}`.trim()} aria-labelledby={headingId}>
+            <section className={`rounded-xl border border-slate-200 bg-white p-3 sm:p-6 ${className}`.trim()} aria-labelledby={headingId}>
                 <SectionHeader id={headingId} title={HEADINGS[entityType]} />
                 <div className="mt-2 flex items-center gap-3">
-                    <GuideHorse size={44} mood="sleep" className="block h-11 w-11 shrink-0" />
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                        <p className="text-[14.5px] font-bold text-slate-900">{EMPTY_TITLES[entityType]}</p>
-                        <p className="text-[12.5px] leading-5 text-slate-500">出馬表が確定すると、ここにレースが出ます。</p>
+                    <GuideHorse size={44} mood="sleep" className="block h-10 w-10 shrink-0" />
+                    <div className="flex min-w-0 flex-col gap-1">
+                        <p className="text-[14px] font-bold text-slate-900">{EMPTY_TITLES[entityType]}</p>
+                        <p className="text-[12px] leading-snug text-slate-500">出馬表が確定すると、ここにレースが出ます。</p>
                     </div>
                 </div>
             </section>
@@ -79,13 +79,13 @@ export function DataUpcomingRaces({
     }
 
     return (
-        <section className={`overflow-hidden rounded-[14px] border border-slate-200 bg-white ${className}`.trim()} aria-labelledby={headingId}>
-            <SectionHeader id={headingId} title={HEADINGS[entityType]} className="mx-4 pt-3.5 sm:mx-5 sm:pt-4" />
+        <section className={`overflow-hidden rounded-lg border border-slate-200 bg-white ${className}`.trim()} aria-labelledby={headingId}>
+            <SectionHeader id={headingId} title={HEADINGS[entityType]} className="mx-4 pt-3 sm:mx-6 sm:pt-4" />
             <div className="mt-1 divide-y divide-slate-200 sm:mt-2">
                 {visibleRaces.map((race) => (
                     <div
                         key={`${race.race_id}-${race.horse_id ?? ''}`}
-                        className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 hover:bg-brand-50/50 sm:px-5"
+                        className="flex min-h-12 items-center justify-between gap-3 px-3 py-3 transition-colors duration-150 hover:bg-slate-50 sm:px-6"
                     >
                         <UpcomingRaceTrackedLink
                             href={race.url}
@@ -97,15 +97,15 @@ export function DataUpcomingRaces({
                             raceId={race.race_id}
                         />
                         <div className="flex shrink-0 items-center gap-3">
-                            <span className="hidden text-right text-[13px] font-bold text-slate-600 sm:block">
+                            <span className="hidden text-right text-[14px] font-bold text-slate-600 sm:block">
                                 {race.deviation_score == null
                                     ? race.course_label
-                                    : <>AI偏差値 <span className="font-num text-[16px] text-ai-deep">{race.deviation_score.toFixed(1)}</span></>}
+                                    : <>AI偏差値 <span className="font-num text-[16px] text-brand-600">{race.deviation_score.toFixed(1)}</span></>}
                             </span>
                             <a
                                 href={buildCalendarUrl(race)}
                                 download={`${race.race_date}-${race.race_id}.ics`}
-                                className="inline-flex min-h-9 items-center gap-1.5 rounded-[10px] bg-white px-3 text-[13.5px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200 transition-colors duration-150 hover:bg-brand-50"
+                                className="inline-flex min-h-8 items-center gap-2 rounded-lg bg-white px-3 text-[14px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200 transition-colors duration-150 hover:bg-slate-50"
                             >
                                 <LineIcon name="calendar" size={16} className="block" />
                                 予定に追加

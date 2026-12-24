@@ -155,7 +155,7 @@ export default function AboutPage() {
               "バックエンド: FastAPI、PostgreSQL",
               "インフラ: Google Cloud、Cloudflare、GitHub Actions",
             ].map((item) => (
-              <li key={item} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700">
+              <li key={item} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-bold text-slate-700">
                 {item}
               </li>
             ))}

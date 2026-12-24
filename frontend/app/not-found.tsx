@@ -24,18 +24,18 @@ const ENTRIES: Array<{ href: string; icon: LineIconName; title: string; descript
 
 export default function NotFound() {
     return (
-        <div className="mx-auto w-full max-w-[960px] pt-4 sm:px-4 sm:pb-14 sm:pt-12">
+        <div className="mx-auto w-full max-w-[960px] pt-4 sm:px-4 sm:pb-12 sm:pt-12">
             <section className="flex flex-col items-center gap-3 text-center sm:gap-4">
                 <GuideHorse size={150} mood="lost" className="block h-[120px] w-[120px] sm:h-[150px] sm:w-[150px]" />
-                <p className="font-num text-[15px] font-bold tracking-[0.14em] text-slate-500">404</p>
+                <p className="font-num text-[14px] font-bold text-slate-500">404</p>
                 <h1 className="text-2xl font-bold leading-snug text-slate-900 sm:text-[32px]">ページが見つかりませんでした</h1>
-                <p className="max-w-[520px] text-sm leading-7 text-slate-700 sm:text-[15.5px]">
+                <p className="max-w-[520px] text-sm leading-relaxed text-slate-700 sm:text-[16px]">
                     移動したか、削除された可能性があります。<br />
                     レース名・競馬場・騎手の名前で探せます。
                 </p>
                 {/* 送信は Enter・キーボードの「検索」で行う。読み上げ用の送信ボタンは見えない形で残す */}
                 <form action="/search" method="get" role="search" className="flex w-full max-w-[520px] items-center">
-                    <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border-[1.5px] border-slate-300 bg-white px-4 transition-colors duration-150 focus-within:border-brand-600">
+                    <label className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-md border border-slate-300 bg-white px-4 transition-colors duration-150 focus-within:border-brand-600">
                         <LineIcon name="search" size={20} className="block shrink-0 text-slate-400" />
                         <span className="sr-only">サイト内を検索</span>
                         <input
@@ -50,21 +50,21 @@ export default function NotFound() {
                 </form>
             </section>
 
-            <nav aria-label="主なページ" className="mt-3 grid gap-3 sm:mt-10 sm:grid-cols-3">
+            <nav aria-label="主なページ" className="mt-3 grid gap-3 sm:mt-12 sm:grid-cols-3">
                 {ENTRIES.map((entry) => (
                     <Link
                         key={entry.href}
                         href={entry.href}
                         prefetch={false}
-                        className="flex items-center gap-3.5 rounded-[14px] border border-slate-200 bg-white p-4 transition-colors duration-150 hover:border-brand-300"
+                        className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-colors duration-150 hover:border-brand-300"
                     >
                         {/* アイコンの色の面はやめ、アイコンだけ大きく（2026-09-26） */}
-                        <LineIcon name={entry.icon} size={32} className="block shrink-0 text-brand-700" />
-                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="text-[15px] font-bold text-slate-900">{entry.title}</span>
-                            <span className="text-[13px] text-slate-500">{entry.description}</span>
+                        <LineIcon name={entry.icon} size={24} className="block shrink-0 text-brand-700" />
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                            <span className="text-[14px] font-bold text-slate-900">{entry.title}</span>
+                            <span className="text-[14px] text-slate-500">{entry.description}</span>
                         </span>
-                        <LineIcon name="chevR" size={18} className="block shrink-0 text-slate-400" />
+                        <LineIcon name="chevR" size={16} className="block shrink-0 text-slate-400" />
                     </Link>
                 ))}
             </nav>

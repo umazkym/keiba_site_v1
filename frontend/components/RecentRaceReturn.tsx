@@ -118,16 +118,16 @@ export function RecentRaceReturn({ className = '' }: RecentRaceReturnProps) {
                             race_number: recentRace.raceNumber,
                             age_hours: Math.max(0, Math.floor((Date.now() - recentRace.viewedAt) / 3_600_000)),
                         })}
-                        className={`flex ${CARD_HEIGHT_CLASS} items-center gap-2.5 rounded-xl border border-slate-200 bg-white py-2 pl-2 pr-3 transition-colors duration-150 hover:border-brand-300`}
+                        className={`flex ${CARD_HEIGHT_CLASS} items-center gap-2 rounded-xl border border-slate-200 bg-white py-2 pl-2 pr-3 transition-colors duration-150 hover:border-brand-300`}
                     >
                         <RacePlate venue={recentRace.venueName} raceNumber={recentRace.raceNumber} size="xs" />
-                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="text-[11.5px] font-bold text-slate-500">前回の続き · {formatRaceDate(recentRace.date)}</span>
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                            <span className="text-[12px] font-bold text-slate-500">前回の続き · {formatRaceDate(recentRace.date)}</span>
                             <span className="truncate text-[14px] font-bold text-slate-900">
                                 {recentRace.raceName}の出走表に戻る
                             </span>
                         </span>
-                        <LineIcon name="chevR" size={18} className="block shrink-0 text-slate-500" />
+                        <LineIcon name="chevR" size={16} className="block shrink-0 text-slate-500" />
                     </Link>
                 )}
             </div>

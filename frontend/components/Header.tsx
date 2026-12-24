@@ -66,17 +66,17 @@ const HeaderAffiliateLink = () => {
             onClick={handleClick}
             data-affiliate-context={HEADER_AFFILIATE_EVENT.context}
             data-affiliate-campaign={HEADER_AFFILIATE_EVENT.campaign_id}
-            className="group inline-flex h-11 items-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30"
+            className="group inline-flex h-10 items-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/30"
             aria-label="PR 地方競馬の投票は楽天競馬で。馬券の購入は20歳以上の方のみ対象です"
             title="PR 地方競馬の投票は楽天競馬で。馬券の購入は20歳以上の方のみ対象です。"
         >
             {/* 押せる範囲は44pxのまま、見える枠はヘッダー（スマホ44px）の中に収める。
                 以前は枠そのものが44pxで、ヘッダーの上下からはみ出して見えていた */}
-            <span className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-100 bg-rose-50 px-1.5 text-[11px] font-semibold text-rose-700 transition-colors duration-150 group-hover:border-rose-200 sm:h-10 sm:gap-1.5 sm:px-3 sm:text-xs">
-                <span className="rounded bg-rose-600 px-1 py-0.5 text-[11px] leading-none text-white">PR</span>
+            <span className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-semibold text-slate-700 transition-colors duration-150 group-hover:border-brand-600 sm:h-10 sm:px-3 sm:text-xs">
+                <span className="rounded bg-slate-500 px-1 py-0.5 text-[12px] leading-none text-white">PR</span>
                 <span className="hidden sm:inline">地方競馬の投票は楽天競馬で</span>
                 <span className="sm:hidden">楽天競馬</span>
-                <span aria-hidden="true" className="text-[13px] leading-none">→</span>
+                <span aria-hidden="true" className="text-[14px] leading-none">→</span>
             </span>
         </a>
     );
@@ -302,17 +302,17 @@ export const Header = ({ todayString }: HeaderProps) => {
                 className={`glass site-header site-header-visible z-50 pt-[env(safe-area-inset-top,0px)] ${isMenuOpen ? 'site-header--pinned' : ''}`}
             >
                 <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-4 md:px-6">
-                    <div className="flex h-11 items-center justify-between gap-1.5 sm:h-16 sm:gap-4">
+                    <div className="flex h-10 items-center justify-between gap-2 sm:h-16 sm:gap-4">
                     {/* ロゴ */}
                     {/* ヘッダーのリンクは先読みしない（全ページで画面に入るため、先読みがキャッシュを通らず Cloud Run へ届く。
                         閉じたモバイルメニューも画面の外に置かれているだけなので先読みされていた。2026-09-25） */}
-                    <Link href="/" prefetch={false} className="flex min-h-[44px] items-center gap-2 sm:gap-3 shrink-0" aria-label="UMA-FREE ホーム">
+                    <Link href="/" prefetch={false} className="flex min-h-10 items-center gap-2 sm:gap-3 shrink-0" aria-label="UMA-FREE ホーム">
                         {/* スマホも正式なロゴと同じ線のあるマークを使う（以前は線を省いた小さい版で、ロゴが違って見えた。2026-09-26） */}
                         <BrandMark size={30} variant="full" className="sm:hidden" />
                         <BrandMark size={44} variant="full" className="hidden sm:block" />
                         {/* 幅360px未満（iPhone SE 初代など）は、PR と検索・メニューを収めるため文字のロゴを省きマークだけにする */}
                         <span className="flex flex-col leading-none max-[359px]:hidden">
-                            <span className="font-brand text-[17px] font-extrabold tracking-[0.01em] text-navy sm:text-[23px]">
+                            <span className="font-brand text-[18px] font-extrabold text-navy sm:text-[24px]">
                                 UMA-FREE
                             </span>
                             <span className="mt-1 hidden text-xs font-medium text-slate-500 sm:block">
@@ -322,15 +322,15 @@ export const Header = ({ todayString }: HeaderProps) => {
                     </Link>
 
                     {/* デスクトップナビゲーション */}
-                    <nav className="hidden lg:flex items-center self-stretch gap-0.5 flex-1 ml-6" aria-label="主要ナビゲーション">
+                    <nav className="hidden lg:flex items-center self-stretch gap-1 flex-1 ml-6" aria-label="主要ナビゲーション">
                         {navItems.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
                                 prefetch={false}
                                 aria-current={item.isActive ? 'page' : undefined}
-                                className={`relative flex h-full items-center whitespace-nowrap px-3.5 text-[15px] transition-colors duration-150 ${item.isActive
-                                    ? 'font-bold text-navy after:absolute after:inset-x-3.5 after:bottom-0 after:h-[3px] after:rounded-t-[3px] after:bg-brand-600'
+                                className={`relative flex h-full items-center whitespace-nowrap px-3 text-[14px] transition-colors duration-150 ${item.isActive
+                                    ? 'font-bold text-navy after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-brand-600'
                                     : 'font-medium text-slate-700 hover:text-navy'
                                     }`}
                             >
@@ -346,23 +346,23 @@ export const Header = ({ todayString }: HeaderProps) => {
                         <Link
                             href="/search"
                             prefetch={false}
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40"
                             aria-label="サイト内検索"
                             title="検索"
                         >
-                            <LineIcon name="search" size={22} />
+                            <LineIcon name="search" size={24} />
                         </Link>
 
                         {/* モバイルメニューボタン */}
                         <button
                             ref={menuButtonRef}
                             onClick={toggleMenu}
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40 lg:hidden"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40 lg:hidden"
                             aria-label={isMenuOpen ? 'メニューを閉じる' : 'メニューを開く'}
                             aria-expanded={isMenuOpen}
                             aria-controls="mobile-navigation"
                         >
-                            <LineIcon name={isMenuOpen ? 'close' : 'menu'} size={22} />
+                            <LineIcon name={isMenuOpen ? 'close' : 'menu'} size={24} />
                         </button>
                     </div>
                     </div>
@@ -394,15 +394,15 @@ export const Header = ({ todayString }: HeaderProps) => {
                             tabIndex={isMenuOpen ? 0 : -1}
                             data-menu-initial-focus={item.href === '/' ? 'true' : undefined}
                             aria-current={item.isActive ? 'page' : undefined}
-                            className={`flex min-h-11 items-center gap-3.5 border-b border-slate-200 px-1.5 text-base font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600/40 ${item.isActive
+                            className={`flex min-h-10 items-center gap-3 border-b border-slate-200 px-2 text-base font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600/40 ${item.isActive
                                 ? 'text-brand-700'
                                 : 'text-slate-900 hover:text-brand-700'
                                 }`}
                             onClick={() => closeMenu()}
                         >
-                            <LineIcon name={item.icon} size={22} className={`block shrink-0 ${item.isActive ? 'text-brand-600' : 'text-navy'}`} />
+                            <LineIcon name={item.icon} size={24} className={`block shrink-0 ${item.isActive ? 'text-brand-600' : 'text-navy'}`} />
                             <span className="flex-1">{item.menuLabel}</span>
-                            <LineIcon name="chevR" size={18} className="block shrink-0 text-slate-500" />
+                            <LineIcon name="chevR" size={16} className="block shrink-0 text-slate-500" />
                         </Link>
                     ))}
                 </nav>
@@ -419,14 +419,14 @@ export const Header = ({ todayString }: HeaderProps) => {
                             href={item.href}
                             prefetch={false}
                             tabIndex={isMenuOpen ? 0 : -1}
-                            className="flex min-h-11 items-center text-sm text-slate-700 transition-colors duration-150 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40"
+                            className="flex min-h-10 items-center text-sm text-slate-700 transition-colors duration-150 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40"
                             onClick={() => closeMenu()}
                         >
                             {item.label}
                         </Link>
                     ))}
                 </div>
-                <p className="mx-4 mb-6 mt-auto rounded-xl bg-slate-100 px-3.5 py-3 text-right text-xs leading-relaxed text-slate-600">
+                <p className="mx-4 mb-6 mt-auto rounded-xl bg-slate-100 px-3 py-3 text-right text-xs leading-relaxed text-slate-600">
                     {/* 文の切れ目で2行にする（1行に詰めると「ありませ／ん。」と折れる） */}
                     <span className="block">AI分析は参考情報です。</span>
                     <span className="block">投票の推奨ではありません。</span>

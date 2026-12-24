@@ -33,22 +33,22 @@ export default function KeibaDataPage() {
                 ]}
             />
             <Breadcrumb />
-            <main id="top" className="mx-auto w-full max-w-[760px] px-1 pb-10 pt-2 sm:px-4 sm:pb-14">
+            <main id="top" className="page-col page-col-text pb-8 pt-2 sm:pb-12">
                 <DataPageHead title="データの見方" description="レース前に見る数字の読み方です。" className="mt-0" />
-                <ul className="mt-3 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white sm:mt-5">
+                <ul className="mt-3 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white sm:mt-6">
                     {GUIDES.map((guide) => (
                         <li key={guide.href}>
                             <Link
                                 href={guide.href}
                                 prefetch={false}
-                                className="flex min-h-16 items-center gap-3.5 px-4 py-3 transition-colors duration-150 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 sm:gap-4 sm:px-5 sm:py-4"
+                                className="flex min-h-16 items-center gap-3 px-3 py-3 sm:px-6 transition-colors duration-150 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 sm:gap-4 sm:px-6 sm:py-4"
                             >
-                                <LineIcon name={guide.icon} size={30} className="block shrink-0 text-navy" />
+                                <LineIcon name={guide.icon} size={24} className="block shrink-0 text-navy" />
                                 <span className="min-w-0 flex-1">
-                                    <span className="block text-[15.5px] font-bold text-slate-900 [overflow-wrap:anywhere] [word-break:keep-all] sm:text-[17px]"><PhraseText phrases={splitJaPhrases(guide.title)} /></span>
-                                    <span className="mt-0.5 block text-[13px] leading-[1.6] text-slate-600 sm:text-[14px]">{guide.description}</span>
+                                    <span className="block text-[16px] font-bold text-slate-900 [overflow-wrap:anywhere] [word-break:keep-all] sm:text-[18px]"><PhraseText phrases={splitJaPhrases(guide.title)} /></span>
+                                    <span className="mt-1 block text-[14px] leading-relaxed text-slate-600">{guide.description}</span>
                                 </span>
-                                <LineIcon name="chevR" size={18} className="block shrink-0 text-slate-400" />
+                                <LineIcon name="chevR" size={16} className="block shrink-0 text-slate-400" />
                             </Link>
                         </li>
                     ))}

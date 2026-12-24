@@ -55,30 +55,30 @@ export default function SiteSelectionPage() {
         ]}
       />
       <Breadcrumb />
-      <article className="mx-auto flex w-full max-w-[840px] flex-col gap-3 px-1 pb-10 pt-2 sm:gap-4 sm:px-4 sm:pb-14">
+      <article className="page-col page-col-text flex flex-col gap-3 pb-8 pt-2 sm:gap-4 sm:pb-12">
         <DataPageHead
           title="競馬予想サイトの選び方"
           description="登録する前に何を見られるか、指数に根拠があるかを先に確かめると、使い始めてからの食い違いが減ります。"
           className="mt-0"
         />
 
-        <ol className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white px-4 sm:px-6">
+        <ol className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white px-3 sm:px-6">
           {criteria.map((item, index) => (
-            <li key={item.title} className="flex gap-3.5 py-3.5 sm:gap-5 sm:py-5">
-              <span className="w-5 shrink-0 font-num text-[20px] font-semibold leading-[1.4] text-brand-700 sm:text-[24px]" aria-hidden="true">{index + 1}</span>
+            <li key={item.title} className="flex gap-3 py-3 sm:gap-6 sm:py-6">
+              <span className="w-5 shrink-0 font-num text-[20px] font-semibold leading-snug text-brand-700 sm:text-[24px]" aria-hidden="true">{index + 1}</span>
               <div className="min-w-0">
-                <h2 className="text-[16px] font-bold leading-[1.5] text-slate-900 sm:text-[18px]">{item.title}</h2>
-                <p className="mt-0.5 text-[14px] leading-[1.75] text-slate-700 sm:text-[15px]">{item.body}</p>
+                <h2 className="text-[16px] font-bold leading-snug text-slate-900 sm:text-[18px]">{item.title}</h2>
+                <p className="mt-1 text-[14px] leading-relaxed text-slate-700 sm:text-[16px]">{item.body}</p>
               </div>
             </li>
           ))}
         </ol>
 
-        <section className="rounded-xl border border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5">
+        <section className="rounded-xl border border-slate-200 bg-white p-3 sm:p-6">
           <h2 className="text-[18px] font-bold text-slate-900 sm:text-[20px]">UMA-FREEの場合</h2>
-          <ul className="mt-2 space-y-1.5 text-[14px] leading-[1.75] text-slate-700 sm:text-[15px]">
+          <ul className="mt-2 space-y-2 text-[14px] leading-relaxed text-slate-700 sm:text-[16px]">
             {ownFacts.map((fact) => (
-              <li key={fact} className="flex gap-2.5">
+              <li key={fact} className="flex gap-2">
                 <span className="mt-[0.75em] h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" aria-hidden="true" />
                 {fact}
               </li>

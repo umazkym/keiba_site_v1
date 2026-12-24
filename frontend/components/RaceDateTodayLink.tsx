@@ -40,7 +40,7 @@ export function RaceDateTodayLink({ date }: { date: string }) {
                 <Link
                     href="/races/today"
                     prefetch={false}
-                    className="mx-auto flex h-9 w-full max-w-[420px] items-center justify-center gap-1 rounded-xl border border-brand-200 bg-brand-50 text-[13.5px] font-bold text-brand-700 transition-colors duration-150 hover:bg-brand-100"
+                    className="mx-auto flex h-8 w-full max-w-[420px] items-center justify-center gap-1 rounded-lg border border-brand-200 bg-brand-50 text-[14px] font-bold text-brand-700 transition-colors duration-150 hover:bg-brand-100"
                 >
                     今日のレース分析へ
                     <LineIcon name="chevR" size={16} />

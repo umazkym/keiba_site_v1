@@ -39,7 +39,7 @@ export function RaceDateNav({ date }: { date: string }) {
         setToday(getJstToday());
     }, []);
 
-    const arrow = 'inline-flex h-10 w-9 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-navy';
+    const arrow = 'inline-flex h-10 w-8 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-navy';
     const offsets = [-2, -1, 0, 1, 2];
     const todayOffset = today ? dayDiff(date, today) : null;
     // 「今日」は PC だけ。今日の日付が並んでいないときに出す（1280px以上は前後2日、それ未満は前後1日が並ぶ）
@@ -51,35 +51,35 @@ export function RaceDateNav({ date }: { date: string }) {
 
     return (
         <nav
-            className="mx-auto flex w-full max-w-[420px] items-center gap-0.5 rounded-2xl border border-slate-200 bg-white p-1 lg:w-auto lg:max-w-none"
+            className="mx-auto flex w-full max-w-[420px] items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 lg:w-auto lg:max-w-none"
             aria-label="日付の移動"
         >
             <Link href={`/races/${shiftDate(date, -1)}`} prefetch={false} className={arrow} aria-label="前日のレース">
                 <LineIcon name="chevL" size={20} />
             </Link>
-            <div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 lg:gap-1">
+            <div className="flex min-w-0 flex-1 items-center justify-center gap-1">
                 {offsets.map((offset) => {
                     const day = shiftDate(date, offset);
                     const { md, wd } = describeDay(day);
                     const isToday = today === day;
                     const label = (
-                        <span className="whitespace-nowrap font-num text-[15px] font-semibold leading-none">
+                        <span className="whitespace-nowrap font-num text-[14px] font-semibold leading-none">
                             {md}
-                            <span className="ml-0.5 font-sans text-[11px] font-bold">({wd})</span>
+                            <span className="ml-1 font-sans text-[12px] font-bold">({wd})</span>
                         </span>
                     );
-                    const todayMark = isToday ? <span className="text-[10px] font-bold leading-none opacity-80">今日</span> : null;
+                    const todayMark = isToday ? <span className="text-[12px] font-bold leading-none opacity-80">今日</span> : null;
                     if (offset === 0) {
                         return (
                             // 選んでいる日付。見えない日付の入力を重ね、押すと端末の日付の選択が開く
                             <label
                                 key={day}
-                                className="relative flex h-10 min-w-[100px] shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl bg-navy px-3 text-white"
+                                className="relative flex h-10 min-w-[100px] shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg bg-navy px-3 text-white"
                                 aria-current="date"
                             >
                                 <span className="flex items-center gap-1">
                                     {label}
-                                    <LineIcon name="calendar" size={14} className="block shrink-0 opacity-80" />
+                                    <LineIcon name="calendar" size={16} className="block shrink-0 opacity-80" />
                                 </span>
                                 {todayMark}
                                 <input
@@ -109,7 +109,7 @@ export function RaceDateNav({ date }: { date: string }) {
                             key={day}
                             href={`/races/${day}`}
                             prefetch={false}
-                            className={`${visibility} h-10 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-navy lg:min-w-[84px] lg:flex-none`}
+                            className={`${visibility} h-10 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-navy lg:min-w-[84px] lg:flex-none`}
                             aria-label={`${md}(${wd})${isToday ? '・今日' : ''}のレース`}
                         >
                             {label}
@@ -122,7 +122,7 @@ export function RaceDateNav({ date }: { date: string }) {
                 <LineIcon name="chevR" size={20} />
             </Link>
             {todayButtonClass && today && (
-                <Link href={`/races/${today}`} prefetch={false} className={`h-10 shrink-0 items-center rounded-xl px-3 text-[13.5px] font-bold text-brand-700 transition-colors duration-150 hover:bg-brand-50 ${todayButtonClass}`}>
+                <Link href={`/races/${today}`} prefetch={false} className={`h-10 shrink-0 items-center rounded-xl px-3 text-[14px] font-bold text-brand-700 transition-colors duration-150 hover:bg-brand-50 ${todayButtonClass}`}>
                     今日
                 </Link>
             )}

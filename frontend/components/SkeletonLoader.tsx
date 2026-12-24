@@ -18,12 +18,12 @@ const RaceSelectorSkeleton = () => (
 const PredictionTableSkeleton = () => (
     <div>
         <SkeletonBox className="h-10 w-48 mb-3 px-2" />
-        <div className="bg-white rounded-lg border border-slate-200 shadow-sm">
+        <div className="bg-white rounded-lg border border-slate-200">
             <div className="bg-slate-200 p-3 border-b border-slate-200">
-                <SkeletonBox className="h-7 w-3/4 mb-2" />
+                <SkeletonBox className="h-6 w-3/4 mb-2" />
                 <SkeletonBox className="h-5 w-1/4" />
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
                 {[...Array(10)].map((_, i) => (
                     <div key={i} className="flex items-center space-x-4">
                         <SkeletonBox className="w-8 h-8" />
@@ -78,7 +78,7 @@ export const RaceTabsSkeleton = () => (
             </div>
         </div>
         {/* 会場タブとコンテンツ */}
-        <div className="p-4 md:p-6 bg-white rounded-b-lg border border-t-0 border-slate-200 shadow-md">
+        <div className="p-3 md:p-6 bg-white rounded-b-xl border border-t-0 border-slate-200">
             <div className="flex flex-wrap border-b border-slate-200 mb-6">
                 {[...Array(4)].map((_, i) => (
                      <SkeletonBox key={i} className="h-10 w-20 mr-2 mb-2" />

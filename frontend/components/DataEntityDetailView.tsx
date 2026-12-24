@@ -82,7 +82,7 @@ export function DataEntityDetailView({
     ].filter((tab) => tab.items.length > 0);
 
     return (
-        <article className="site-shell-data flex flex-col gap-3 pb-2 pt-1.5 sm:block sm:px-5 sm:pb-14 sm:pt-3">
+        <article className="page-col flex flex-col gap-3 pb-2 pt-2 sm:block sm:pb-12 sm:pt-3">
             <DataEntityTracker
                 entityType={entityType}
                 entityId={entity.id}
@@ -92,18 +92,18 @@ export function DataEntityDetailView({
             <header className="flex items-center gap-4 sm:items-end sm:justify-between">
                 <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
                     {/* 丸い面をやめ、アイコンだけ大きく（2026-09-26） */}
-                    <LineIcon name={entityIcons[entityType]} size={44} className="block h-11 w-11 shrink-0 text-navy sm:h-14 sm:w-14" />
+                    <LineIcon name={entityIcons[entityType]} size={44} className="block h-10 w-10 shrink-0 text-navy sm:h-12 sm:w-12" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <p className="text-[13px] font-bold text-slate-500">{entityLabels[entityType]}</p>
-                        <h1 className="flex flex-wrap items-center gap-2 font-display text-[26px] font-bold leading-tight text-slate-900 sm:text-[34px]">
+                        <p className="text-[14px] font-bold text-slate-500">{entityLabels[entityType]}</p>
+                        <h1 className="flex flex-wrap items-center gap-2 font-display text-[24px] font-bold leading-snug text-slate-900 sm:text-[32px]">
                             <span className="[overflow-wrap:anywhere]">{entity.name}</span>
                             {entity.affiliation && (
-                                <span className="rounded-[6px] bg-white px-2 py-0.5 font-sans text-[12.5px] font-bold text-slate-700 ring-1 ring-inset ring-slate-300 sm:text-[13.5px]">
+                                <span className="rounded-md bg-white px-2 py-0.5 font-sans text-[12px] font-bold text-slate-700 ring-1 ring-inset ring-slate-300 sm:text-[14px]">
                                     {entity.affiliation}所属
                                 </span>
                             )}
                         </h1>
-                        <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[12.5px] text-slate-500 sm:text-[13px]">
+                        <p className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-slate-500 sm:text-[14px]">
                             <span className="whitespace-nowrap">集計対象 <span className="font-num font-semibold">{entity.sample_size.toLocaleString('ja-JP')}</span>走</span>
                             <span className="whitespace-nowrap">{lastRaceLabels[entityType]} {formatLastRace(entity.last_race_date)}</span>
                         </p>
@@ -111,11 +111,11 @@ export function DataEntityDetailView({
                 </div>
             </header>
             {/* ページの導入文（検索・審査のため1文だけ残す） */}
-            <p className="max-w-3xl text-[14px] leading-[1.75] text-slate-700 sm:mt-3 sm:text-[15px]">
+            <p className="max-w-3xl text-pretty text-[14px] leading-relaxed text-slate-700 sm:mt-3 sm:text-[16px]">
                 {entity.name}{nameSuffixes[entityType]}のコース・距離・馬場・人気別の成績です。
             </p>
 
-            <div className="sm:mt-5">
+            <div className="sm:mt-6">
                 <RateSummaryStrip summary={detail.overall} label={`${entity.name}の全集計成績`} />
             </div>
 

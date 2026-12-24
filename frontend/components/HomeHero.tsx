@@ -66,21 +66,21 @@ export function HomeHero({ todayStr, title, tagLabel, updateLabel, photo, gradeR
                 </picture>
                 <div className="home-hero-scrim absolute inset-0" aria-hidden="true" />
 
-                <div className="absolute inset-x-4 bottom-[40px] top-3.5 flex flex-col justify-between text-white lg:inset-auto lg:left-11 lg:top-11 lg:w-[min(560px,calc(100%-440px))] lg:justify-start lg:gap-[18px]">
+                <div className="absolute inset-x-4 bottom-10 top-4 flex flex-col justify-between text-white lg:inset-auto lg:left-12 lg:top-12 lg:w-[min(560px,calc(100%-440px))] lg:justify-start lg:gap-4">
                     <p className="flex items-center gap-2">
-                        <span className="rounded-[5px] bg-white px-2 py-0.5 text-[12px] font-bold text-night">{tagLabel}</span>
-                        <span className="text-[12.5px] font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.4)] lg:text-night-sub lg:[text-shadow:none]">{updateLabel}</span>
+                        <span className="rounded bg-white px-2 py-0.5 text-[12px] font-bold text-night">{tagLabel}</span>
+                        <span className="text-[12px] font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.4)] lg:text-night-sub lg:[text-shadow:none]">{updateLabel}</span>
                     </p>
-                    <div className="flex flex-col gap-2 lg:gap-[18px]">
-                        <h1 id="home-hero-heading" className="font-brand text-[26px] font-extrabold leading-[1.35] text-white lg:text-[40px]">
+                    <div className="flex flex-col gap-2 lg:gap-4">
+                        <h1 id="home-hero-heading" className="font-brand text-[24px] font-extrabold leading-snug text-white lg:text-[40px]">
                             {title}
                         </h1>
-                        <p className="text-[13.5px] leading-relaxed text-night-sub lg:text-base lg:leading-[1.8]">
+                        <p className="text-[14px] leading-relaxed text-night-sub lg:text-base">
                             <span className="lg:hidden">{LEAD_SHORT}</span>
                             <span className="hidden lg:inline">{LEAD}</span>
                         </p>
                         <div className="hidden lg:block">
-                            <HeroCta todayStr={todayStr} className="ui-btn ui-btn--primary ui-btn--l gap-2.5" />
+                            <HeroCta todayStr={todayStr} className="ui-btn ui-btn--primary ui-btn--l gap-2" />
                         </div>
                     </div>
                 </div>
@@ -93,7 +93,7 @@ export function HomeHero({ todayStr, title, tagLabel, updateLabel, photo, gradeR
             </div>
 
             {/* スマホ〜タブレット：写真に重ねた白い1行（4つの視点）。主ボタンは画面下の追従ボタンが担う */}
-            <div className="relative -mt-7 rounded-xl bg-white px-2 py-2.5 shadow-elevated sm:mx-6 lg:hidden">
+            <div className="relative -mt-6 rounded-xl bg-white p-2 sm:mx-6 lg:hidden">
                 <RaceAnalysisValueGrid variant="strip" />
             </div>
 

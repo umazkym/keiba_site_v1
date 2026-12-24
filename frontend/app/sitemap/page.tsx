@@ -36,21 +36,21 @@ function getTodayString() {
 
 function SitemapCard({ group }: { group: SitemapGroup }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-2 sm:p-5">
-      <h2 className="flex items-center gap-1.5 text-[14.5px] font-bold text-slate-950 sm:text-xl">
-        <span className="h-3.5 w-1 rounded-sm bg-accent" />
+    <section className="rounded-xl border border-slate-200 bg-white p-3 sm:p-6">
+      <h2 className="flex items-center gap-2 text-[14px] font-bold text-slate-950 sm:text-xl">
+        <span className="h-4 w-1 rounded-sm bg-brand-600" />
         {group.title}
       </h2>
-      <div className="mt-1.5 space-y-1 sm:mt-4 sm:space-y-2">
+      <div className="mt-1 space-y-1 sm:mt-4 sm:space-y-2">
         {group.links.map((link) => (
           <Link
             prefetch={false}
             key={link.href}
             href={link.href}
-            className="group block rounded-lg border border-slate-100 bg-slate-50 p-2 transition-colors hover:border-slate-300 hover:bg-white sm:p-4"
+            className="group block rounded-xl border border-slate-200 bg-slate-50 p-3 transition-colors hover:border-slate-300 hover:bg-white sm:p-4"
           >
             <span className="text-xs font-bold text-slate-800 group-hover:text-primary sm:text-base">{link.label}</span>
-            {link.description && <span className="mt-0.5 block text-[12.5px] leading-snug text-slate-500 sm:text-sm sm:leading-6">{link.description}</span>}
+            {link.description && <span className="mt-1 block text-[12px] leading-snug text-slate-500 sm:text-sm sm:leading-relaxed">{link.description}</span>}
           </Link>
         ))}
       </div>
@@ -127,7 +127,7 @@ export default function SitemapPage() {
         }
         maxWidth="wide"
       >
-        <div className="grid gap-1.5 md:grid-cols-2 sm:gap-4">
+        <div className="grid gap-2 md:grid-cols-2 sm:gap-4">
           {groups.map((group) => (
             <SitemapCard key={group.title} group={group} />
           ))}

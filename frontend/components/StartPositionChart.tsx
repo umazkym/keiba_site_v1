@@ -39,16 +39,16 @@ export const StartPositionChart = ({ predictions }: { predictions: HorsePredicti
     const summary = lanes.map(({ lane, horses }) => `${lane}：${horses.length > 0 ? horses.map((horse) => `${horse.horse_number}番${horse.horse_name}`).join('、') : 'なし'}`);
 
     return (
-        <div role="img" aria-label={`序盤（1コーナー）の位置取りの予測。${summary.join('。')}`} className="overflow-hidden rounded-xl bg-turf-soft">
+        <div role="img" aria-label={`序盤（1コーナー）の位置取りの予測。${summary.join('。')}`} className="overflow-hidden rounded-xl bg-slate-50">
             {lanes.map(({ lane, horses }) => (
                 <div key={lane} className="grid grid-cols-[40px_minmax(0,1fr)_40px] items-center border-b border-turf/20 py-2 last:border-b-0 md:grid-cols-[64px_minmax(0,1fr)_64px]">
-                    <span className="pl-2.5 text-[12.5px] font-bold text-turf-deep md:text-[13.5px]">{lane}</span>
-                    <span className="flex flex-wrap items-center justify-center gap-1.5 md:gap-2" aria-hidden="true">
-                        {horses.length === 0 && <span className="text-[12px] text-turf-deep/60">—</span>}
+                    <span className="pl-2 text-[12px] font-bold text-slate-900 md:text-[14px]">{lane}</span>
+                    <span className="flex flex-wrap items-center justify-center gap-2" aria-hidden="true">
+                        {horses.length === 0 && <span className="text-[12px] text-slate-500">—</span>}
                         {horses.map((horse) => (
                             <span
                                 key={horse.horse_number}
-                                className={`flex h-6 w-6 items-center justify-center rounded-full border-[1.5px] font-num text-[12.5px] font-bold leading-none md:h-[26px] md:w-[26px] md:text-[13.5px] ${aiTopNumbers.has(horse.horse_number) ? 'ring-[2.5px] ring-ai ring-offset-1 ring-offset-turf-soft' : ''} ${getWakuClasses(resolveWaku(horse, runnerCount))}`}
+                                className={`flex h-6 w-6 items-center justify-center rounded-full border-[1.5px] font-num text-[12px] font-bold leading-none md:w-[26px] md:text-[14px] ${aiTopNumbers.has(horse.horse_number) ? 'ring-[2.5px] ring-brand-600 ring-offset-1 ring-offset-slate-50' : ''} ${getWakuClasses(resolveWaku(horse, runnerCount))}`}
                                 title={horse.horse_name}
                             >
                                 {horse.horse_number}

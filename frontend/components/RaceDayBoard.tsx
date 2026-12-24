@@ -10,7 +10,7 @@ import { getPredictionsForDate } from '@/lib/api';
 import { buildRaceDaySummary, type BoardRace, type BoardVenue, type RaceDaySummary } from '@/lib/race-day-summary';
 import { sendRaceGroupSelectEvent, sendRaceVenueSelectEvent } from '@/lib/analytics';
 import { getSurfaceLabel } from '@/lib/race-display';
-import { GradeBadge, HorseNumber, RaceNumberBox } from '@/components/RaceParts';
+import { GradeBadge, HorseNumber, RaceNameText, RaceNumberBox } from '@/components/RaceParts';
 import { GuideHorse } from '@/components/BrandLogo';
 import { LineIcon } from '@/components/LineIcon';
 import { CompactRaceRow, RaceListCaption } from '@/components/RaceDayRows';
@@ -47,13 +47,13 @@ function BoardRow({ race }: { race: BoardRace }) {
             <Link
                 href={race.href}
                 prefetch={false}
-                className="flex gap-2.5 border-b border-slate-200 px-3 py-2.5 transition-colors duration-150 hover:bg-slate-50"
+                className="flex gap-2 border-b border-slate-200 px-3 py-2 transition-colors duration-150 hover:bg-slate-50"
             >
                 <RaceNumberBox raceNumber={race.raceNumber} size={34} />
                 {/* スマホは行送りを詰める（以前はレース画面の行間1.6を受け継ぎ、1行ごとに約25px空いていた。文字の大きさは変えない）。PC は今のまま */}
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-[1.35] md:gap-1 md:leading-normal">
-                    <span className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-[14px] font-bold text-slate-900">{race.name}</span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1 leading-snug">
+                    <span className="flex min-w-0 items-center gap-2">
+                        <span className="min-w-0 break-words text-[14px] font-bold text-slate-900"><RaceNameText name={race.name} /></span>
                         <GradeBadge grade={race.grade} />
                     </span>
                     <span className="whitespace-nowrap text-[12px] text-slate-500">
@@ -61,11 +61,11 @@ function BoardRow({ race }: { race: BoardRace }) {
                         {race.runners > 0 ? ` · ${race.runners}頭` : ''}
                     </span>
                     {race.top ? (
-                        <span className="flex min-w-0 items-center gap-1.5">
-                            <span className="whitespace-nowrap text-[11px] font-bold text-ai-deep">AI 1位</span>
+                        <span className="flex min-w-0 items-center gap-2">
+                            <span className="whitespace-nowrap text-[12px] font-bold text-brand-600">AI 1位</span>
                             <HorseNumber number={race.top.number} waku={race.top.waku} size={19} />
-                            <span className="min-w-0 flex-1 break-words text-[13px] font-bold text-slate-900">{race.top.name}</span>
-                            <span className="ml-auto shrink-0 font-num text-[15px] font-bold text-ai-deep">{race.top.score.toFixed(1)}</span>
+                            <span className="min-w-0 flex-1 break-words text-[14px] font-bold text-slate-900">{race.top.name}</span>
+                            <span className="ml-auto shrink-0 font-num text-[14px] font-bold text-brand-600">{race.top.score.toFixed(1)}</span>
                         </span>
                     ) : (
                         <span className="text-[12px] text-slate-500">{unpredictableText(race.unpredictableReason)}</span>
@@ -79,9 +79,9 @@ function BoardRow({ race }: { race: BoardRace }) {
 function VenueColumn({ venue, glyph }: { venue: BoardVenue; glyph?: ReactNode }) {
     return (
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white" aria-labelledby={`board-venue-${venue.venue}`}>
-            <header className="flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-3.5 py-3">
-                <div className="flex flex-1 flex-col gap-0.5">
-                    <h2 id={`board-venue-${venue.venue}`} className="text-[22px] font-bold leading-tight text-slate-900">{venue.venue}</h2>
+            <header className="flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-3 py-3">
+                <div className="flex flex-1 flex-col gap-1">
+                    <h2 id={`board-venue-${venue.venue}`} className="text-[20px] font-bold leading-snug text-slate-900">{venue.venue}</h2>
                     <p className="text-[12px] font-bold text-slate-500">
                         全{venue.races.length}R
                     </p>
@@ -139,10 +139,10 @@ export function RaceDayBoard({
     // 見出し・開催の説明・日付送り。説明は h1 の直下（見本）。PC（1024px以上）は右に日付送り
     const pageHead = (
         <header className="flex flex-col gap-3 md:mb-1">
-            <div className="flex min-w-0 flex-col gap-1 md:gap-1.5">
-                <h1 className="text-[22px] font-bold leading-tight text-slate-900 md:text-[32px]">{title}</h1>
+            <div className="flex min-w-0 flex-col gap-1 md:gap-2">
+                <h1 className="text-[20px] font-bold leading-snug text-slate-900 md:text-[32px]">{title}</h1>
                 {!isLoading && summary.totalRaces > 0 && (
-                    <p className="text-[12.5px] font-bold text-slate-500 md:text-sm">{describeDay(summary)}</p>
+                    <p className="text-[12px] font-bold text-slate-500 md:text-sm">{describeDay(summary)}</p>
                 )}
             </div>
             {dateNav}
@@ -174,12 +174,12 @@ export function RaceDayBoard({
                         {emptyPrimary && (
                             <Link href={emptyPrimary.href} prefetch={false} className="ui-btn ui-btn--primary ui-btn--full">
                                 {emptyPrimary.label}
-                                <LineIcon name="arrowR" size={18} className="block shrink-0" />
+                                <LineIcon name="arrowR" size={16} className="block shrink-0" />
                             </Link>
                         )}
                         <Link href="/articles" prefetch={false} className="ui-btn ui-btn--secondary ui-btn--full">
                             データ分析記事を読む
-                            <LineIcon name="chevR" size={18} className="block shrink-0" />
+                            <LineIcon name="chevR" size={16} className="block shrink-0" />
                         </Link>
                     </div>
                 </section>
@@ -254,22 +254,22 @@ export function RaceDayBoard({
                                 aria-selected={active}
                                 aria-controls="board-venue-races"
                                 onClick={() => selectVenue(index)}
-                                className={`relative flex min-w-0 flex-col items-center gap-0.5 pb-1.5 pt-2 transition-colors duration-150 ${active ? 'text-navy' : 'text-slate-500'}`}
+                                className={`relative flex min-w-0 flex-col items-center gap-1 pb-2 pt-2 transition-colors duration-150 ${active ? 'text-navy' : 'text-slate-500'}`}
                             >
                                 {/* コース図は場ごとに縦の長さが違うため、同じ高さの箱の中で上下の中央に置く（名前とR数の高さをそろえる） */}
                                 {glyphs[venue.venue] && (
-                                    <span className={`flex h-6 w-9 items-center ${active ? '' : 'opacity-50 grayscale'}`} aria-hidden="true">{glyphs[venue.venue]}</span>
+                                    <span className={`flex h-6 w-8 items-center ${active ? '' : 'opacity-50 grayscale'}`} aria-hidden="true">{glyphs[venue.venue]}</span>
                                 )}
-                                <span className="text-[15px] font-bold leading-tight">{venue.venue}</span>
-                                <span className="font-num text-[11px] font-semibold leading-none">{venue.races.length}R</span>
-                                {active && <span className="absolute inset-x-[20%] bottom-0 h-[3px] rounded-t-[3px] bg-brand-600" aria-hidden="true" />}
+                                <span className="text-[14px] font-bold leading-snug">{venue.venue}</span>
+                                <span className="font-num text-[12px] font-semibold leading-none">{venue.races.length}R</span>
+                                {active && <span className="absolute inset-x-[20%] bottom-0 h-[3px] rounded-t bg-brand-600" aria-hidden="true" />}
                             </button>
                         );
                     })}
                 </div>
                 {selectedVenue && (
-                    <div id="board-venue-races" role="tabpanel" aria-label={`${selectedVenue.venue}のレース`} className="px-3.5">
-                        <RaceListCaption className="pt-1.5" />
+                    <div id="board-venue-races" role="tabpanel" aria-label={`${selectedVenue.venue}のレース`} className="px-3">
+                        <RaceListCaption className="pt-2" />
                         <ul>
                             {selectedVenue.races.map((race) => <CompactRaceRow key={race.raceNumber} race={race} />)}
                         </ul>

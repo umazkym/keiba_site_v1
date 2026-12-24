@@ -83,7 +83,7 @@ export function RacePageBottomNav() {
 
     return (
         <nav
-            className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[calc(env(safe-area-inset-bottom,0px)+var(--safari-bottom-offset,0px))] shadow-[0_-8px_20px_rgba(20,26,61,0.06)] transition-[transform,opacity] duration-200 lg:hidden ${isVisible
+            className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[calc(env(safe-area-inset-bottom,0px)+var(--safari-bottom-offset,0px))] transition-[transform,opacity] duration-200 lg:hidden ${isVisible
                 ? 'translate-y-0 opacity-100'
                 : 'pointer-events-none translate-y-full opacity-0'
                 }`}
@@ -105,9 +105,9 @@ export function RacePageBottomNav() {
                                 : 'text-slate-500 hover:text-navy'
                                 }`}
                         >
-                            {isActive && <span className="absolute inset-x-[18%] top-0 h-[3px] rounded-b-[3px] bg-brand-600" aria-hidden="true" />}
+                            {isActive && <span className="absolute inset-x-[18%] top-0 h-[3px] rounded-b bg-brand-600" aria-hidden="true" />}
                             <LineIcon name={feature.lineIcon} size={20} className={`block shrink-0 ${isActive ? 'text-brand-600' : 'text-slate-500'}`} />
-                            <span className="whitespace-nowrap text-[11.5px] font-bold leading-none">
+                            <span className="whitespace-nowrap text-[12px] font-bold leading-none">
                                 {feature.compactTitle}
                             </span>
                             {isActive && <span className="sr-only">（表示中）</span>}

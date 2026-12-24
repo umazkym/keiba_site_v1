@@ -12,7 +12,7 @@ import { buildRaceDaySummary, type BoardVenue, type RaceDaySummary } from '@/lib
 import { CompactRaceRow, RaceListCaption } from '@/components/RaceDayRows';
 import { getRaceDetailPath } from '@/lib/race-url';
 import { sendHomeRaceEntryClickEvent } from '@/lib/analytics';
-import { GradeBadge, HorseNumber, RaceNumberBox } from '@/components/RaceParts';
+import { GradeBadge, HorseNumber, RaceNameText, RaceNumberBox } from '@/components/RaceParts';
 import { LineIcon } from '@/components/LineIcon';
 
 type RefreshStatus = 'ready' | 'checking' | 'waiting' | 'empty';
@@ -44,12 +44,12 @@ function VenueTile({ venue, date, glyph, wide = false }: { venue: HomeVenueSumma
                     venue_name: venue.venue_name,
                 });
             }}
-            className={`flex min-w-0 flex-col gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 transition-colors duration-150 hover:border-brand-300 md:gap-3 md:px-[18px] md:pb-4 md:pt-[18px] ${wide ? 'col-span-2 xl:col-span-1' : ''}`}
+            className={`flex min-w-0 flex-col gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 transition-colors duration-150 hover:border-brand-300 md:gap-3 md:px-4 md:pb-4 md:pt-4 ${wide ? 'col-span-2 xl:col-span-1' : ''}`}
         >
             {/* スマホは区切りの線を上の枠線にまとめ、「メイン／最終レース」の札を省いて縦を詰める（R番号とレース名で分かる。2026-09-26） */}
             <span className="flex items-center justify-between gap-2">
                 <span className="flex flex-col gap-1">
-                    <span className="font-display text-[21px] font-bold leading-none text-slate-900 md:text-[26px]">{venue.venue_name}</span>
+                    <span className="font-display text-[20px] font-bold leading-none text-slate-900 md:text-[24px]">{venue.venue_name}</span>
                     <span className="whitespace-nowrap text-[12px] font-bold text-slate-500">
                         全{venue.race_count}R{venue.surfaces ? ` · ${venue.surfaces}` : ''}
                     </span>
@@ -57,28 +57,28 @@ function VenueTile({ venue, date, glyph, wide = false }: { venue: HomeVenueSumma
                 {glyph && <span className="block w-[58px] min-w-0 max-w-[35%] max-[359px]:w-[44px] xl:w-[92px]" aria-hidden="true">{glyph}</span>}
             </span>
             {main && (
-                <span className={`min-w-0 border-t border-slate-200 pt-2 md:pt-3 ${wide ? 'grid grid-cols-2 gap-3 xl:flex xl:flex-col' : 'flex flex-col gap-1.5 md:gap-3'}`}>
-                    <span className="flex min-w-0 flex-col gap-1.5">
-                        <span className="hidden items-center gap-1.5 text-[11.5px] font-bold text-slate-500 md:flex">
+                <span className={`min-w-0 border-t border-slate-200 pt-2 md:pt-3 ${wide ? 'grid grid-cols-2 gap-3 xl:flex xl:flex-col' : 'flex flex-col gap-2 md:gap-3'}`}>
+                    <span className="flex min-w-0 flex-col gap-2">
+                        <span className="hidden items-center gap-1 text-[12px] font-bold text-slate-500 md:flex">
                             {main.label}
                             <GradeBadge grade={main.grade} />
                         </span>
-                        <span className="flex min-w-0 items-center gap-1.5">
+                        <span className="flex min-w-0 items-center gap-2">
                             <RaceNumberBox raceNumber={main.race_number} size={24} />
-                            <span className="min-w-0 truncate text-[13px] font-bold text-slate-900 md:text-[14.5px]">{main.race_name}</span>
+                            <span className="min-w-0 break-words text-[14px] font-bold text-slate-900"><RaceNameText name={main.race_name} /></span>
                             <span className="shrink-0 md:hidden"><GradeBadge grade={main.grade} /></span>
                         </span>
                     </span>
                     {main.top ? (
                         // スマホ・タブレットは「AI 1位 … 偏差値」と馬名を2段に分け、馬名を切れにくくする。lg以上は1行
-                        <span className="flex min-w-0 flex-col gap-0.5 lg:flex-row lg:items-center lg:gap-1.5">
+                        <span className="flex min-w-0 flex-col gap-1 lg:flex-row lg:items-center lg:gap-2">
                             <span className="flex items-baseline justify-between lg:contents">
-                                <span className="whitespace-nowrap text-[11.5px] font-bold text-ai-deep">AI 1位</span>
-                                <span className="font-num text-[16px] font-bold leading-none text-ai-deep md:text-[17px] lg:order-last">{main.top.score.toFixed(1)}</span>
+                                <span className="whitespace-nowrap text-[12px] font-bold text-brand-600">AI 1位</span>
+                                <span className="font-num text-[16px] font-bold leading-none text-brand-600 md:text-[18px] lg:order-last">{main.top.score.toFixed(1)}</span>
                             </span>
-                            <span className="flex min-w-0 items-center gap-1.5 lg:flex-1">
+                            <span className="flex min-w-0 items-center gap-2 lg:flex-1">
                                 <HorseNumber number={main.top.number} waku={main.top.waku} size={20} />
-                                <span className="min-w-0 break-words text-[13px] font-bold text-slate-900 md:text-[14px]">{main.top.name}</span>
+                                <span className="min-w-0 break-words text-[14px] font-bold text-slate-900">{main.top.name}</span>
                             </span>
                         </span>
                     ) : (
@@ -86,7 +86,7 @@ function VenueTile({ venue, date, glyph, wide = false }: { venue: HomeVenueSumma
                     )}
                 </span>
             )}
-            <span className="hidden h-10 items-center justify-center gap-1.5 rounded-[10px] bg-brand-50 text-[13.5px] font-bold text-brand-700 md:flex">
+            <span className="hidden h-10 items-center justify-center gap-2 rounded-lg bg-brand-50 text-[14px] font-bold text-brand-700 md:flex">
                 1Rから確認する
                 <LineIcon name="arrowR" size={16} />
             </span>
@@ -207,20 +207,20 @@ function HomeVenueRaces({ date, raceDay, glyphs }: { date: string; raceDay: Race
                                 // 覚えている人は、会場を替えても開いた形のまま。覚えていない人は今までどおり閉じる
                                 setExpanded(rememberedRef.current);
                             }}
-                            className={`relative flex min-w-0 flex-col items-center gap-0.5 pb-1.5 pt-2 transition-colors duration-150 ${active ? 'text-navy' : 'text-slate-500'}`}
+                            className={`relative flex min-w-0 flex-col items-center gap-1 pb-2 pt-2 transition-colors duration-150 ${active ? 'text-navy' : 'text-slate-500'}`}
                         >
                             {glyphs[item.venue] && (
-                                <span className={`flex h-6 w-9 items-center ${active ? '' : 'opacity-50 grayscale'}`} aria-hidden="true">{glyphs[item.venue]}</span>
+                                <span className={`flex h-6 w-8 items-center ${active ? '' : 'opacity-50 grayscale'}`} aria-hidden="true">{glyphs[item.venue]}</span>
                             )}
-                            <span className="text-[15px] font-bold leading-tight">{item.venue}</span>
-                            <span className="font-num text-[11px] font-semibold leading-none">{item.races.length}R</span>
-                            {active && <span className="absolute inset-x-[20%] bottom-0 h-[3px] rounded-t-[3px] bg-brand-600" aria-hidden="true" />}
+                            <span className="text-[14px] font-bold leading-snug">{item.venue}</span>
+                            <span className="font-num text-[12px] font-semibold leading-none">{item.races.length}R</span>
+                            {active && <span className="absolute inset-x-[20%] bottom-0 h-[3px] rounded-t bg-brand-600" aria-hidden="true" />}
                         </button>
                     );
                 })}
             </div>
-            <div id={panelId} role="tabpanel" aria-label={`${venue.venue}のレース`} className="px-3.5">
-                <RaceListCaption className="pt-1.5" />
+            <div id={panelId} role="tabpanel" aria-label={`${venue.venue}のレース`} className="px-3">
+                <RaceListCaption className="pt-2" />
                 {/* スクリプトが style（min-height）を足すことがあるので、サーバーとの違いの警告を止める */}
                 <ul ref={listRef} data-race-list suppressHydrationWarning>
                     {visible.map((race) => (
@@ -250,7 +250,7 @@ function HomeVenueRaces({ date, raceDay, glyphs }: { date: string; raceDay: Race
                         rememberedRef.current = writeRacesOpen(next);
                         setExpanded(next);
                     }}
-                    className="flex h-10 w-full items-center justify-center gap-1 border-t border-slate-200 text-[13.5px] font-bold text-brand-700 transition-colors duration-150 hover:bg-brand-50"
+                    className="flex h-10 w-full items-center justify-center gap-1 border-t border-slate-200 text-[14px] font-bold text-brand-700 transition-colors duration-150 hover:bg-brand-50"
                 >
                     {expanded ? '閉じる' : `${venue.venue}の残り${rest}レースを表示`}
                     <LineIcon name="chevD" size={16} className={`block transition-transform duration-150 ${expanded ? 'rotate-180' : ''}`} />
@@ -332,7 +332,7 @@ export function HomeTodayVenues({
             {showVenues && <HomeVenueRaces date={date} raceDay={raceDay} glyphs={glyphs} />}
 
             {/* タブレット・PC は会場カード（スマホは上の会場の一覧） */}
-            <div className={`grid grid-cols-2 gap-2.5 md:gap-4 ${venueGridCols(orderedVenues.length)} ${showVenues ? 'max-md:hidden' : ''}`}>
+            <div className={`grid grid-cols-2 gap-2 md:gap-4 ${venueGridCols(orderedVenues.length)} ${showVenues ? 'max-md:hidden' : ''}`}>
                 {orderedVenues.map((venue, index) => (
                     <VenueTile
                         key={venue.venue_name}

@@ -161,7 +161,7 @@ export default async function RacePage({ params }: { params: { date: string } })
 
             {/* ボード専用の class（race-day-board-page）。レース画面の .race-page-scope の規格（スマホの行間1.6など）を受け継がないよう分けた。
                 スマホの左右の余白は外枠（main）の16pxだけ。下の余白はスマホでは持たない（広告→フッターを32pxに） */}
-            <div className="race-day-board-page site-shell-wide flex flex-col gap-3 sm:pb-6 md:gap-5">
+            <div className="race-day-board-page site-shell-wide flex flex-col gap-3 sm:pb-6 md:gap-6">
                 <RaceDayBoard
                     initialSummary={summary}
                     title={`${formatRaceDateLabel(params.date)}のレース分析`}
@@ -205,12 +205,12 @@ function LatestArticlesPanel() {
     if (articles.length === 0) return null;
     const thumbs = pickArticleThumbs(articles);
     return (
-        <section aria-labelledby="race-day-articles-heading" className="rounded-xl border border-slate-200 bg-white p-4 md:p-6">
+        <section aria-labelledby="race-day-articles-heading" className="rounded-xl border border-slate-200 bg-white p-3 md:p-6">
             <SectionHeader
                 id="race-day-articles-heading"
                 title="最新の分析記事"
                 action={(
-                    <Link prefetch={false} href="/articles" className="inline-flex items-center gap-1 whitespace-nowrap text-[13.5px] font-bold text-brand-700 transition-colors duration-150 hover:text-brand-600">
+                    <Link prefetch={false} href="/articles" className="inline-flex items-center gap-1 whitespace-nowrap text-[14px] font-bold text-brand-700 transition-colors duration-150 hover:text-brand-600">
                         すべて見る
                         <LineIcon name="chevR" size={16} className="block" />
                     </Link>
@@ -218,25 +218,25 @@ function LatestArticlesPanel() {
                 className="!mb-1 md:!mb-4"
                 compact
             />
-            <ul className="flex flex-col md:grid md:grid-cols-3 md:gap-5">
+            <ul className="flex flex-col md:grid md:grid-cols-3 md:gap-6">
                 {articles.map((article, index) => {
                     return (
                         <li key={article.slug} className="border-b border-slate-200 last:border-b-0 md:border-b-0">
                             <Link
                                 prefetch={false}
                                 href={`/articles/${article.slug}`}
-                                className="group flex gap-3 py-3 md:flex-col md:gap-2.5 md:py-0"
+                                className="group flex gap-3 py-3 md:flex-col md:gap-2 md:py-0"
                             >
                                 <ArticleThumb
                                     thumb={thumbs[index]}
                                     sizes="(min-width: 1024px) 260px, (min-width: 768px) 30vw, 104px"
-                                    className="h-[70px] w-[104px] shrink-0 rounded-[10px] max-[359px]:h-[48px] max-[359px]:w-[72px] md:aspect-[16/9] md:h-auto md:w-full md:rounded-xl"
+                                    className="h-[70px] w-[104px] shrink-0 rounded-lg max-[359px]:h-[48px] max-[359px]:w-[72px] md:aspect-[16/9] md:h-auto md:w-full md:rounded-xl"
                                 />
-                                <span className="flex min-w-0 flex-col gap-1.5 md:contents">
-                                    <span className="line-clamp-2 text-[14px] font-bold leading-normal text-slate-900 group-hover:text-brand-700 md:order-2 md:text-[15px] md:leading-[1.55]">
+                                <span className="flex min-w-0 flex-col gap-2 md:contents">
+                                    <span className="line-clamp-2 text-[14px] font-bold leading-snug text-slate-900 group-hover:text-brand-700 md:order-2 md:leading-relaxed">
                                         {article.title}
                                     </span>
-                                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-500 max-[359px]:gap-x-1.5 md:order-1">
+                                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-500 max-[359px]:gap-x-1 md:order-1">
                                         <ArticleCategoryTag category={article.category} />
                                         <ArticleCourseLabel thumb={thumbs[index]} />
                                         {formatShortDate(article.date)}

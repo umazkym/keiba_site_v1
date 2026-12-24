@@ -18,26 +18,28 @@ export type ArticleCategoryStyle = {
 // 「・」を名前の文字として読めない古いブラウザ（iPhone の Safari など）は、そのファイル全体を読めず、
 // レース詳細がエラー画面になっていた（Invalid character '・'）。Map なら文字列のまま残る。
 const CATEGORY_STYLES = new Map<string, ArticleCategoryStyle>([
-    ['重賞攻略', { tagClass: 'text-navy ring-navy', fillClass: 'bg-navy', hex: '#1C2787' }],
-    ['騎手分析', { tagClass: 'text-[#6A4BC4] ring-[#6A4BC4]', fillClass: 'bg-[#6A4BC4]', hex: '#6A4BC4' }],
-    ['コース分析', { tagClass: 'text-turf-deep ring-turf-deep', fillClass: 'bg-turf-deep', hex: '#1D6B40' }],
-    ['入門ガイド', { tagClass: 'text-[#0E7490] ring-[#0E7490]', fillClass: 'bg-[#0E7490]', hex: '#0E7490' }],
-    ['馬券・統計', { tagClass: 'text-dirt-deep ring-dirt-deep', fillClass: 'bg-dirt-deep', hex: '#7D4B1C' }],
-    ['海外競馬', { tagClass: 'text-[#3F4A6B] ring-[#3F4A6B]', fillClass: 'bg-[#3F4A6B]', hex: '#3F4A6B' }],
-    ['枠順データ', { tagClass: 'text-[#B4436C] ring-[#B4436C]', fillClass: 'bg-[#B4436C]', hex: '#B4436C' }],
+    ['重賞攻略', { tagClass: 'text-navy ring-navy', fillClass: 'bg-navy', hex: '#0E1440' }],
+    ['騎手分析', { tagClass: 'text-navy ring-navy', fillClass: 'bg-navy', hex: '#0E1440' }],
+    ['コース分析', { tagClass: 'text-turf ring-turf', fillClass: 'bg-turf', hex: '#1F7F49' }],
+    ['入門ガイド', { tagClass: 'text-navy ring-navy', fillClass: 'bg-navy', hex: '#0E1440' }],
+    ['馬券・統計', { tagClass: 'text-navy ring-navy', fillClass: 'bg-navy', hex: '#0E1440' }],
+    ['海外競馬', { tagClass: 'text-navy ring-navy', fillClass: 'bg-navy', hex: '#0E1440' }],
+    ['枠順データ', { tagClass: 'text-navy ring-navy', fillClass: 'bg-navy', hex: '#0E1440' }],
 ]);
 
-const DEFAULT_STYLE: ArticleCategoryStyle = { tagClass: 'text-slate-600 ring-slate-300', fillClass: 'bg-slate-600', hex: '#474E73' };
+const DEFAULT_STYLE: ArticleCategoryStyle = { tagClass: 'text-slate-600 ring-slate-300', fillClass: 'bg-slate-600', hex: '#5A6183' };
 
 export const getArticleCategoryStyle = (category: string): ArticleCategoryStyle =>
     CATEGORY_STYLES.get(category) ?? DEFAULT_STYLE;
 
-// 記事ごとに作られていない、使い回しのアイキャッチ
+// 今の見た目に合わない、古いアイキャッチ。種類ごとの写真に替える
 const GENERIC_EYECATCHES = new Set([
     '/images/articles/data-analysis-eyecatch.png',
     '/images/articles/beginner.png',
     '/images/articles/jockey.png',
     '/images/articles/jyusyo-eyecatch.png',
+    '/images/articles/2025-10-04-seasonal-ground-analysis-eyecatch.png',
+    '/images/articles/2025-10-11-umami-horse-strategy-eyecatch.png',
 ]);
 
 // ここも Map（理由は CATEGORY_STYLES と同じ。鍵に「・」を置かない）

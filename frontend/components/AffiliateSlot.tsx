@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ExternalLink, ShoppingBag, Ticket } from 'lucide-react';
+import { LineIcon } from '@/components/LineIcon';
 import {
     type AffiliateContext,
     type AffiliateProvider,
@@ -40,12 +40,12 @@ const providerLabels: Record<AffiliateProvider, string> = {
 };
 
 const providerClassNames: Record<AffiliateProvider, string> = {
-    rakuten_keiba: 'border-rose-200 bg-white text-rose-700 hover:border-rose-300 hover:bg-rose-50',
-    spat4: 'border-sky-600 bg-sky-600 text-white hover:bg-sky-700 hover:border-sky-700 shadow-sm',
-    oddspark: 'border-amber-600 bg-amber-600 text-white hover:bg-amber-700 hover:border-amber-700 shadow-sm',
-    rakuten: 'border-rose-600 bg-rose-600 text-white hover:bg-rose-700 hover:border-rose-700 shadow-sm',
+    rakuten_keiba: 'border-slate-200 bg-white text-brand-600 hover:border-brand-600',
+    spat4: 'border-brand-600 bg-brand-600 text-white hover:bg-brand-800 hover:border-brand-800',
+    oddspark: 'border-brand-600 bg-brand-600 text-white hover:bg-brand-800 hover:border-brand-800',
+    rakuten: 'border-brand-600 bg-brand-600 text-white hover:bg-brand-800 hover:border-brand-800',
     amazon: 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100',
-    official: 'border-brand-600 bg-brand-600 text-white hover:bg-brand-700 hover:border-brand-700 shadow-sm',
+    official: 'border-brand-600 bg-brand-600 text-white hover:bg-brand-800 hover:border-brand-800',
 };
 
 export const AffiliateSlot = ({
@@ -191,11 +191,11 @@ export const AffiliateSlot = ({
         return <>{fallback}</>;
     }
 
-    const Icon = campaign.type === 'voting' ? Ticket : ShoppingBag;
+    const iconName = campaign.type === 'voting' ? 'ticket' : 'bag';
     const isCompact = variant === 'compact';
     const iconWrapperClassName = campaign.type === 'voting'
-        ? 'border border-rose-100 bg-white text-rose-600'
-        : 'bg-emerald-50 text-emerald-700';
+        ? 'border border-slate-200 bg-white text-slate-500'
+        : 'bg-slate-50 text-slate-500';
     const productPreview = campaign.type === 'product'
         ? links.map((link) => resolvedLinks[link.id]).find((link) => link?.imageUrl || link?.itemPrice || link?.itemName)
         : null;
@@ -210,10 +210,10 @@ export const AffiliateSlot = ({
     // 投票の PR は見本の形（白地・薄い赤の枠・「PR 楽天競馬」・見出し・注記・全幅40pxのボタン。2026-09-25、高さは2026-09-26に詰めた）。
     // スマホでは外側の余白を持たず、置き場所の gap で間を決める。
     const sectionClassName = isVoting
-        ? 'my-0 sm:my-2 rounded-[14px] border border-rose-200 bg-white px-3.5 py-3 sm:p-4'
+        ? 'my-0 sm:my-2 rounded-lg border border-slate-200 bg-white px-3 py-3 sm:p-4'
         : isCompact
-            ? 'my-1.5 sm:my-2 rounded-xl border border-rose-200 bg-rose-50/70 p-2 shadow-sm sm:p-2.5'
-            : 'my-1.5 sm:my-3 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm sm:p-3';
+            ? 'my-1 sm:my-2 rounded-xl border border-slate-200 bg-white p-2'
+            : 'my-1 sm:my-3 rounded-xl border border-slate-200 bg-white p-2 sm:p-3';
     const wholeSlotLink = !campaign.ctaOnly
         && campaign.type === 'voting'
         && mainLinks.length === 1
@@ -257,16 +257,16 @@ export const AffiliateSlot = ({
                     target="_blank"
                     rel="sponsored nofollow noopener noreferrer"
                     onClick={() => trackAffiliateClick(lineLink)}
-                    className="flex min-h-11 items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50/60 px-2.5 py-1.5 transition-colors sm:gap-2.5 sm:px-3 hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30"
+                    className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1 transition-colors hover:border-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/30"
                 >
-                    <span className="shrink-0 rounded bg-rose-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">PR</span>
+                    <span className="shrink-0 rounded bg-slate-500 px-2 py-0.5 text-[12px] font-bold leading-none text-white">PR</span>
                     <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
-                        <span className="block truncate text-[13.5px] font-bold leading-5 text-slate-900 sm:shrink-0">{campaign.title}</span>
+                        <span className="block truncate text-[14px] font-bold leading-snug text-slate-900 sm:shrink-0">{campaign.title}</span>
                         {campaign.attention && (
-                            <span className="block truncate text-[11px] leading-4 text-slate-500 sm:text-[12px]">{campaign.attention}</span>
+                            <span className="block truncate text-[12px] leading-snug text-slate-500">{campaign.attention}</span>
                         )}
                     </span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-rose-600" aria-hidden="true" />
+                    <LineIcon name="external" size={16} className="block shrink-0 text-brand-600" />
                 </a>
             </section>
         );
@@ -275,7 +275,7 @@ export const AffiliateSlot = ({
     return (
         <section
             ref={setSlotRef}
-            className={`${sectionClassName} ${wholeSlotLink ? 'relative cursor-pointer transition-colors hover:border-rose-200 hover:bg-rose-50/50 focus-within:ring-2 focus-within:ring-rose-500/20' : ''} ${className}`}
+            className={`${sectionClassName} ${wholeSlotLink ? 'relative cursor-pointer transition-colors hover:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/30' : ''} ${className}`}
             data-affiliate-context={context}
             data-affiliate-campaign={campaign.id}
             data-affiliate-variant={variant}
@@ -291,14 +291,14 @@ export const AffiliateSlot = ({
                     aria-label={`${wholeSlotLink.label || providerLabels[wholeSlotLink.provider]}を開く`}
                 />
             )}
-            <div className={isCompact ? 'flex gap-2' : 'flex gap-2.5 sm:gap-3'}>
+            <div className={isCompact ? 'flex gap-2' : 'flex gap-2 sm:gap-3'}>
                 {campaign.type === 'product' ? (
                     <div className={`${isCompact ? 'h-16 w-16 sm:h-20 sm:w-20' : 'h-20 w-20 sm:h-24 sm:w-24'} flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-white`}>
                         {productPreviewImageUrl ? (
                             <img
                                 src={productPreviewImageUrl}
                                 alt={campaign.title}
-                                className="h-full w-full object-contain p-1.5"
+                                className="h-full w-full object-contain p-2"
                                 loading="lazy"
                                 decoding="async"
                                 referrerPolicy="no-referrer"
@@ -311,46 +311,46 @@ export const AffiliateSlot = ({
                                 }}
                             />
                         ) : (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-rose-50 px-1.5 text-center">
-                                <Icon className="mb-1 h-5 w-5 text-rose-300" />
-                                <span className="text-[10px] font-bold leading-tight text-rose-700">
+                            <div className="flex h-full w-full flex-col items-center justify-center bg-slate-50 px-2 text-center">
+                                <LineIcon name={iconName} size={20} className="mb-1 block shrink-0 text-slate-500" />
+                                <span className="text-[12px] font-bold leading-snug text-slate-700">
                                     {fallbackVisualLabel}
                                 </span>
                             </div>
                         )}
                     </div>
                 ) : isVoting ? null : (
-                    <span className={`mt-0.5 flex shrink-0 items-center justify-center rounded-lg ${isCompact ? 'h-7 w-7' : 'h-7 w-7 sm:h-8 sm:w-8'} ${iconWrapperClassName}`}>
-                        <Icon className={isCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
+                    <span className={`mt-1 flex shrink-0 items-center justify-center rounded-lg ${isCompact ? 'h-6 w-6' : 'h-6 w-6 sm:h-8 sm:w-8'} ${iconWrapperClassName}`}>
+                        <LineIcon name={iconName} size={16} />
                     </span>
                 )}
 
                 <div className="min-w-0 flex-1">
-                    <div className={`${isCompact ? 'mb-1' : 'mb-1.5'} flex flex-wrap items-center gap-1.5`}>
+                    <div className={`${isCompact ? 'mb-1' : 'mb-1'} flex flex-wrap items-center gap-2`}>
                         {isVoting ? (
                             <>
-                                <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">PR</span>
+                                <span className="rounded bg-slate-500 px-2 py-0.5 text-[12px] font-bold leading-none text-white">PR</span>
                                 <span className="text-[12px] font-medium text-slate-500">{providerLabels[mainLinks[0]?.provider ?? 'rakuten_keiba']}</span>
                             </>
                         ) : (
-                            <span className="rounded border border-rose-100 bg-white px-1.5 py-0.5 text-[11px] font-bold text-rose-600">
+                            <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[12px] font-bold text-slate-500">
                                 PR
                             </span>
                         )}
                         {productPriceLabel && (
-                            <span className="rounded border border-emerald-100 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                            <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[12px] font-bold text-slate-500">
                                 楽天 {productPriceLabel}円
                             </span>
                         )}
                     </div>
-                    <h3 className={`${isVoting ? 'text-[14.5px] leading-normal text-slate-900 sm:text-[15.5px]' : `${isCompact ? 'text-xs sm:text-[13px]' : 'text-sm sm:text-sm'} leading-tight text-slate-700`} font-bold`}>
+                    <h3 className={`${isVoting ? 'text-[14px] leading-snug text-slate-900 sm:text-[16px]' : `${isCompact ? 'text-xs sm:text-[14px]' : 'text-sm sm:text-sm'} leading-snug text-slate-700`} font-bold`}>
                         {campaign.title}
                     </h3>
                     {isVoting && campaign.attention && (
-                        <p className="mt-1 text-[12px] leading-5 text-slate-500">{campaign.attention}</p>
+                        <p className="mt-1 text-[12px] leading-snug text-slate-500">{campaign.attention}</p>
                     )}
                     {campaign.showDescription && campaign.description && (
-                        <p className={`${isCompact ? 'mt-1 text-[11px] leading-[1.55]' : 'mt-1 text-[11px] leading-[1.55] sm:text-xs sm:leading-5'} text-slate-600`}>
+                        <p className={`${isCompact ? 'mt-1 text-[12px] leading-relaxed' : 'mt-1 text-[12px] leading-relaxed sm:text-xs sm:leading-snug'} text-slate-600`}>
                             {/* 投票サイトの説明は文ごとの箱にして、「対｜応」のような語の途中で折れないようにする（文が1行に収まらないときだけ中で折れる） */}
                             {isVoting
                                 ? (campaign.description.match(/[^。]+。?/g) ?? [campaign.description]).map((sentence, index) => (
@@ -360,19 +360,19 @@ export const AffiliateSlot = ({
                         </p>
                     )}
 
-                    <div className={`${isVoting ? 'mt-2' : isCompact ? 'mt-1.5' : 'mt-1.5 sm:mt-2'} flex flex-col gap-1.5 sm:gap-2`}>
+                    <div className={`${isVoting ? 'mt-2' : isCompact ? 'mt-1' : 'mt-1 sm:mt-2'} flex flex-col gap-2`}>
                         {wholeSlotLink && isVoting ? (
-                            <div className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-[10px] border border-rose-200 bg-rose-50 px-4 text-[14px] font-bold text-rose-700">
+                            <div className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-brand-600 bg-brand-600 px-4 text-[14px] font-bold text-white">
                                 <span className="min-w-0 truncate">{wholeSlotLink.label || providerLabels[wholeSlotLink.provider]}</span>
-                                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                                <LineIcon name="external" size={16} />
                             </div>
                         ) : wholeSlotLink ? (
-                            <div className={`inline-flex w-full items-center justify-between gap-2 rounded-lg border border-rose-100 bg-white/80 px-3 py-1.5 text-xs font-bold text-rose-700 ${isCompact ? 'min-h-[32px] sm:min-h-[36px]' : 'min-h-[34px] sm:min-h-[40px]'}`}>
+                            <div className={`inline-flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-brand-600 ${isCompact ? 'min-h-8' : 'min-h-8 sm:min-h-10'}`}>
                                 <span className="min-w-0 truncate">{wholeSlotLink.label || providerLabels[wholeSlotLink.provider]}</span>
-                                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                                <LineIcon name="external" size={16} />
                             </div>
                         ) : (
-                            <div className={`grid gap-1.5 sm:gap-2 ${mainLinks.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
+                            <div className={`grid gap-2 ${mainLinks.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
                                 {mainLinks.map((link) => (
                                     <a
                                         key={link.id}
@@ -380,17 +380,17 @@ export const AffiliateSlot = ({
                                         target="_blank"
                                         rel="sponsored nofollow noopener noreferrer"
                                         onClick={() => trackAffiliateClick(link)}
-                                        className={`inline-flex items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 ${campaign.ctaOnly ? 'min-h-11' : isCompact ? 'min-h-[32px] sm:min-h-[36px]' : 'min-h-[34px] sm:min-h-[40px]'} ${providerClassNames[link.provider]}`}
+                                        className={`inline-flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/30 ${campaign.ctaOnly ? 'min-h-11' : isCompact ? 'min-h-8' : 'min-h-8 sm:min-h-10'} ${providerClassNames[link.provider]}`}
                                     >
                                         <span className="min-w-0 truncate">{link.label || providerLabels[link.provider]}</span>
-                                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                                        <LineIcon name="external" size={16} />
                                     </a>
                                 ))}
                             </div>
                         )}
 
                         {subLinks.length > 0 && (
-                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-400">
                                 <span className="shrink-0">他のショップで探す:</span>
                                 {subLinks.map((link) => (
                                     <a
@@ -399,10 +399,10 @@ export const AffiliateSlot = ({
                                         target="_blank"
                                         rel="sponsored nofollow noopener noreferrer"
                                         onClick={() => trackAffiliateClick(link)}
-                                        className="font-semibold text-rose-600 hover:text-rose-700 hover:underline inline-flex items-center gap-0.5"
+                                        className="font-semibold text-brand-600 hover:underline inline-flex items-center gap-1"
                                     >
                                         {providerLabels[link.provider]}
-                                        <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                                        <LineIcon name="external" size={16} />
                                     </a>
                                 ))}
                             </div>
@@ -412,7 +412,7 @@ export const AffiliateSlot = ({
             </div>
 
             {campaign.attention && !isVoting && (
-                <p className={`${isCompact ? 'mt-1.5 pt-1.5' : 'mt-1.5 pt-1.5 sm:mt-2 sm:pt-2'} border-t border-slate-100 text-[12px] text-slate-500 leading-4`}>
+                <p className={`${isCompact ? 'mt-1 pt-2' : 'mt-1 pt-2 sm:mt-2'} border-t border-slate-100 text-[12px] text-slate-500 leading-snug`}>
                     {campaign.attention}
                 </p>
             )}

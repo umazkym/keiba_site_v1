@@ -248,7 +248,7 @@ export function Breadcrumb({ items, showRaceDateOnMobile = false }: BreadcrumbPr
       className="breadcrumb-nav"
       aria-label="Breadcrumb"
     >
-      <ol className="flex min-w-0 items-center text-[12.5px] sm:flex-wrap sm:text-[13px]">
+      <ol className="flex min-w-0 items-center text-[12px] sm:flex-wrap sm:text-[14px]">
         {breadcrumbs.map((item, index) => {
           // レース詳細のスマホで出す「その日のレース一覧」の段。RaceTabs が差し替える段（liveItems）にも効くよう、href で見分ける
           const mobileDateLabel = showRaceDateOnMobile && item.href ? getMobileRaceDateLabel(item.href) : null;
@@ -276,7 +276,7 @@ export function Breadcrumb({ items, showRaceDateOnMobile = false }: BreadcrumbPr
                       </>
                     ) : item.label}
                   </Link>
-                  <span className="mx-1.5 text-slate-300" aria-hidden="true">/</span>
+                  <span className="mx-1 text-slate-300" aria-hidden="true">/</span>
                 </>
               ) : (
                 <span className="breadcrumb-current font-bold text-slate-700">

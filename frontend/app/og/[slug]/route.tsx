@@ -15,10 +15,10 @@ export const dynamic = 'force-dynamic';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-const INK = '#151A3D';
-const INK2 = '#3A4063';
+const INK = '#0E1440';
+const INK2 = '#5A6183';
 const MUTED = '#5A6183';
-const NAVY = '#1C2787';
+const NAVY = '#0E1440';
 
 type OgMeta = {
   title: string;

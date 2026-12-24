@@ -131,12 +131,12 @@ export const RaceEngagedAd = ({ slot, pageKey }: RaceEngagedAdProps) => {
     return (
         <section
             ref={wrapperRef}
-            className="relative my-1.5 min-h-[250px] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5 sm:my-2 sm:p-2"
+            className="relative my-1 min-h-[250px] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 sm:my-2"
             aria-label="スポンサーリンク"
             data-race-engaged-ad="true"
             data-ad-state={status}
         >
-            <div className="mb-1 text-center text-[10px] font-semibold tracking-wider text-slate-400">
+            <div className="mb-1 text-center text-[12px] font-semibold text-slate-400">
                 広告
             </div>
             {canRequestAd && (

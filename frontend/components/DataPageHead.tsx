@@ -8,7 +8,7 @@ export function DataPageHead({
     title,
     description,
     icon,
-    className = 'mt-4',
+    className = '',
 }: {
     title: ReactNode;
     description?: ReactNode;
@@ -16,18 +16,19 @@ export function DataPageHead({
     className?: string;
 }) {
     return (
-        <header className={`flex items-center gap-3.5 sm:gap-4 ${className}`}>
-            {icon && (
-                <LineIcon name={icon} size={40} className="block h-10 w-10 shrink-0 text-navy sm:h-12 sm:w-12" />
-            )}
-            <div className="min-w-0">
-                <h1 className="font-display text-[24px] font-bold leading-snug text-slate-900 [overflow-wrap:anywhere] sm:text-[32px]">
+        <header className={className || undefined}>
+            {/* アイコンは題名の横だけに置き、説明は下に幅いっぱいで出す */}
+            <div className="flex items-center gap-3 sm:gap-4">
+                {icon && (
+                    <LineIcon name={icon} size={40} className="block h-10 w-10 shrink-0 text-navy sm:h-12 sm:w-12" />
+                )}
+                <h1 className="min-w-0 font-display text-[24px] font-bold leading-snug text-slate-900 [overflow-wrap:anywhere] sm:text-[32px]">
                     {title}
                 </h1>
-                {description && (
-                    <p className="mt-1 max-w-3xl text-[14px] leading-[1.7] text-slate-700 sm:text-[15px]">{description}</p>
-                )}
             </div>
+            {description && (
+                <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-slate-700 sm:text-[16px]">{description}</p>
+            )}
         </header>
     );
 }

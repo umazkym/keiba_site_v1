@@ -167,7 +167,7 @@ export default async function ArticlePage({ params }: Props) {
         {articleFaqs.length > 0 && <FAQSchema faqs={articleFaqs} />}
 
         {/* スマホの左右の余白は外枠（layout の main）の16pxだけ。ここでは足さない */}
-        <div className="site-shell-article mx-auto max-w-[1080px] sm:px-6">
+        <div className="page-col">
           <Breadcrumb />
 
           <article
@@ -178,14 +178,14 @@ export default async function ArticlePage({ params }: Props) {
             {/* ===== ARTICLE HEADER =====
                 見出し → リード → カテゴリ・日付・読了時間 → （対応するレースへの導線）→ 写真 → 今日の全レースへの案内 → 目次 */}
             {/* スマホは区切り線を付けず、本文との間は16px（見本）。PCは従来どおり線で区切る */}
-            <header className="flex max-w-[760px] flex-col gap-3 sm:gap-5 sm:border-b sm:border-slate-200 sm:pb-9">
+            <header className="flex max-w-[760px] flex-col gap-3 sm:gap-6 sm:border-b sm:border-slate-200 sm:pb-8">
               <div className="flex flex-col gap-3 sm:gap-4">
-                <h1 className="article-page-title font-display text-[23px] font-bold leading-[1.5] text-slate-900 [overflow-wrap:anywhere] text-balance sm:text-[30px] sm:text-pretty lg:text-[34px]">
+                <h1 className="article-page-title font-display text-[24px] font-bold leading-snug text-slate-900 [overflow-wrap:anywhere] text-balance sm:text-[32px] sm:text-pretty">
                   <ArticleTitleText title={article.title} />
                 </h1>
 
                 {article.description && (
-                  <p className="article-page-lead max-w-3xl text-[15px] leading-[1.9] text-slate-700 sm:text-[17px]">
+                  <p className="article-page-lead max-w-3xl text-[16px] leading-loose text-slate-700 sm:text-[18px]">
                     {article.description}
                   </p>
                 )}
@@ -216,10 +216,10 @@ export default async function ArticlePage({ params }: Props) {
               {shouldRenderGenericGuide && articleIntentGuide && (
                 <section
                   aria-labelledby="article-intent-guide-title"
-                  className="rounded-[14px] bg-brand-50/70 p-3 ring-1 ring-inset ring-brand-200 sm:p-4"
+                  className="rounded-xl bg-slate-50 p-3 ring-1 ring-inset ring-slate-200 sm:p-4"
                   data-analytics-placement="article_intent_guide"
                 >
-                  <h2 id="article-intent-guide-title" className="font-sans text-[14.5px] font-bold leading-tight text-slate-900 sm:text-[15.5px]">
+                  <h2 id="article-intent-guide-title" className="font-sans text-[14px] font-bold leading-snug text-slate-900 sm:text-[16px]">
                     記事の内容を当日のレースへつなげる
                   </h2>
                   <div className="mt-2">
@@ -244,7 +244,7 @@ export default async function ArticlePage({ params }: Props) {
             </header>
 
             {/* ===== ARTICLE BODY ===== */}
-            <div className="sm:pb-10">
+            <div className="sm:pb-12">
               <ArticleBody html={enhancedContent} analyticsPrefix="article" />
             </div>
 
@@ -276,7 +276,7 @@ export default async function ArticlePage({ params }: Props) {
               <Link
                 prefetch={false}
                 href={`/articles/category/${encodeURIComponent(article.category)}`}
-                className="inline-flex min-h-8 items-center gap-1.5 text-[14px] font-bold text-brand-700 transition-colors duration-150 hover:text-brand-600"
+                className="inline-flex min-h-8 items-center gap-2 text-[14px] font-bold text-brand-700 transition-colors duration-150 hover:text-brand-600"
               >
                 {article.category}の記事をもっと読む
                 <LineIcon name="chevR" size={16} className="block" />
@@ -289,8 +289,8 @@ export default async function ArticlePage({ params }: Props) {
                 記事の一覧
                 <LineIcon name="chevR" size={16} className="block" />
               </Link>
-              <Link prefetch={false} href="/articles" className="ui-btn ui-btn--secondary hidden gap-1.5 text-[14px] sm:inline-flex">
-                <LineIcon name="book" size={18} className="block" />
+              <Link prefetch={false} href="/articles" className="ui-btn ui-btn--secondary hidden gap-2 text-[14px] sm:inline-flex">
+                <LineIcon name="book" size={20} className="block" />
                 記事の一覧へ
               </Link>
             </div>
@@ -298,7 +298,7 @@ export default async function ArticlePage({ params }: Props) {
             <ArticleAfterBodyLayout
               articleSlug={params.slug}
               relatedContent={(
-                <div className="pb-3 sm:pb-10">
+                <div className="pb-3 sm:pb-12">
                   <RelatedArticles currentSlug={params.slug} count={3} />
                 </div>
               )}

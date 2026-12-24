@@ -161,8 +161,8 @@ const siteWideRules = [
     id: 'tiny-text',
     description: '11px未満の文字（text-[8px]〜text-[10.5px]）',
     pattern: /\btext-\[(?:8|8\.5|9|9\.5|10|10\.5)px\]/g,
-    max: 19,
-    rationale: '段階0で130件、段階1（共通の枠）で122件、段階2（レース画面）で91件、段階3（ホーム）で69件、段階5（記事・データ）で19件へ。残りは広告のPR表記・対戦表の中・4つの視点の小さな図だけ',
+    max: 0,
+    rationale: '段階0で130件、段階1（共通の枠）で122件、段階2（レース画面）で91件、段階3（ホーム）で69件、段階5（記事・データ）で19件、2026-12-24 の定義書の段で0件へ。以前の残りは広告のPR表記・対戦表の中・4つの視点の小さな図だけ',
   },
 ];
 const siteWideResults = siteWideRules.map((rule) => {
@@ -206,6 +206,8 @@ const googleAdOverlay = sources.find(({ relativePath }) => relativePath === 'lib
 const dataStats = dataSources.find(({ relativePath }) => relativePath === 'components/DataStats.tsx').content;
 const responsiveDataTable = extendedSources.find(({ relativePath }) => relativePath === 'components/ResponsiveDataTable.tsx').content;
 
+// 似た色をまとめた基本の色（2026-12-24）。枠番の4色は waku-single-source が見る
+const BASE_COLORS = ['#0E1440', '#5A6183', '#E2E5EF', '#F3F5FA', '#4C4EFF', '#D42A35', '#1F7F49', '#9A6126'];
 const brandTokenFiles = [
   'frontend/tailwind.config.ts',
   'frontend/app/globals.css',
@@ -218,7 +220,7 @@ const footer = readFrontendFile('components/Footer.tsx');
 const notFoundPage = readFrontendFile('app/not-found.tsx');
 const errorPage = readFrontendFile('app/error.tsx');
 const racesDatePage = readFrontendFile('app/races/[date]/page.tsx');
-const courseShapes = readFrontendFile('lib/course-shapes.ts');
+const courseMaps = readFrontendFile('lib/course-maps.ts');
 
 const checks = [
   {
@@ -252,8 +254,19 @@ const checks = [
   },
   {
     id: 'brand-tokens-in-sync',
-    description: 'ブランド色（#4C4EFF・#1C2787・#0E1440）がtailwind・CSS・lib/brand.ts・Pythonで同じ',
-    passed: brandTokenFiles.every(({ content }) => ['#4C4EFF', '#1C2787', '#0E1440'].every((hex) => content.toUpperCase().includes(hex))),
+    description: '基本の色（紺・灰・線・地・インディゴ・赤・緑・茶）がtailwind・CSS・lib/brand.ts・Pythonで同じ',
+    passed: brandTokenFiles.every(({ content }) => BASE_COLORS.every((hex) => content.toUpperCase().includes(hex))),
+  },
+  {
+    id: 'no-raw-color-names',
+    description: '決めた色の名前だけを使い、Tailwindの素の色名（red-500・amber-100など）を使わない（2026-12-24 色を13色にまとめた）',
+    passed: allSources.every(({ content }) => !/\b(?:bg|text|border|ring|from|via|to|fill|stroke|divide|outline|decoration|accent)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|indigo|violet|purple|fuchsia|pink|rose|gray|zinc|neutral|stone)-\d{2,3}\b/.test(content)),
+  },
+  {
+    id: 'type-scale-only',
+    description: '直接書く文字の大きさは定義書の段（12・14・16・18・20・24・32・40・56px）だけ（2026-12-24）',
+    passed: allSources.every(({ content }) => [...content.matchAll(/\btext-\[([0-9.]+)px\]/g)]
+      .every((match) => ['12', '14', '16', '18', '20', '24', '32', '40', '56'].includes(match[1]))),
   },
   {
     id: 'brand-fonts-loaded',
@@ -268,7 +281,7 @@ const checks = [
     id: 'waku-single-source',
     description: '枠色の定義がlib/waku.tsの1か所にまとまっている',
     passed: allSources.filter(({ relativePath, content }) => relativePath !== 'lib/waku.ts'
-      && /(?:case 4|4:)\s*(?:return\s*)?['"`][^'"`]*bg-(?:blue|brand)-6/.test(content)).length === 0,
+      && /(?:case 4|(?<![\w])4:)\s*(?:return\s*)?['"`][^'"`]*bg-(?:blue|brand)-6/.test(content)).length === 0,
   },
   {
     id: 'single-root',
@@ -339,8 +352,8 @@ const checks = [
     id: 'article-wide-layout',
     description: '記事を1080px紙面、通常本文を760pxで表示する',
     passed: articleBody.includes('w-full max-w-none')
-      && articleDetailPage.includes('site-shell-article')
-      && entityArticleArchive.includes('max-w-[1080px]')
+      && articleDetailPage.includes('page-col')
+      && entityArticleArchive.includes('page-col')
       && globals.includes('max-width: 760px;')
       && globals.includes('max-width: 1080px;'),
   },
@@ -436,11 +449,11 @@ const checks = [
   },
   {
     id: 'mobile-race-readable-type',
-    description: '640px未満のレース画面で見出しを一律15px・14pxに押さえ込まず、セクション見出し17px・本文13pxの専用scopeを持つ（2026-09-24 段階2）',
+    description: '640px未満のレース画面で見出しを一律15px・14pxに押さえ込まず、セクション見出し18px・本文14pxの専用scopeを持つ（2026-09-24 段階2・12/24 定義書の段）',
     passed: globals.includes('.race-page-scope .race-section-heading,')
       && globals.includes('.race-page-scope .ui-section-header__title')
       && !globals.includes('.race-page-scope :is(h1, h2, h3, h4, h5, h6)')
-      && /\.race-page-scope \.race-section-heading \{\s+gap: 6px;\s+font-size: 17px;/.test(globals),
+      && /\.race-page-scope \.race-section-heading \{\s+gap: 8px;\s+font-size: 18px;/.test(globals),
   },
   {
     id: 'race-day-board',
@@ -448,7 +461,7 @@ const checks = [
     passed: racesDatePage.includes('<RaceDayBoard')
       && racesDatePage.includes('buildRaceDaySummary(')
       && !racesDatePage.includes('RacePageClient')
-      && courseShapes.includes("import 'server-only';"),
+      && courseMaps.includes("import 'server-only';"),
   },
   {
     id: 'home-photo-entry',
@@ -475,12 +488,12 @@ const checks = [
   },
   {
     id: 'mobile-article-readable-type',
-    description: '記事の本文はスマホ15.5px・PC17px、H2はスマホ20px・PC25px、H3はスマホ17px（2026-09-25 段階5。スマホで12px・16pxに押さえ込む !important を置かない）',
-    passed: articleBody.includes('prose-p:text-[15.5px]')
-      && articleBody.includes('sm:prose-p:text-[17px]')
+    description: '記事の本文はスマホもPCも16px、H2はスマホ20px・PC24px、H3は18px（2026-09-25 段階5・12/24 定義書の段。スマホで12px・16pxに押さえ込む !important を置かない）',
+    passed: articleBody.includes('prose-p:text-[16px]')
+      && !articleBody.includes('sm:prose-p:text-')
       && articleBody.includes('prose-h2:text-[20px]')
-      && articleBody.includes('sm:prose-h2:text-[25px]')
-      && articleBody.includes('prose-h3:text-[17px]')
+      && articleBody.includes('sm:prose-h2:text-[24px]')
+      && articleBody.includes('prose-h3:text-[18px]')
       && !/\.article-page-prose[^{]*\{[^}]*font-size: 1[26]px !important/.test(globals)
       && !globals.includes('.article-page-lead {'),
   },

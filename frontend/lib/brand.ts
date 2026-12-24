@@ -1,35 +1,30 @@
-// ブランドの色とロゴの形。ロゴ（インディゴの円と紺の線の馬）から決めた値で、
+// サイトの色とロゴの形。色は13色（基本9色＋枠番だけの4色。決まりは DESIGN.md）で、
 // tailwind.config.ts・globals.css・backend/scripts/brand_tokens.py と同じ値にそろえる。
 export const BRAND_COLORS = {
-    brand: '#4C4EFF', // ロゴの円。リンク・選択中・主ボタン
-    brandDeep: '#3638D6',
-    brandSoft: '#E5E6FF',
-    brandTint: '#F3F3FF',
-    navy: '#1C2787', // ロゴの線。見出し・プレート
-    night: '#0E1440', // フッター・SNS・動画の面
-    ink: '#151A3D',
-    ink2: '#3A4063',
-    muted: '#5A6183',
-    line: '#E2E5EF',
-    bg: '#F3F5FA',
-    ai: '#F2A516', // AI偏差値の棒と◎（面だけに使う）
-    aiDeep: '#865300', // AI偏差値の数字
-    aiSoft: '#FFF1D1',
-    turf: '#2E8B57',
-    dirt: '#A5692F',
-    rose: '#E11D48', // 楽天競馬のPRだけ
+    ink: '#0E1440', // 紺：文字・夜の面
+    muted: '#5A6183', // 灰：補足の文字
+    line: '#E2E5EF', // 線・仕切り
+    bg: '#F3F5FA', // 地：ページの後ろ
+    white: '#FFFFFF', // 白：読む面
+    brand: '#4C4EFF', // インディゴ：押す所・選んでいる所・AIの数字・G1
+    goal: '#D42A35', // 赤：ゴール・G2・3枠
+    turf: '#1F7F49', // 緑：芝・G3・6枠
+    dirt: '#9A6126', // 茶：ダート・地方
 } as const;
 
-// JRAの枠の色。意味を変えないため、ブランドの色とは別に持つ。
+// ロゴの線の紺。ロゴの形を描く所だけで使う（面や文字には BRAND_COLORS.ink）。
+export const LOGO_LINE_COLOR = '#1C2787';
+
+// JRAの枠の色。青・黄・橙・桃は枠番だけに使う。
 export const WAKU_COLORS: Record<number, { bg: string; fg: string; border: string }> = {
-    1: { bg: '#FFFFFF', fg: '#151A3D', border: '#AEB4C8' },
-    2: { bg: '#1B1C22', fg: '#FFFFFF', border: '#1B1C22' },
-    3: { bg: '#E03A2F', fg: '#FFFFFF', border: '#E03A2F' },
-    4: { bg: '#2563EB', fg: '#FFFFFF', border: '#2563EB' },
-    5: { bg: '#F5C518', fg: '#151A3D', border: '#E0B000' },
-    6: { bg: '#26954B', fg: '#FFFFFF', border: '#26954B' },
-    7: { bg: '#EE7D1F', fg: '#FFFFFF', border: '#EE7D1F' },
-    8: { bg: '#EC5A96', fg: '#FFFFFF', border: '#EC5A96' },
+    1: { bg: '#FFFFFF', fg: '#0E1440', border: '#E2E5EF' },
+    2: { bg: '#0E1440', fg: '#FFFFFF', border: '#0E1440' },
+    3: { bg: '#D42A35', fg: '#FFFFFF', border: '#D42A35' },
+    4: { bg: '#1F5FD1', fg: '#FFFFFF', border: '#1F5FD1' },
+    5: { bg: '#F5C518', fg: '#0E1440', border: '#F5C518' },
+    6: { bg: '#1F7F49', fg: '#FFFFFF', border: '#1F7F49' },
+    7: { bg: '#EE7D1F', fg: '#0E1440', border: '#EE7D1F' },
+    8: { bg: '#EC5A96', fg: '#0E1440', border: '#EC5A96' },
 };
 
 // ロゴの形（viewBox="107 107 810 810"）。元のPNGから線の中心を測って描き直したもの。

@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 
-// 色と書体はロゴ（インディゴの円と紺の線の馬）から決めた値。
+// 色はロゴのインディゴを軸にした13色（基本9色＋枠番だけの4色）。決まりは DESIGN.md。
 // lib/brand.ts・app/globals.css・backend/scripts/brand_tokens.py と同じ値にそろえる。
 const config: Config = {
   content: [
@@ -21,96 +21,91 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // ブランド：ロゴの円。リンク・選択中・主ボタン（旧 blue-* の置き換え先）
+        // 基本の9色（2026-12-24 デザイン定義書 第3版）。似た色は1つにまとめ、濃淡の段は同じ値へ向ける。
+        // 押す所・選んでいる所・AIの数字：インディゴ。押した時・重ねた時は夜の紺
         brand: {
           DEFAULT: "#4C4EFF",
-          50: "#F3F3FF",
-          100: "#E5E6FF",
-          200: "#CDCEFF",
-          300: "#A9ABFF",
-          400: "#7C7EFF",
-          500: "#5C5EFF",
-          600: "#4C4EFF",
-          700: "#3638D6",
-          800: "#2B2DAA",
-          900: "#1F2180",
-          950: "#141655",
-        },
-        // 紺：ロゴの線。見出し・会場×Rのプレート
-        navy: {
-          DEFAULT: "#1C2787",
-          deep: "#121A5C",
-          soft: "#DFE2F4",
-        },
-        // 夜の紺：フッター・写真の上の幕・SNS・動画の面。sub/faint はその上の文字
-        night: {
-          DEFAULT: "#0E1440",
-          sub: "#C9CDEB",
-          faint: "#AEB3D9",
-        },
-        // 中立の色（青みのある灰）。slate を置き換え、全体をロゴの紺に寄せる
-        slate: {
           50: "#F3F5FA",
-          100: "#EEF0F7",
+          100: "#F3F5FA",
           200: "#E2E5EF",
-          300: "#CDD2E2",
-          400: "#8388A6",
-          500: "#5A6183",
-          600: "#474E73",
-          700: "#3A4063",
-          800: "#262C52",
-          900: "#151A3D",
+          300: "#4C4EFF",
+          400: "#4C4EFF",
+          500: "#4C4EFF",
+          600: "#4C4EFF",
+          700: "#4C4EFF",
+          800: "#0E1440",
+          900: "#0E1440",
           950: "#0E1440",
         },
-        // AI偏差値：棒と◎は ai、数字の文字は ai-deep
-        ai: {
-          DEFAULT: "#F2A516",
-          deep: "#865300",
-          soft: "#FFF1D1",
+        // 紺：文字と、会場×Rのプレート
+        navy: {
+          DEFAULT: "#0E1440",
+          deep: "#0E1440",
+          soft: "#E2E5EF",
         },
-        turf: { DEFAULT: "#2E8B57", deep: "#1D6B40", soft: "#E2F2E8" },
-        dirt: { DEFAULT: "#A5692F", deep: "#7D4B1C", soft: "#F4E8DA" },
-        jump: "#6C54C8",
-        grade: { g1: "#1F5FD1", g2: "#D23B3B", g3: "#1E8E4F", local: "#8E5E26" },
-        // JRAの枠の色。意味を変えないため、ブランドの色とは独立させる
+        // 夜の面：フッター・コース図・SNS・動画。上に置く薄い字は白を薄めて作る
+        night: {
+          DEFAULT: "#0E1440",
+          sub: "rgb(255 255 255 / 0.72)",
+          faint: "rgb(255 255 255 / 0.72)",
+          line: "rgb(255 255 255 / 0.16)",
+          soft: "rgb(255 255 255 / 0.05)",
+        },
+        // 中立の色は4つだけ：地 50・100 ／ 線 200・300 ／ 灰（補足の文字）400〜600 ／ 紺（文字）700〜950
+        slate: {
+          50: "#F3F5FA",
+          100: "#F3F5FA",
+          200: "#E2E5EF",
+          300: "#E2E5EF",
+          400: "#5A6183",
+          500: "#5A6183",
+          600: "#5A6183",
+          700: "#0E1440",
+          800: "#0E1440",
+          900: "#0E1440",
+          950: "#0E1440",
+        },
+        // 競馬の意味の色：緑＝芝・G3、茶＝ダート・地方、赤＝ゴール・G2
+        turf: "#1F7F49",
+        dirt: "#9A6126",
+        goal: "#D42A35",
+        grade: { g1: "#4C4EFF", g2: "#D42A35", g3: "#1F7F49", local: "#9A6126" },
+        // JRAの枠の色。3枠は赤、6枠は緑と同じ値。青・黄・橙・桃は枠番だけに使う
         waku: {
           1: "#FFFFFF",
-          "1-fg": "#151A3D",
-          "1-border": "#AEB4C8",
-          2: "#1B1C22",
-          3: "#E03A2F",
-          4: "#2563EB",
+          "1-fg": "#0E1440",
+          "1-border": "#E2E5EF",
+          2: "#0E1440",
+          3: "#D42A35",
+          4: "#1F5FD1",
           5: "#F5C518",
-          "5-fg": "#151A3D",
-          "5-border": "#E0B000",
-          6: "#26954B",
+          "5-fg": "#0E1440",
+          "5-border": "#F5C518",
+          6: "#1F7F49",
           7: "#EE7D1F",
+          "7-fg": "#0E1440",
           8: "#EC5A96",
+          "8-fg": "#0E1440",
         },
-        primary: {
-          DEFAULT: "#151A3D",
-          light: "#1C2787",
-          dark: "#0E1440",
-        },
-        secondary: {
-          DEFAULT: "#5A6183",
-          light: "#5A6183",
-          dark: "#474E73",
-        },
-        accent: {
-          DEFAULT: "#F2A516",
-          light: "#FFC24D",
-          dark: "#865300",
-        },
-        background: "#ffffff",
+        primary: "#0E1440",
+        secondary: "#5A6183",
+        background: "#FFFFFF",
         surface: "#F3F5FA",
         text: {
-          DEFAULT: "#151A3D",
-          primary: "#151A3D",
-          secondary: "#3A4063",
+          DEFAULT: "#0E1440",
+          primary: "#0E1440",
+          secondary: "#5A6183",
           muted: "#5A6183",
         },
         border: "#E2E5EF",
+      },
+      // 行間は4段：1／1.4（見出し・行）／1.7（説明）／1.9（記事の本文）
+      lineHeight: {
+        tight: "1.4",
+        snug: "1.4",
+        normal: "1.4",
+        relaxed: "1.7",
+        loose: "1.9",
       },
       fontFamily: {
         // 見出しと数字は next/font で読み込んだ書体を CSS 変数で受ける（app/layout.tsx）
@@ -143,6 +138,8 @@ const config: Config = {
         ]
       },
       borderRadius: {
+        "3xl": "1rem",
+        "2xl": "1rem",
         xl: "1rem",
         lg: "0.75rem",
         md: "0.5rem",

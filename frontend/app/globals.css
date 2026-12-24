@@ -27,60 +27,20 @@
     /* 見出しも本文と同じゴシック（2026-09-26「ゴシックでそろえる」）。丸ゴシックは --font-brand（ロゴ文字とホームの大見出し） */
     --font-display: var(--font-body);
 
-    /* 役割の色 */
-    --brand: #4C4EFF;        /* ロゴの円：リンク・選択中・主ボタン */
-    --brand-deep: #3638D6;   /* 文字にするときのブランド色（白地で7:1） */
-    --brand-soft: #E5E6FF;
-    --brand-tint: #F3F3FF;
-    --navy: #1C2787;         /* ロゴの線：見出し・会場×Rのプレート */
-    --night: #0E1440;        /* フッター・写真の上の幕 */
-    --ink: #151A3D;
-    --ink-2: #3A4063;
-    --ink-muted: #5A6183;
-    --ai: #F2A516;           /* AI偏差値の棒と◎（面だけ） */
-    --ai-deep: #865300;      /* AI偏差値の数字 */
-    --ai-soft: #FFF1D1;
-    --turf: #2E8B57;
-    --dirt: #A5692F;
+    /* 役割の色（基本9色。2026-12-24 に似た色をまとめた。tailwind.config.ts・lib/brand.ts と同じ値） */
+    --ink: #0E1440;          /* 紺：文字・夜の面 */
+    --ink-muted: #5A6183;    /* 灰：補足の文字 */
+    --border: #E2E5EF;       /* 線 */
+    --bg: #F3F5FA;           /* 地 */
+    --surface: #FFFFFF;
+    --brand: #4C4EFF;        /* インディゴ：ボタン・リンク・選んでいる所・AIの数字・G1 */
+    --goal: #D42A35;         /* 赤：ゴール・G2・不利 */
+    --turf: #1F7F49;         /* 緑：芝・G3 */
+    --dirt: #9A6126;         /* 茶：ダート・地方 */
 
-    /* 旧来の名前（既存のCSSが参照している。新しい値へ向ける） */
-    --color-primary: #151A3D;
-    --color-primary-light: #3A4063;
-    --color-primary-dark: #0E1440;
-    --color-secondary: #5A6183;
-    --color-secondary-light: #8388A6;
-    --color-secondary-dark: #474E73;
-    --color-accent: #F2A516;
-    --color-accent-light: #FFC24D;
-    --color-accent-dark: #865300;
+    --elevated-shadow: 0 10px 30px -5px rgba(14, 20, 64, 0.10);
 
-    /* 背景とテキストカラー */
-    --bg: #F3F5FA;
-    --surface: #ffffff;
-    --muted: #5A6183;
-    --border: #E2E5EF;
-    --text: #151A3D;
-    --soft-shadow: none;
-    --elevated-shadow: 0 12px 34px rgba(14, 20, 64, 0.16);
-
-    /* セクション間のギャップ（モバイル/デスクトップ自動切替） */
-    --section-gap: 0.375rem;
-
-    --primary-color: #151A3D;
-    --primary-soft-color: #262C52;
-    --blue-color: #4C4EFF;
-    --blue-soft-color: #F3F3FF;
-    --amber-color: #F2A516;
-    --green-color: #2E8B57;
-    --rose-color: #e11d48;
-    --slate-50-color: #F3F5FA;
-    --slate-100-color: #EEF0F7;
-    --slate-200-color: #E2E5EF;
-    --slate-300-color: #CDD2E2;
-    --slate-500-color: #5A6183;
-    --slate-700-color: #3A4063;
-    --surface-color: #ffffff;
-    --shadow-color: 0 8px 22px rgba(14, 20, 64, 0.06);
+    /* ヘッダーの高さ */
     --site-header-height: 48px;
     --site-header-offset: 48px;
     --site-header-top-gap: 0px;
@@ -89,7 +49,6 @@
 
 @media (min-width: 640px) {
     :root {
-        --section-gap: 2rem;
         --site-header-height: 65px;
         --site-header-offset: 65px;
     }
@@ -109,13 +68,13 @@
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         scroll-behavior: smooth;
-        background-color: var(--slate-50-color);
+        background-color: var(--bg);
     }
 
     body {
         margin: 0;
-        background-color: var(--slate-50-color);
-        color: var(--primary-color);
+        background-color: var(--bg);
+        color: var(--ink);
         word-break: break-word;
         min-height: 100dvh;
         position: relative;
@@ -135,7 +94,7 @@
     h2,
     h3,
     h4 {
-        color: var(--text);
+        color: var(--ink);
         letter-spacing: 0;
     }
 
@@ -147,12 +106,12 @@
 
     h1 {
         font-weight: 700;
-        line-height: 1.2;
+        line-height: 1.4;
     }
 
     h2 {
         font-weight: 700;
-        line-height: 1.3;
+        line-height: 1.4;
     }
 
     h3 {
@@ -162,18 +121,23 @@
 
     h4 {
         font-weight: 600;
-        line-height: 1.5;
+        line-height: 1.4;
     }
 
     p {
-        line-height: 1.8;
+        line-height: 1.7;
         /* Increased leading for better readability */
-        color: var(--color-primary-light);
+        color: var(--ink);
+    }
+
+    /* 夜の紺の面では、見出しと段落も面の文字色（白）を受けつぐ */
+    :where(.bg-night) :is(h1, h2, h3, h4, p) {
+        color: inherit;
     }
 
     /* focus-visible: キーボード操作時のみアウトラインを表示 */
     :focus-visible {
-        outline: 2px solid var(--color-primary);
+        outline: 2px solid var(--ink);
         outline-offset: 2px;
         border-radius: 4px;
     }
@@ -191,12 +155,12 @@
         }
 
         ::-webkit-scrollbar-thumb {
-            background: var(--color-secondary-light);
+            background: var(--ink-muted);
             border-radius: 4px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: var(--color-secondary);
+            background: var(--ink-muted);
         }
     }
 }
@@ -209,16 +173,27 @@
         margin-inline: auto;
     }
 
-    .site-shell-data {
-        width: 100%;
-        max-width: 1152px;
-        margin-inline: auto;
-    }
-
-    .site-shell-article {
+    /* 1つの列で読むページの幅（2026-12-24）。広い一覧は 1280（site-shell-wide）、
+       データと記事は 1080、文章だけのページは 760 の3つだけ。左右の余白は main が持つので、ここでは足さない */
+    .page-col {
         width: 100%;
         max-width: 1080px;
         margin-inline: auto;
+    }
+
+    .page-col-text {
+        max-width: 760px;
+    }
+
+    /* 現在地（パンくず）の左端を、下に続く列の左端に合わせる */
+    .breadcrumb-nav:has(~ .page-col) {
+        width: 100%;
+        max-width: 1080px;
+        margin-inline: auto;
+    }
+
+    .breadcrumb-nav:has(~ .page-col-text) {
+        max-width: 760px;
     }
 
     /* 見出しは太さと大きさで区切る。下線と左の色の棒は使わない（2026-09-25 スマホの見直し。見本・DESIGN.md の使わない表現） */
@@ -239,15 +214,15 @@
     }
 
     .ui-section-header__meta {
-        @apply text-xs font-medium text-slate-500 sm:text-[13px];
+        @apply text-xs font-medium text-slate-500 sm:text-[14px];
     }
 
     .ui-section-header__description {
-        @apply mt-1 text-[13px] leading-5 text-slate-600 sm:text-sm sm:leading-6;
+        @apply mt-1 text-[14px] leading-5 text-slate-600 sm:text-sm sm:leading-6;
     }
 
     .ui-section-header__action {
-        @apply shrink-0 text-[13px] font-bold text-brand-700 sm:text-sm;
+        @apply shrink-0 text-[14px] font-bold text-brand-700 sm:text-sm;
     }
 
     /* 見出しの右のリンクは32pxの実寸（2026-09-26 押せる大きさの見直し：見た目を詰め、最低24pxを保つ） */
@@ -273,9 +248,9 @@
         content: "";
     }
 
-    /* 広告の予約面（読み込み前）。背景と同じ色だと「何も無い空き」に見えるため、見本の斜めの縞にする（2026-09-25） */
+    /* 広告の予約面（読み込み前）。淡い1色の面（2026-12-24 に斜めの縞をやめた） */
     .ad-reserve-stripes {
-        background: repeating-linear-gradient(135deg, #F7F8FC 0 10px, #EEF0F7 10px 20px);
+        background: var(--bg);
     }
 
     /* 広告が入ったら縞をやめて白にする（広告のまわりに縞が残らないように） */
@@ -295,11 +270,11 @@
     }
 
     .home-page-scope .ui-section-header__title {
-        @apply text-[19px] font-bold md:text-[21px];
+        @apply text-[20px] font-bold md:text-[20px];
     }
 
     .home-page-scope .ui-section-header__meta {
-        @apply text-[12.5px] font-medium md:text-[13.5px];
+        @apply text-[12px] font-medium md:text-[14px];
     }
 
     /* ホームのスマホはセクションの導入文を出さない（見本のスマホに無い。PCは残す。2026-09-25 スマホの見直し） */
@@ -311,8 +286,9 @@
         max-width: 100%;
         overflow-x: auto;
         overscroll-behavior-x: contain;
+        /* 縦のつまみの場所は空けない（右端に見出しの帯の届かないすき間ができるため。2026-12-24） */
+        overflow-y: hidden;
         -webkit-overflow-scrolling: touch;
-        scrollbar-gutter: stable;
     }
 
     .responsive-data-table:focus-visible {
@@ -324,14 +300,14 @@
         position: sticky;
         left: 0;
         z-index: 1;
-        border-right: 1px solid var(--slate-200-color);
+        border-right: 1px solid var(--border);
         background: #ffffff;
         background-clip: padding-box;
     }
 
     .responsive-data-table--sticky-first table thead > tr > :first-child {
         z-index: 2;
-        background: var(--slate-50-color);
+        background: var(--bg);
     }
 
     .responsive-data-table--sticky-first table tbody > tr:nth-child(even) > :first-child {
@@ -362,11 +338,11 @@
     /* ボタンは1系統（DESIGN.md「ボタン」）。高さは標準40px・大48px（2026-09-26 に44・52から詰めた）。
        主＝インディゴ、紺＝写真や強い区切りの中、副＝白地に枠、白＝紺や写真の上、文字だけ＝補助の操作 */
     .ui-btn {
-        @apply inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-[11px] px-[18px] text-[15px] font-bold leading-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40 focus-visible:ring-offset-2;
+        @apply inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-[14px] font-bold leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/40 focus-visible:ring-offset-2;
     }
 
     .ui-btn--l {
-        @apply min-h-12 rounded-[13px] px-[22px] text-base;
+        @apply min-h-12 px-6 text-[16px];
     }
 
     .ui-btn--full {
@@ -374,7 +350,7 @@
     }
 
     .ui-btn--primary {
-        @apply bg-brand-600 text-white hover:bg-brand-700;
+        @apply bg-brand-600 text-white hover:bg-brand-800;
     }
 
     .ui-btn--navy {
@@ -382,7 +358,7 @@
     }
 
     .ui-btn--secondary {
-        @apply border-[1.5px] border-slate-300 bg-white text-navy hover:border-brand-300 hover:bg-brand-50;
+        @apply border border-slate-300 bg-white text-navy hover:border-brand-600 hover:bg-brand-50;
     }
 
     .ui-btn--white {
@@ -395,12 +371,12 @@
 
     /* 旧来のボタン名（使っている画面を段階2・3で ui-btn に置き換えるまで、見た目だけ主ボタンにそろえる） */
     .btn-primary {
-        @apply inline-flex items-center justify-center rounded-[11px] bg-brand-600 font-bold text-white transition-colors duration-150 hover:bg-brand-700;
+        @apply inline-flex items-center justify-center rounded-lg bg-brand-600 font-bold text-white transition-colors duration-150 hover:bg-brand-800;
         padding: 0.75rem 1.5rem;
     }
 
     .recent-return-primary {
-        @apply inline-flex min-h-9 items-center justify-center rounded-[11px] bg-brand-600 px-3 py-1 text-[11px] font-bold leading-none text-white transition-colors duration-150 hover:bg-brand-700 sm:px-3 sm:py-1.5 sm:text-xs;
+        @apply inline-flex min-h-8 items-center justify-center rounded-lg bg-brand-600 px-3 text-[12px] font-bold leading-none text-white transition-colors duration-150 hover:bg-brand-800;
     }
 
     .skip-link {
@@ -444,9 +420,9 @@
             height: calc(100dvh - var(--site-header-offset));
             overflow-y: auto;
             overscroll-behavior: contain;
-            border-top: 1px solid var(--slate-100-color);
+            border-top: 1px solid var(--bg);
             background: #ffffff;
-            box-shadow: -12px 0 28px rgba(14, 20, 64, 0.14);
+            box-shadow: var(--elevated-shadow);
             opacity: 0;
             pointer-events: none;
             visibility: hidden;
@@ -473,7 +449,6 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     background: white;
-    box-shadow: var(--soft-shadow);
 }
 
 .matchup-table {
@@ -481,7 +456,7 @@
     margin: 0 auto;
     border-collapse: collapse;
     white-space: nowrap;
-    font-size: 0.85rem;
+    font-size: 14px;
 }
 
 .matchup-table th,
@@ -493,11 +468,11 @@
 }
 
 .matchup-table th {
-    background-color: #f9fafb;
+    background-color: #F3F5FA;
     font-weight: 600;
     padding: 0.5rem 0.6rem;
     text-align: left;
-    font-size: 0.8rem;
+    font-size: 14px;
 }
 
 .matchup-table .sticky-col {
@@ -616,7 +591,7 @@ header.glass {
     right: 0;
     bottom: 100%;
     height: var(--site-header-top-gap);
-    background: var(--surface-color);
+    background: var(--surface);
     pointer-events: none;
 }
 
@@ -684,17 +659,17 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 @media (max-width: 640px) {
     body {
         font-size: 14px;
-        line-height: 1.5;
+        line-height: 1.4;
     }
 
     .react-tabs__tab {
         padding: 0.2rem 0.5rem !important;
-        font-size: 0.72rem;
+        font-size: 12px;
         min-height: 26px;
     }
 
     .table-wrapper {
-        border-radius: 6px;
+        border-radius: 8px;
         margin: 0 0.25rem;
         padding: 1px;
         width: auto !important;
@@ -705,7 +680,7 @@ body:has(.home-sticky-race-cta) footer.site-footer {
         box-shadow: none !important;
         margin-left: 0 !important;
         margin-right: 0 !important;
-        padding: 6px 8px !important;
+        padding: 8px !important;
     }
 
     .container {
@@ -720,11 +695,11 @@ body:has(.home-sticky-race-cta) footer.site-footer {
     .btn-primary {
         min-height: 32px;
         padding: 0.35rem 0.75rem;
-        font-size: 0.78rem;
+        font-size: 12px;
     }
 
     .matchup-table {
-        font-size: 0.72rem;
+        font-size: 12px;
     }
 
     .matchup-table th,
@@ -790,6 +765,12 @@ body:has(.home-sticky-race-cta) footer.site-footer {
         width: 100%;
         max-width: 1080px;
     }
+
+    /* 記事のグラフ（backend/scripts/analysis/generate_race_graphs.py の書き出し＝1856×1248）は
+       スマホで読める字の大きさで描いてあるので、PC では広げすぎない（字が本文と同じ16〜17pxになる幅） */
+    .article-page-prose img[width='1856'][height='1248'] {
+        max-width: 560px;
+    }
 }
 
 /* 横だけ切り、縦は切らない。スマホは32pxの1行（2026-09-26 押せる大きさの見直し） */
@@ -819,8 +800,8 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 @media (min-width: 640px) {
     .breadcrumb-nav {
         min-height: 32px;
-        margin-bottom: 10px;
-        padding: 5px 0;
+        margin-bottom: 8px;
+        padding: 4px 0;
     }
 
     .breadcrumb-current {
@@ -851,7 +832,7 @@ body:has(.home-sticky-race-cta) footer.site-footer {
     overflow-x: auto;
     border-radius: 12px;
     background: white;
-    box-shadow: inset 0 0 0 1px var(--slate-200-color);
+    box-shadow: inset 0 0 0 1px var(--border);
     -webkit-overflow-scrolling: touch;
 }
 
@@ -863,24 +844,24 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 
 .prose table th {
     @apply font-bold;
-    padding: 10px 14px;
-    background-color: var(--slate-50-color, #F3F5FA);
-    border-bottom: 1px solid var(--slate-200-color);
+    padding: 8px 12px;
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--border);
     color: #5A6183;
-    font-size: 12.5px;
-    line-height: 1.5;
+    font-size: 12px;
+    line-height: 1.4;
     text-align: left;
     white-space: nowrap;
 }
 
 .prose table td {
     min-width: 4.5em;
-    padding: 11px 14px;
-    border-bottom: 1px solid var(--slate-200-color);
-    color: var(--text);
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
     font-family: var(--font-num), var(--font-body);
     font-variant-numeric: tabular-nums;
-    line-height: 1.55;
+    line-height: 1.7;
     vertical-align: top;
 }
 
@@ -904,11 +885,11 @@ body:has(.home-sticky-race-cta) footer.site-footer {
     }
 
     .prose table th {
-        padding: 9px 12px;
+        padding: 8px 12px;
     }
 
     .prose table td {
-        padding: 10px 12px;
+        padding: 8px 12px;
     }
 
     /* スマホの数字は見本どおり16px（PCは従来の15px） */
@@ -921,16 +902,16 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 /* ---------- 記事の「よくある質問」：白いカードの開閉式（lib/article-ux.ts の wrapFaqSection） ----------
    ホームの質問（components/FaqItem.tsx）と同じ見た目にそろえる（2026-09-26 利用者の指定）。初めは全部閉じる。最後の行の下線は付けない。 */
 .article-faq {
-    margin: 28px 0 0;
-    padding: 14px 16px 2px;
+    margin: 24px 0 0;
+    padding: 12px 12px 4px;
     border-radius: 12px;
     background: #ffffff;
-    box-shadow: inset 0 0 0 1px var(--slate-200-color);
+    box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .article-faq > h2 {
     margin: 0 0 2px;
-    color: var(--text);
+    color: var(--ink);
     font-family: var(--font-display), var(--font-body);
     font-size: 18px;
     font-weight: 700;
@@ -938,7 +919,7 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 }
 
 .article-faq-item + .article-faq-item {
-    border-top: 1px solid var(--slate-200-color);
+    border-top: 1px solid var(--border);
 }
 
 .article-faq-item > summary {
@@ -946,7 +927,7 @@ body:has(.home-sticky-race-cta) footer.site-footer {
     align-items: center;
     gap: 12px;
     min-height: 44px;
-    padding: 6px 0;
+    padding: 4px 0;
     cursor: pointer;
     list-style: none;
 }
@@ -968,19 +949,19 @@ body:has(.home-sticky-race-cta) footer.site-footer {
     flex: 1;
     min-width: 0;
     margin: 0;
-    color: var(--text);
+    color: var(--ink);
     /* 2行目に「か？」だけが落ちないよう、行の長さをそろえ文節（サーバーで入れた <wbr>）で折る */
     text-wrap: balance;
     word-break: keep-all;
     overflow-wrap: anywhere;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 700;
-    line-height: 1.5;
+    line-height: 1.4;
 }
 
 .article-faq-chev {
     flex-shrink: 0;
-    color: var(--slate-500-color);
+    color: var(--ink-muted);
     transition: transform 150ms ease;
 }
 
@@ -998,15 +979,15 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 }
 
 .article-faq-intro {
-    padding: 6px 0 10px;
+    padding: 4px 0 8px;
 }
 
 .article-faq-a :is(p, li),
 .article-faq-intro :is(p, li) {
     margin: 0;
-    color: var(--slate-700-color);
-    font-size: 13.5px;
-    line-height: 1.85;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.9;
 }
 
 .article-faq-a ul,
@@ -1023,10 +1004,10 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 
 .article-faq-a a,
 .article-faq-intro a {
-    color: var(--brand-deep);
+    color: var(--brand);
     font-weight: 700;
     text-decoration: underline;
-    text-decoration-color: #CDCEFF;
+    text-decoration-color: #E2E5EF;
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
 }
@@ -1040,21 +1021,21 @@ body:has(.home-sticky-race-cta) footer.site-footer {
     .article-faq {
         max-width: 760px;
         margin-top: 48px;
-        padding: 20px 24px 4px;
+        padding: 16px 24px 8px;
     }
 
     .article-faq > h2 {
-        font-size: 21px;
+        font-size: 20px;
     }
 
     .article-faq-item > summary h3 {
-        font-size: 15.5px;
+        font-size: 16px;
     }
 
     .article-faq-a :is(p, li),
     .article-faq-intro :is(p, li) {
-        font-size: 14.5px;
-        line-height: 1.85;
+        font-size: 14px;
+        line-height: 1.9;
     }
 }
 
@@ -1064,11 +1045,11 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: 16px;
-  line-height: 1.35;
+  line-height: 1.4;
   font-weight: 700;
-  color: var(--primary-color);
+  color: var(--ink);
 }
 .section-title span:first-child {
   display: inline-flex;
@@ -1080,7 +1061,7 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   width: 4px;
   height: 18px;
   border-radius: 999px;
-  background: var(--blue-color);
+  background: var(--brand);
 }
 
 .badge {
@@ -1090,11 +1071,11 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   min-height: 22px;
   padding: 0 8px;
   border-radius: 999px;
-  border: 1px solid var(--slate-200-color);
+  border: 1px solid var(--border);
   background: #fff;
-  color: var(--slate-700-color);
-  font-size: 11px;
-  font-weight: 900;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
 }
@@ -1104,20 +1085,20 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  padding: 2px 6px;
-  border-radius: 5px;
+  padding: 2px 8px;
+  border-radius: 4px;
   color: #ffffff;
   font-family: var(--font-num), var(--font-body);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  line-height: 1.15;
+  line-height: 1.4;
   white-space: nowrap;
 }
-.grade-badge--g1 { background: #1F5FD1; }
-.grade-badge--g2 { background: #D23B3B; }
-.grade-badge--g3 { background: #1E8E4F; }
-.grade-badge--local { background: #8E5E26; }
+.grade-badge--g1 { background: #4C4EFF; }
+.grade-badge--g2 { background: #D42A35; }
+.grade-badge--g3 { background: #1F7F49; }
+.grade-badge--local { background: #9A6126; }
 
 /* Resume component */
 
@@ -1132,9 +1113,9 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 /* Affiliate components */
 .affiliate {
   padding: 12px;
-  border: 1px solid #fecdd3;
-  border-radius: 10px;
-  background: #fff1f2;
+  border: 1px solid #E2E5EF;
+  border-radius: 12px;
+  background: #FFFFFF;
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 12px;
@@ -1147,22 +1128,22 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 }
 .affiliate p {
   margin: 4px 0 0;
-  color: #9f1239;
+  color: #0E1440;
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.7;
   font-weight: 700;
 }
 .affiliate a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  padding: 0 14px;
+  min-height: 32px;
+  padding: 0 16px;
   border-radius: 8px;
-  background: #e11d48;
+  background: #5A6183;
   color: white;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -1175,19 +1156,19 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   grid-template-columns: 42px 1fr auto;
   gap: 12px;
   align-items: center;
-  padding: 11px;
-  border: 1px solid var(--slate-200-color);
-  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   background: white;
-  font-weight: 800;
+  font-weight: 700;
 }
 .hit:first-child {
-  border-color: #fde68a;
-  background: #fffbeb;
+  border-color: #E2E5EF;
+  background: #F3F5FA;
 }
 .hit .rank {
-  color: var(--amber-color);
-  font-weight: 900;
+  color: var(--brand);
+  font-weight: 700;
 }
 
 /* Special Pick components */
@@ -1195,23 +1176,23 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 .tab {
   min-height: 36px;
   border-radius: 8px;
-  border: 1px solid var(--slate-200-color);
-  background: var(--slate-50-color);
-  color: var(--slate-700-color);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 .tab.active {
-  background: var(--primary-color);
+  background: var(--ink);
   color: white;
-  border-color: var(--primary-color);
+  border-color: var(--ink);
 }
 
 /* Articles list */
 
 .article {
-  border: 1px solid var(--slate-200-color);
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   background: white;
   overflow: hidden;
   min-height: 210px;
@@ -1222,9 +1203,9 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: var(--slate-500-color);
-  font-size: 11px;
-  font-weight: 800;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 /* FAQ elements */
@@ -1241,8 +1222,8 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 }
 
 .race-panel {
-  border: 1px solid var(--slate-200-color);
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   background: #fff;
 }
 
@@ -1256,14 +1237,14 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   font-family: var(--font-display), var(--font-body);
   font-size: 20px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.4;
 }
 
 
 .race-section-lead {
   margin: 0 0 8px;
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -1288,23 +1269,23 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 }
 
 .race-prediction-heading {
-  margin: 10px 12px 6px;
+  margin: 12px 12px 8px;
 }
 
 @media (max-width: 639px) {
   .race-page-scope {
-    font-size: 13px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.7;
   }
 
-  /* まとまりの間は 10px にそろえる。部品の外側の余白は持たせず、この gap で決める（2026-09-25 スマホの見直し） */
+  /* まとまりの間は 12px にそろえる。部品の外側の余白は持たせず、この gap で決める（2026-09-25 スマホの見直し） */
   .race-page-scope .race-detail-layout {
-    gap: 10px;
+    gap: 12px;
     padding-bottom: 0;
   }
 
   .race-page-scope .race-detail-layout > .grid {
-    gap: 10px;
+    gap: 12px;
   }
 
   /* 関連する分析記事（DynamicRelatedArticles）の外側の余白も gap に任せる。
@@ -1327,21 +1308,21 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   }
 
   .race-page-scope .race-section-heading {
-    gap: 6px;
-    font-size: 17px;
-    line-height: 1.35;
+    gap: 8px;
+    font-size: 18px;
+    line-height: 1.4;
   }
 
   .race-page-scope .ui-section-header {
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
 
   .race-page-scope .ui-section-header__title,
   .race-page-scope .ui-section-header--compact .ui-section-header__title {
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
   .race-page-scope .ui-section-header__meta,
@@ -1351,14 +1332,14 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   }
 
   .race-page-scope .ui-section-header__description {
-    margin-top: 2px;
-    font-size: 13px;
-    line-height: 1.6;
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.7;
   }
 
   .race-page-scope .race-prediction-heading {
     margin-top: 0 !important;
-    padding-top: 6px;
+    padding-top: 8px;
   }
 
   .race-page-scope .race-section-summary .race-section-heading,
@@ -1380,13 +1361,13 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   .race-page-scope .race-prediction-table th {
     height: 32px;
     padding: 0 4px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .race-page-scope .race-prediction-table td {
     height: 44px;
     padding: 4px 4px;
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 
@@ -1405,20 +1386,20 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 
 .race-prediction-table th {
   height: 34px;
-  padding: 8px 6px;
-  border-bottom: 1px solid var(--slate-200-color);
-  background: var(--slate-50-color);
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
   color: var(--ink-muted);
   font-size: 12px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.4;
   vertical-align: middle;
 }
 
 .race-prediction-table td {
   height: 52px;
-  padding: 8px 6px;
-  border-bottom: 1px solid var(--slate-200-color);
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
   color: var(--ink);
   font-size: 14px;
   font-weight: 700;
@@ -1426,7 +1407,7 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 }
 
 .race-prediction-table tr.is-top-pick td {
-  background: #FFFBF1;
+  background: #F3F5FA;
 }
 
 /* 行を押すと、その馬の成績が下に開く（2026-12-22） */
@@ -1436,12 +1417,12 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 
 .race-prediction-table tr.runner-row.is-open td {
   border-bottom-color: transparent;
-  background: var(--slate-50-color);
+  background: var(--bg);
 }
 
 @media (hover: hover) {
   .race-prediction-table tr.runner-row:hover td {
-    background: var(--slate-50-color);
+    background: var(--bg);
   }
 }
 
@@ -1449,7 +1430,7 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 .race-prediction-table tr.runner-detail-row td {
   height: auto;
   padding: 0;
-  background: var(--slate-50-color);
+  background: var(--bg);
   font-weight: 400;
 }
 
@@ -1457,16 +1438,16 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 .race-tab {
   min-width: 0;
   min-height: 40px;
-  padding: 5px 1px;
+  padding: 4px 0;
   border: 1px solid transparent;
-  border-radius: 10px;
-  background: var(--slate-50-color);
-  color: var(--ink-2);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
   text-align: center;
   font-family: var(--font-num), var(--font-body);
   /* 数字は中くらいの太さ（700 だと12個並んでごつく見えた。2026-09-26）。R は小さく細く */
   font-weight: 500;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
 }
 .race-tab__r {
@@ -1480,17 +1461,17 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 }
 .race-tab small {
   display: block;
-  color: var(--slate-500-color);
-  font-size: 10px;
+  color: var(--ink-muted);
+  font-size: 12px;
   margin-top: 3px;
 }
 .race-tab.active {
-  background: var(--navy);
-  border-color: var(--navy);
+  background: var(--ink);
+  border-color: var(--ink);
   color: white;
 }
 .race-tab.active small {
-  color: #E5E6FF;
+  color: rgb(255 255 255 / 0.72);
 }
 
 .table {
@@ -1500,18 +1481,18 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   table-layout: fixed;
 }
 .table th {
-  padding: 9px 10px;
-  background: var(--slate-50-color);
-  color: var(--slate-500-color);
-  border-bottom: 1px solid var(--slate-200-color);
+  padding: 8px;
+  background: var(--bg);
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--border);
   font-size: 12px;
   text-align: left;
 }
 .table td {
-  padding: 11px 10px;
-  border-bottom: 1px solid var(--slate-100-color);
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--bg);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   vertical-align: middle;
 }
 .table tr:nth-child(even) td {
@@ -1527,15 +1508,15 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   display: inline-flex;
   justify-content: center;
   min-width: 54px;
-  padding: 5px 9px;
+  padding: 4px 8px;
   border-radius: 999px;
-  background: #ffedd5;
-  color: #c2410c;
-  font-weight: 900;
+  background: #F3F5FA;
+  color: #4C4EFF;
+  font-weight: 700;
 }
 .score.low {
-  background: var(--slate-100-color);
-  color: var(--slate-500-color);
+  background: var(--bg);
+  color: var(--ink-muted);
 }
 .position {
   justify-content: center;
@@ -1543,44 +1524,44 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 }
 
 .analysis-preview {
-  padding: 14px;
-  border: 1px solid var(--slate-200-color);
+  padding: 12px;
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: #fff;
 }
 .analysis-preview h3 {
   margin: 0 0 8px;
-  color: var(--blue-color);
+  color: var(--brand);
   font-size: 16px;
   font-weight: 700;
 }
 .analysis-preview p {
   margin: 0;
-  color: var(--slate-700-color);
+  color: var(--ink);
   font-size: 14px;
-  line-height: 1.85;
+  line-height: 1.9;
   font-weight: 700;
 }
 
 .chart {
   min-height: 190px;
-  border: 1px solid var(--slate-200-color);
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: #fff;
-  padding: 14px;
+  padding: 12px;
   display: grid;
   align-items: end;
 }
 .bars {
   display: flex;
   align-items: end;
-  gap: 10px;
+  gap: 8px;
   height: 126px;
 }
 .bars span {
   flex: 1;
   border-radius: 8px 8px 0 0;
-  background: #7C7EFF;
+  background: #4C4EFF;
   min-height: 22px;
 }
 
@@ -1622,14 +1603,14 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 .race-sticky-selector {
   top: calc(var(--site-header-offset) + 8px);
   /* 枠線（Tailwind の ring-1 も box-shadow のため、ここで描く）。止まる前は影を付けない */
-  box-shadow: inset 0 0 0 1px var(--slate-200-color);
+  box-shadow: inset 0 0 0 1px var(--border);
   transition: top 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* 止まっている間だけ、上の影（背景色）でヘッダーとの間（8px）の本文を隠し、浮いた影を付ける。
    止まる前に付けると、すぐ上のレースの見出しの札の下を背景色で欠いていた（2026-09-26） */
 .race-sticky-selector[data-stuck="true"] {
-  box-shadow: inset 0 0 0 1px var(--slate-200-color), 0 -10px 0 6px var(--bg), 0 6px 18px rgba(20, 26, 61, 0.08);
+  box-shadow: inset 0 0 0 1px var(--border), 0 -10px 0 6px var(--bg), var(--elevated-shadow);
 }
 
 .ad {
@@ -1643,9 +1624,9 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 }
 .ad small {
   display: block;
-  margin-bottom: 5px;
-  color: #8388A6;
-  font-size: 11px;
+  margin-bottom: 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
 }
 .ad:empty {
   display: none;
@@ -1663,12 +1644,12 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 
   .hit {
     grid-template-columns: 28px 1fr auto;
-    gap: 6px;
-    padding: 6px;
+    gap: 8px;
+    padding: 8px;
   }
 
   .tab {
-    font-size: 11px;
+    font-size: 12px;
     min-height: 30px;
   }
 
@@ -1688,7 +1669,7 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   }
   .race-detail-layout {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 12px;
     padding-bottom: 16px;
   }
   .race-tab {
@@ -1706,16 +1687,16 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   .race-tab small {
     display: inline;
     margin-top: 0;
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .table th {
-    padding: 8px 6px;
-    font-size: 10px;
+    padding: 8px 4px;
+    font-size: 12px;
   }
   .table td {
-    padding: 9px 6px;
-    font-size: 13px;
+    padding: 8px 4px;
+    font-size: 14px;
   }
   .mark {
     font-size: 18px;
@@ -1723,11 +1704,11 @@ body:has(.home-sticky-race-cta) footer.site-footer {
   
   .score {
     min-width: 48px;
-    padding: 4px 7px;
+    padding: 4px 8px;
   }
   .position {
     min-width: 40px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .side-panel {
     display: none;
@@ -1744,7 +1725,7 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 @media (max-width: 343px) {
   .race-tab {
     gap: 0;
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
   }
 }
@@ -1780,9 +1761,8 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 
 @media (prefers-contrast: more) {
     :root {
-        --border: #8388A6;
-        --slate-200-color: #8388A6;
-        --slate-500-color: #474E73;
+        --border: #5A6183;
+        --ink-muted: #0E1440;
     }
 
     :focus-visible {
@@ -1794,9 +1774,9 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 .article-page-prose pre,
 .prose pre {
     background-color: #F3F5FA !important;
-    color: #262C52 !important;
+    color: #0E1440 !important;
     border: 1px solid #E2E5EF !important;
-    border-radius: 0.5rem !important;
+    border-radius: 8px !important;
     padding: 0.625rem 0.75rem !important;
     font-family: inherit !important;
     white-space: pre-wrap !important;
@@ -1807,20 +1787,13 @@ body:has(.home-sticky-race-cta) footer.site-footer {
 .article-page-prose pre code,
 .prose pre code {
     background-color: transparent !important;
-    color: #262C52 !important;
+    color: #0E1440 !important;
     padding: 0 !important;
     border: none !important;
     font-family: inherit !important;
-    /* 記事の手順・流れの図（コードブロック）。2026-09-25 段階5 で 10.5px → スマホ14px・PC15px */
+    /* 記事の手順・流れの図（コードブロック）。2026-09-25 段階5 で 10.5px → 14px（スマホもPCも） */
     font-size: 14px !important;
-    line-height: 1.75 !important;
-}
-
-@media (min-width: 640px) {
-    .article-page-prose pre code,
-    .prose pre code {
-        font-size: 15px !important;
-    }
+    line-height: 1.7 !important;
 }
 
 /* 記事の一覧の絵のうち、騎手の記事の「名前の札」（components/ArticleThumb.tsx）。
@@ -1830,14 +1803,14 @@ body:has(.home-sticky-race-cta) footer.site-footer {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #1C2787;
-    font-weight: 800;
+    color: #0E1440;
+    font-weight: 700;
     line-height: 1;
     white-space: nowrap;
 }
 
 .article-name-card > span {
-    font-size: 17px;
+    font-size: 18px;
 }
 
 @supports (width: 1cqw) {

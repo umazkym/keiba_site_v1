@@ -18,7 +18,7 @@ tags: []
 > 数値はUMA-FREEの過去データをテーマ別条件で集計したものです。出走取消・欠損データ・極端な少頭数レースは除外しています。的中・回収の保証はありません。
 
 
-![福島芝1800m 枠番別複勝率](/images/articles/course_fukushima_turf_1800m_waku_rate.png)
+![福島芝1800m 枠番別の複勝率](/images/articles/course_fukushima_turf_1800m_waku_place_rate.png)
 
 枠番別では、3枠を中心として中枠からやや外の枠に好成績が集中している。
 
@@ -56,7 +56,7 @@ tags: []
 
 脚質に関するデータもまた、ポジションのはっきりした優位を示している。
 
-![福島芝1800m 脚質別勝率](/images/articles/course_fukushima_turf_1800m_leg_type_pie.png)
+![福島芝1800m 脚質別の勝率と複勝率](/images/articles/course_fukushima_turf_1800m_leg_type_bar.png)
 
 逃げ馬の勝率12.4%に対し、追込馬は0%——サンプル期間を通じて勝利がない。「後ろから行ける末脚型の馬」はこのコースでは買い目から外すのが基本になる。
 

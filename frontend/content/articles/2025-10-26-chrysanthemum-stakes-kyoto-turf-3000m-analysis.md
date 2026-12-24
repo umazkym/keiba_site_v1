@@ -21,7 +21,7 @@ tags:
 
 長距離戦の枠順別成績を集計すると、内枠の不振と外枠の好走という明確な偏りが存在する。
 
-![京都芝3000m 枠番別複勝率](/images/articles/chrysanthemum_kyoto_turf_3000m_waku_rate.png)
+![京都芝3000m 枠番別複勝率](/images/articles/chrysanthemum_kyoto_turf_3000m_waku_rate_v2.png)
 
 - 8枠: 複勝率42.1%（最高）
 - 7枠: 複勝率40.5%
@@ -38,7 +38,7 @@ tags:
 
 菊花賞など秋の長距離戦において、馬場が稍重へと変化した際の脚質成績は極端な動きを見せる。
 
-![京都芝3000m 脚質別成績（稍重馬場時）](/images/articles/chrysanthemum_kyoto_turf_3000m_leg_type.png)
+![京都芝3000m 脚質別成績（稍重馬場時）](/images/articles/chrysanthemum_kyoto_turf_3000m_leg_type_v2.png)
 
 - 追込: 勝率18.3%、複勝率44.2%（最高）
 - 差し: 勝率15.7%、複勝率40.1%

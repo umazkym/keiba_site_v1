@@ -1,7 +1,7 @@
 """記事に載せるグラフ（matplotlib）の見た目をサイトと合わせる（2026-09-25 デザイン改修 段階5）。
 
 - 書体は backend/fonts の Noto Sans JP（サイトと同じゴシック。端末の日本語書体に頼らない。環境で見た目が変わらない）
-- 色はサイトと同じ：比べる棒は淡いインディゴ、最も良い値だけインディゴ、勝率など重ねる系列は紺
+- 色はサイトと同じ：比べる棒は灰、最も良い値だけインディゴ、勝率など重ねる系列は紺
 - 率の軸は「%」で表示する（0.35 ではなく 35%）
 - 上と右の枠線を消し、横の目盛り線だけを薄く引く。題名は左寄せ
 
@@ -27,22 +27,16 @@ FONTS_DIR = Path(__file__).resolve().parents[2] / 'fonts'
 
 # サイトの色（frontend/tailwind.config.ts・backend/scripts/brand_tokens.py と同じ値）
 BRAND = '#4C4EFF'
-BRAND_SOFT = '#B9BBFF'
-BRAND_TINT = '#EEEEFF'
-NAVY = '#1C2787'
-AI = '#F2A516'
-AI_DEEP = '#865300'
-TURF = '#2E8B57'
-DIRT = '#A5692F'
-ROSE = '#C8364A'
-INK = '#151A3D'
-INK2 = '#3A4063'
+GOAL = '#D42A35'
+TURF = '#1F7F49'
+DIRT = '#9A6126'
+INK = '#0E1440'
 MUTED = '#5A6183'
 LINE = '#E2E5EF'
-LINE2 = '#CDD2E2'
+BG = '#F3F5FA'
 
-# 系列の順番（凡例のある図）：インディゴ → 紺 → 琥珀 → 芝 → ダート → 淡いインディゴ
-SERIES = [BRAND, NAVY, AI, TURF, DIRT, BRAND_SOFT]
+# 系列の順番（凡例のある図）：インディゴ → 紺 → 灰 → 芝 → ダート
+SERIES = [BRAND, INK, MUTED, TURF, DIRT]
 
 _FONT_FAMILY: str | None = None
 
@@ -73,9 +67,9 @@ def apply_brand_chart_style() -> None:
         'figure.facecolor': 'white',
         'savefig.facecolor': 'white',
         'axes.facecolor': 'white',
-        'axes.edgecolor': LINE2,
+        'axes.edgecolor': LINE,
         'axes.linewidth': 1.0,
-        'axes.labelcolor': INK2,
+        'axes.labelcolor': INK,
         'axes.labelsize': 12,
         'axes.labelweight': 'bold',
         'axes.titlesize': 17,
@@ -90,7 +84,7 @@ def apply_brand_chart_style() -> None:
         'axes.axisbelow': True,
         'grid.color': LINE,
         'grid.linewidth': 1.0,
-        'xtick.color': INK2,
+        'xtick.color': INK,
         'ytick.color': MUTED,
         'xtick.labelsize': 12,
         'ytick.labelsize': 11,
@@ -110,16 +104,16 @@ def percent_axis(ax, fraction: bool = True, axis: str = 'y', decimals: int = 0) 
 
 
 def highlight_colors(values: Sequence[float], best: str = 'max') -> list[str]:
-    """最も良い値だけインディゴ、ほかは淡いインディゴ。best='min' なら最小を強調する。"""
+    """最も良い値だけインディゴ、ほかは灰。best='min' なら最小を強調する。"""
     if not values:
         return []
     target = max(values) if best == 'max' else min(values)
-    return [BRAND if value == target else BRAND_SOFT for value in values]
+    return [BRAND if value == target else MUTED for value in values]
 
 
 def brand_cmap(reverse: bool = False) -> LinearSegmentedColormap:
-    """ヒートマップ用（白 → 淡いインディゴ → インディゴ）。値が小さいほど良いときは reverse=True。"""
-    colors = ['#FFFFFF', BRAND_TINT, BRAND_SOFT, BRAND]
+    """ヒートマップ用（白 → インディゴ）。値が小さいほど良いときは reverse=True。"""
+    colors = ['#FFFFFF', BRAND]
     if reverse:
         colors = list(reversed(colors))
     return LinearSegmentedColormap.from_list('uma_free_brand', colors)

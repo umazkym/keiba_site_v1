@@ -22,7 +22,7 @@ tags:
 
 新潟芝1000mにおける枠番別の成績には、内枠から外枠にかけて極端な偏りが表れている。
 
-![新潟芝1000m 枠番別複勝率](/images/articles/course_niigata_turf_1000m_waku_rate.png)
+![新潟芝1000m 枠番別の複勝率](/images/articles/course_niigata_turf_1000m_waku_place_rate.png)
 
 8枠の複勝率は41.2%と全枠で突出している。一方、1枠は7.0%、4枠でも8.4%に留まり、内から外へ向かうにつれて明確に成績が向上する傾向にある。
 
@@ -47,7 +47,7 @@ tags:
 
 このコースで求められる脚質の成績は、前に行く馬の優位性を裏付けている。
 
-![新潟芝1000m 脚質別勝率](/images/articles/course_niigata_turf_1000m_leg_type_pie.png)
+![新潟芝1000m 脚質別の勝率と複勝率](/images/articles/course_niigata_turf_1000m_leg_type_bar.png)
 
 逃げ馬の勝率が11.1%、複勝率が24.8%と全脚質でトップの成績を残している。対照的に、追込馬の複勝率はわずか7.3%に沈む。
 

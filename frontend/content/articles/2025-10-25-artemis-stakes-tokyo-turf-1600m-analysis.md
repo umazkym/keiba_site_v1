@@ -21,7 +21,7 @@ tags:
 
 枠番別の成績を集計すると、内枠有利という定説の中に明確な優劣が存在する。
 
-![東京芝1600m秋開催 枠番別複勝率](/images/articles/artemis_tokyo_turf_1600m_waku_rate.png)
+![東京芝1600m秋開催 枠番別複勝率](/images/articles/artemis_tokyo_turf_1600m_waku_rate_v2.png)
 
 - 2枠: 複勝率35.8%（最高値）
 - 4枠: 複勝率33.2%
@@ -38,7 +38,7 @@ tags:
 
 脚質別データからは、秋開催特有の前残りの展開が浮き彫りになる。
 
-![東京芝1600m秋開催 脚質別成績（勝率・複勝率）](/images/articles/artemis_tokyo_turf_1600m_leg_type.png)
+![東京芝1600m秋開催 脚質別成績（勝率・複勝率）](/images/articles/artemis_tokyo_turf_1600m_leg_type_v2.png)
 
 - 先行: 勝率21.4%、複勝率38.6%
 - 逃げ: 勝率16.8%、複勝率35.2%

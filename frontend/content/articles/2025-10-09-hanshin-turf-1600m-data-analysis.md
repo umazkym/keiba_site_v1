@@ -21,7 +21,7 @@ tags:
 
 阪神芝1600mにおける枠番別の成績は、各枠ごとに明確な偏りを見せている。
 
-![阪神芝1600m 枠番別複勝率](/images/articles/course_hanshin_turf_1600m_waku_rate.png)
+![阪神芝1600m 枠番別の複勝率](/images/articles/course_hanshin_turf_1600m_waku_place_rate.png)
 
 6枠の複勝率は32.4%と全枠で最も高い。これに対し、7枠は23.1%、8枠は21.0%と、外枠になるにつれて数値が大きく低下する。
 勝率に焦点を当てると、2枠が12.9%でトップに位置する。
@@ -43,7 +43,7 @@ tags:
 
 このコースで求められる脚質の成績は、前に行く馬の優位性を示している。
 
-![阪神芝1600m 脚質別勝率](/images/articles/course_hanshin_turf_1600m_leg_type_pie.png)
+![阪神芝1600m 脚質別の勝率と複勝率](/images/articles/course_hanshin_turf_1600m_leg_type_bar.png)
 
 先行馬の勝率が8.9%、複勝率24.1%と最も高い。逃げ馬も勝率7.8%、複勝率25.2%と優秀な数値を残している。
 対照的に、追込馬は勝率7.6%に対し、複勝率は全脚質で最低の19.0%に留まる。

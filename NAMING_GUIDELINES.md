@@ -168,7 +168,7 @@ CACHE_TTL = 3600
 
 例:
 ✓ course_nakayama_dirt_1200m_waku_rate.png
-✓ course_tokyo_turf_2400m_leg_type_pie.png
+✓ course_tokyo_turf_2400m_leg_type_bar.png
 ✓ ground-analysis_nakayama_20241001-20250930_ground_condition_summary.png
 ✓ jockey-00666-popularity-summary.png
 ✓ grade-analysis_20241001-20250930_g1_radar.png

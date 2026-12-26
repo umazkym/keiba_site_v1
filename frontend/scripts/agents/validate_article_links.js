@@ -36,7 +36,7 @@ const prohibitedTonePatterns = [
   { pattern: /封殺|叩き出|爆発力/, reason: 'sensational phrasing should be avoided' },
 ];
 const awkwardPhrasePatterns = [
-  { pattern: /大きくな|大きくであり|大きなな|目立つな|有力なの/, reason: 'awkward replacement artifact' },
+  { pattern: /大きくな(?![いくけさっらりるれろ])|大きくであり|大きなな|目立つな|有力なの/, reason: 'awkward replacement artifact' },
   { pattern: /するする|だだ|できるだけ抑えたし|大きく上回るして/, reason: 'awkward replacement artifact' },
 ];
 

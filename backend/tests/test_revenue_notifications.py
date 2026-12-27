@@ -144,6 +144,41 @@ class RevenueNotificationsTest(unittest.TestCase):
         self.assertIn("attribution_missing", notice["reason_codes"])
         self.assertNotIn("traffic_drop", notice["reason_codes"])
 
+    @staticmethod
+    def _with_ad_clicks(rows: list[tuple[date, int, str]], status: str = "complete") -> dict:
+        results = _results()
+        results["ga4"]["reports"]["ad_clicks_by_device"] = {"status": status}
+        results["ga4"]["rows"].extend(
+            _row("ga4", "ad_clicks_by_device", day, {"publisherAdClicks": clicks},
+                 {"mobileDeviceModel": model, "screenResolution": "100x200", "city": "テスト市"})
+            for day, clicks, model in rows
+        )
+        return results
+
+    def test_repeated_ad_clicks_from_one_device_group_are_reported_without_identifying_it(self) -> None:
+        notice = build_daily_notice(self._with_ad_clicks([(END, 3, "テスト端末")]), TODAY)
+        self.assertEqual(notice["reason_codes"], ["ad_click_concentration"])
+        self.assertTrue(notice["needs_attention"])
+        for private in ("テスト端末", "100x200", "テスト市"):
+            self.assertNotIn(private, notice["body"])
+
+    def test_ad_clicks_spread_over_devices_or_outside_the_checked_days_are_ignored(self) -> None:
+        for rows in (
+            [(END, 2, "端末A"), (END, 2, "端末B")],
+            [(CURRENT[0], 2, "端末A"), (CURRENT[1], 2, "端末A")],
+            [(PREVIOUS[0], 9, "端末A")],
+            [(TODAY, 9, "端末A"), (TODAY - timedelta(days=1), 9, "端末A")],
+            [],
+        ):
+            with self.subTest(rows=rows):
+                self.assertEqual(build_daily_notice(self._with_ad_clicks(rows), TODAY)["reason_codes"], [])
+
+    def test_unavailable_ad_click_report_only_skips_its_own_check(self) -> None:
+        for status in ("partial", "failed"):
+            with self.subTest(status=status):
+                notice = build_daily_notice(self._with_ad_clicks([(END, 9, "端末A")], status), TODAY)
+                self.assertEqual(notice["reason_codes"], [])
+
     def test_today_and_yesterday_are_excluded_and_public_body_has_no_amounts(self) -> None:
         results = _results()
         for day in (TODAY - timedelta(days=1), TODAY):

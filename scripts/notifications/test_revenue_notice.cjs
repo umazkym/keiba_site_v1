@@ -42,6 +42,18 @@ test('公開用印・金額・アクセス数・URL・日付・非公開原稿�
   assert.throws(() => validate({ ...make(), period_end: '2026-02-31' }));
 });
 
+test('日次の決まった文はすべて公開用の検査を通る', () => {
+  const source = fs.readFileSync(
+    path.join(__dirname, '../../backend/scripts/agents/revenue_notifications.py'), 'utf8');
+  const messages = source.split('DAILY_MESSAGES')[1].split('\n}')[0];
+  const entries = [...messages.matchAll(/^\s+"([a-z0-9_]+)": "([^"]+)",/gm)];
+  assert.ok(entries.some(([, code]) => code === 'ad_click_concentration'));
+  for (const [, code, text] of entries) {
+    assert.doesNotThrow(() => validate({ ...make([code]), body: text }), code);
+  }
+  assert.equal(decision(make(['ad_click_concentration']), []), 'alert');
+});
+
 test('人の返信を監視状態にしない', () => {
   const body = `<!-- uma-revenue-notice:${JSON.stringify(make(['traffic_drop']))} -->`;
   assert.equal(stateFromComment({ user: { login: 'reader' }, body }), null);

@@ -8,6 +8,7 @@ const ISSUE_TITLE = 'UMA-FREE 自動運用のお知らせ';
 const REASON_CODES = new Set([
   'adsense_fetch_failed', 'ga4_fetch_failed', 'adsense_data_missing', 'ga4_data_missing',
   'ad_delivery_drop', 'traffic_drop', 'attribution_missing', 'monitor_failed', 'workflow_incomplete',
+  'ad_click_concentration',
   'monthly_pace_unavailable', 'rolling_28_days_rpm_missing', 'rolling_28_days_rpm_nonpositive',
   'rolling_28_days_adsense_page_views_coverage_incomplete',
   'core_non_adsense_source_incomplete',
@@ -198,7 +199,7 @@ async function publish({ github, context, core, directory, kind, now }) {
   if (payload.reason_codes.includes('action_content')) {
     prose += `\n\n[重賞記事の自動生成・公開結果を確認する](${context.serverUrl || 'https://github.com'}/${context.repo.owner}/${context.repo.repo}/actions/workflows/keiba-article-pipeline.yml)`;
   }
-  if (payload.reason_codes.includes('ad_delivery_drop')) {
+  if (['ad_delivery_drop', 'ad_click_concentration'].some(code => payload.reason_codes.includes(code))) {
     prose += '\n\n[AdSenseで配信状況を確認する](https://adsense.google.com/)';
   }
   const body = `${recovery}${prose}\n\n[自動確認の実行結果](${link})\n\n<!-- uma-revenue-notice:${JSON.stringify(state)} -->`;

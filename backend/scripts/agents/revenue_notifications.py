@@ -23,8 +23,13 @@ DAILY_MESSAGES = {
     "ad_delivery_drop": "訪問が続いている一方で、広告表示が大きく減っています。AdSenseの配信状態を確認してください。",
     "traffic_drop": "訪問が同じ曜日の前回より大きく減っています。サイトの表示と集客の自動処理を確認してください。",
     "attribution_missing": "どこから来たか分からない訪問が多い状態です。流入計測の修正後も続いているか確認してください。",
+    "ad_click_concentration": "同じ端末とみられる訪問者から、広告が短い間に繰り返し押されています。広告を止めるか、出し方を見直してください。",
     "monitor_failed": "監視処理を完了できませんでした。サイトの障害とは限りません。実行履歴の確認が必要です。",
 }
+
+
+# 同じ日・機種・画面・市の組で、この数以上の広告クリックがあれば知らせる。
+AD_CLICK_CONCENTRATION_THRESHOLD = 3
 
 
 def finite_number(value: Any) -> float | None:
@@ -104,6 +109,17 @@ def build_daily_notice(results: dict[str, dict], today: date) -> dict:
         if len(unassigned_days) == 2 and all(unassigned_days):
             reasons.append("attribution_missing")
 
+    # 広告が繰り返し押されるとアカウントが止まるため、端末らしき単位で偏りを見る。
+    # 取得できないときは取得失敗に数えず、この判定だけを飛ばす。
+    if complete(ga, "ad_clicks_by_device"):
+        checked = {day.isoformat() for day in current}
+        if any(row.get("source") == "ga4" and row.get("dataset") == "ad_clicks_by_device"
+               and row.get("date") in checked
+               and (finite_number((row.get("metrics") or {}).get("publisherAdClicks")) or 0)
+               >= AD_CLICK_CONCENTRATION_THRESHOLD
+               for row in ga.get("rows", [])):
+            reasons.append("ad_click_concentration")
+
     lines = ["## 自動確認の結果", "", f"確認した期間：{current[0]}〜{end}。集計の反映待ちを考慮しています。", ""]
     if reasons:
         lines += ["あなたの対応：確認が必要です。", ""]
@@ -131,6 +147,8 @@ def collect_daily(today: date) -> dict:
             ("ga4", history.collect_ga4, {"report_definitions": (
                 {"name": "daily", "dimensions": ["date"], "metrics": ["sessions"]},
                 {"name": "acquisition", "dimensions": ["date", "sessionSourceMedium"], "metrics": ["sessions"]},
+                {"name": "ad_clicks_by_device", "metrics": ["publisherAdClicks"],
+                 "dimensions": ["date", "mobileDeviceModel", "screenResolution", "city"]},
             )}),
         ):
             try:

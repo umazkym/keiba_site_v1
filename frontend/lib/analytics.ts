@@ -808,6 +808,19 @@ export const sendAdsenseOfferwallViewEvent = (params: { path_group: string }) =>
     });
 };
 
+/**
+ * 広告のクリックらしい動きを、この端末で数えた（counted）・この端末の広告を止めた（paused）。
+ * GA4 のカスタム定義なしで数えられるよう、状態はイベント名で分ける。
+ */
+export const sendAdClickGuardEvent = (state: 'counted' | 'paused') => {
+    const eventName = state === 'paused' ? 'ad_click_guard_paused' : 'ad_click_guard_counted';
+    sendAnalyticsEvent(eventName, {
+        page_path: typeof window === 'undefined' ? undefined : window.location.pathname,
+        page_type: inferPageType(),
+    });
+    sendClarityEvent(eventName, { page_type: inferPageType() });
+};
+
 export const sendAdExperimentExposureEvent = (params: {
     experiment_id: string;
     variant: string;

@@ -1,3 +1,5 @@
+import { isAdBlockedOnDevice } from './ad-click-guard';
+
 /**
  * 手動枠とページレベル広告で共有する AdSense スクリプトの読込窓口。
  *
@@ -22,15 +24,20 @@ const getExistingAdsenseScript = () =>
   document.getElementById(ADSENSE_SHARED_SCRIPT_ID) ||
   document.querySelector<HTMLScriptElement>(`script[src^="${ADSENSE_SCRIPT_SRC}"]`);
 
+/** このページで広告スクリプトを入れたか。 */
+export const isAdsenseScriptPresent = () => Boolean(getExistingAdsenseScript());
+
 /**
  * 既存 queue を維持したまま、一度だけスクリプト要素を追加する。
  * push や再試行は広告枠コンポーネントの責務なのでここでは行わない。
+ * 広告を止めた端末（繰り返しのクリック・運営者の印）と自動ブラウザでは、何も入れず false を返す。
  */
 export const ensureAdsenseScript = ({
   pageLevelEnabled,
   enabled = true,
 }: AdsenseScriptOptions): boolean => {
   if (!enabled || typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (isAdBlockedOnDevice()) return false;
 
   if (!(window as Window & { adsbygoogle?: unknown }).adsbygoogle) {
     (window as Window & { adsbygoogle?: unknown }).adsbygoogle = [];

@@ -5,6 +5,7 @@ import { Adsense } from './Adsense';
 import { sendAdImpressionEvent } from '@/lib/analytics';
 import { isManualAdsEnabled, shouldSuppressAdsInDevelopment } from '@/lib/ad-config';
 import { getAdChannelForPlacement } from '@/lib/ad-channels';
+import { isAdBlockedOnDevice } from '@/lib/ad-click-guard';
 import { useAdViewableEvent } from '@/hooks/useAdViewableEvent';
 
 const AD_CLIENT = 'ca-pub-4411270831448240';
@@ -41,6 +42,13 @@ export const NativeCardAd = ({ slot, refreshKey = '', variant = 'article', class
 
         const container = containerRef.current;
         if (!container) return;
+
+        // 広告を読み込まない端末では、配信なし（unfilled）と同じ見た目にする。
+        if (isAdBlockedOnDevice()) {
+            setAdLoaded(false);
+            setAdUnfilled(true);
+            return;
+        }
 
         const applyAdStatus = () => {
             const ins = container.querySelector('ins.adsbygoogle');

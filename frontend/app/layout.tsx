@@ -12,6 +12,7 @@ import { MicrosoftClarity } from "@/components/MicrosoftClarity";
 import { shouldLoadAdsensePageLevelScript } from "@/lib/ad-config";
 import { getJstTodayString } from "@/lib/race-url";
 import { AdSensePageLevelScript } from "@/components/AdSensePageLevelScript";
+import { AdClickGuard } from "@/components/AdClickGuard";
 import { ClarityPageContext } from "@/components/ClarityPageContext";
 import { GoogleAnalyticsBootstrap } from "@/components/GoogleAnalyticsBootstrap";
 import { TrafficAttributionCapture } from "@/components/TrafficAttributionCapture";
@@ -168,6 +169,7 @@ export default function RootLayout({
                 <Footer todayString={todayString} />
                 {/* CookieConsent削除済み: Google側のGDPR同意メッセージに一元化 */}
                 <AdSensePageLevelScript enabled={shouldLoadAdsensePageLevelScript} />
+                <AdClickGuard />
             </body>
         </html>
     );

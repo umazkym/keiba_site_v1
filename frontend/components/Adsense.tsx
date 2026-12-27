@@ -70,7 +70,8 @@ export const Adsense = ({
     let timer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
 
-    ensureAdsenseScript({ pageLevelEnabled: shouldLoadAdsensePageLevelScript });
+    // 広告を止めた端末では、スクリプトも広告の要求も出さない。
+    if (!ensureAdsenseScript({ pageLevelEnabled: shouldLoadAdsensePageLevelScript })) return;
 
     const checkScriptReady = () => {
       if (cancelled) return;

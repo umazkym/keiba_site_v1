@@ -12,6 +12,7 @@ import {
 } from '@/lib/ad-config';
 import { useAdViewableEvent } from '@/hooks/useAdViewableEvent';
 import { getAdChannelForPlacement } from '@/lib/ad-channels';
+import { isAdBlockedOnDevice } from '@/lib/ad-click-guard';
 
 type InFeedAdProps = {
     /** 広告スロットID（省略時はインフィード専用スロットを使用） */
@@ -104,6 +105,13 @@ export const InFeedAd = ({
 
         const container = containerRef.current;
         if (!container) return;
+
+        // 広告を読み込まない端末では、配信なし（unfilled）と同じ見た目にする。
+        if (isAdBlockedOnDevice()) {
+            setAdLoaded(false);
+            setAdUnfilled(true);
+            return;
+        }
 
         const applyAdStatus = () => {
             const ins = container.querySelector('ins.adsbygoogle');

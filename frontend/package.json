@@ -32,6 +32,7 @@
     "monetization:validate-release": "node scripts/validate-monetization-release.js",
     "monetization:test-release-guard": "node scripts/test-monetization-release-guard.js",
     "monetization:test-adsense-loader": "npx --yes tsx scripts/test_adsense_script_loader.ts",
+    "monetization:test-ad-click-guard": "npx --yes tsx scripts/test_ad_click_guard.ts",
     "article:test-order-priority": "npx --yes tsx scripts/agents/test_article_order_priority.ts",
     "article:test-official-fact-fallback": "npx --yes tsx scripts/agents/test_official_fact_fallback.ts",
     "article:test-publication-verification": "npx --yes tsx scripts/agents/test_grade_race_publication_verification.ts",

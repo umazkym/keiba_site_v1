@@ -11,6 +11,7 @@ import {
 } from '@/lib/ad-config';
 import { useAdViewableEvent } from '@/hooks/useAdViewableEvent';
 import { getAdChannelForPlacement } from '@/lib/ad-channels';
+import { isAdBlockedOnDevice } from '@/lib/ad-click-guard';
 
 /**
  * 広告ユニットの配置タイプ
@@ -133,6 +134,14 @@ export const AdUnit = ({
     useEffect(() => {
         const container = containerRef.current;
         if (!container) return;
+
+        // 広告を読み込まない端末では、配信なし（unfilled）と同じ見た目にする。
+        if (isAdBlockedOnDevice()) {
+            setAdLoaded(false);
+            setAdUnfilled(true);
+            onStatusChange?.('unfilled');
+            return;
+        }
 
         const applyAdStatus = () => {
             // ins要素にdata-ad-statusが設定されたらステータスを更新

@@ -334,9 +334,21 @@ Free planのRate Limiting Ruleは1件、10秒period、IP単位である。verifi
 
 Free planではcached assetをcount対象から外せないため、Security Eventsで正規利用者のchallenge率を確認し、誤検知があれば閾値を上げる。検索クローラーへ適用するとSEOへ影響するため、`not cf.client.bot`を外さない。
 
-> **2026-09-25 の観測（ダッシュボードとの照合待ち）**：自宅回線（150.246.198.58）が2回、`Error 1015 You are being rate limited` で締め出された（2026-09-24 18:29 UTC と 2026-09-25 01:06 UTC。Ray ID a403db3d3bd5d764・a403db249c9e2c1c・a40620a2b8c4f6ee）。1回目はトップページ `/` も止められた。上の式には `/` が入っていないので、実際に動いている式はこれより広い。1015 は Block の応答なので、動作も Managed Challenge ではないと考えられる。初回の表示は同じサイトへの要求が29〜50件（JS・CSS・書体・画像）あり、式がすべてのパスを数えていると、デプロイ直後に1〜2ページ開くだけで基準を超えうる。Security Events で上の Ray ID を開き、ルールの式・動作・時間を確かめ、この節の式と Managed Challenge に戻す。あわせて、サイト内のリンクの先読み（1回の表示ごとに10〜13件の `?_rsc=`）をやめた（全 `next/link` に `prefetch={false}`、監査 `links-no-background-prefetch`）。
+> **2026-09-25 の観測（ダッシュボードとの照合待ち）**：自宅回線が2回、`Error 1015 You are being rate limited` で締め出された（2026-09-24 18:29 UTC と 2026-09-25 01:06 UTC。Ray ID a403db3d3bd5d764・a403db249c9e2c1c・a40620a2b8c4f6ee）。1回目はトップページ `/` も止められた。上の式には `/` が入っていないので、実際に動いている式はこれより広い。1015 は Block の応答なので、動作も Managed Challenge ではないと考えられる。初回の表示は同じサイトへの要求が29〜50件（JS・CSS・書体・画像）あり、式がすべてのパスを数えていると、デプロイ直後に1〜2ページ開くだけで基準を超えうる。Security Events で上の Ray ID を開き、ルールの式・動作・時間を確かめ、この節の式と Managed Challenge に戻す。あわせて、サイト内のリンクの先読み（1回の表示ごとに10〜13件の `?_rsc=`）をやめた（全 `next/link` に `prefetch={false}`、監査 `links-no-background-prefetch`）。
 
 > **2026-09-26 の確認（利用者のダッシュボードの画面）**：動いているルールは「Extreme request burst protection」の1件で、式は `(http.request.method in {"GET" "POST"}) and not cf.client.bot`（すべてのパス）、IP ごとに10秒で100件、超えたら Block を10秒。検索ロボット（verified bot）は除外済みなので、検索の巡回には影響しない。画像・JS・CSS も数えるため、同じ回線で数ページを続けて開くと止まる。同日夜、利用者が式を上の「詳細ページだけ」（`/horses/`・`/trainers/` を除いた形）に変えた。件数と動作を変えたかは未確認。
+
+**自動の Chrome を止めるカスタム規則（2026-12-28 に利用者が設定。止まった件数はまだ見ていない）**：自分で `HeadlessChrome` と名乗る自動のブラウザがレースのページを順に開き、広告の表示を増やしていたため止める。Free の Custom rules（5件まで）の1件を使う。
+
+```text
+(http.user_agent contains "HeadlessChrome" and not cf.client.bot)
+```
+
+- action: Block
+- 場所: Security > Security rules > Create rule > Custom rules
+- 確認: Security > Analytics の Events で件数を見る。Cloud Run の要求の記録で `HeadlessChrome` が減ることも見る（本番を開かずに確かめられる）。
+- 戻し方: 規則をオフにする。
+- 限界: ふつうの Chrome を名乗る自動ブラウザは止まらない。手元の Playwright などで本番を開くことも止まる（本番の自動操作はもともと禁止）。
 
 Bot Fight Modeはdomain全体へ作用し、WAF ruleで例外化できない。最初の24時間はRate Limitingだけで観測し、AdSense、GA4、Clarity、Search Console、通常操作に問題がないことを確認してからONにする。問題があれば直ちにOFFへ戻す。
 
